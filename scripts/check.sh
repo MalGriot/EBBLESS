@@ -17,3 +17,4 @@ node scripts/test-move.js >/dev/null
 node scripts/test-vibe-window.js >/dev/null
 node scripts/test-vibe-window-chrome.js >/dev/null
 node scripts/test-first-timer-start.js --no-browser >/dev/null
+node scripts/test-comeback-email.js >/dev/null

@@ -87,7 +87,8 @@ HEADERS[APPLICANTS] = ['applicant_id', 'name', 'email', 'Instagram', 'device', '
   'rejoin_requested', 'google_email'];
 HEADERS[TESTERS] = ['tester_id', 'tester_number', 'applicant_id', 'name', 'email', 'accepted_timestamp',
   'access_token', 'access_link', 'tester_status', 'notes', 'feedback_request_sent', 'exclude_from_analytics',
-  'rejoin_requested', 'window_start', 'round', 'google_email', 'reminder_sent', 'feedback_request_last', 'feedback_request_count'];
+  'rejoin_requested', 'window_start', 'round', 'google_email', 'reminder_sent', 'feedback_request_last', 'feedback_request_count',
+  'comeback_sent', 'do_not_email'];   // comeback_sent: stamp of the one-off come-back newsletter; do_not_email: tick (or type yes) for anyone who replied "stop"
 HEADERS[FEEDBACK] = ['feedback_id', 'tester_id', 'tester_number', 'submitted_timestamp', 'source', 'category', 'feeling',
   'what_happened', 'what_they_expected', 'anything_else', 'keep_using', 'screenshot',
   'device', 'operating_system', 'browser', 'viewport', 'user_agent',
@@ -311,7 +312,7 @@ function feedbackSentCount_(t) {
   return n;
 }
 function feedbackDue_(t, now) {
-  if (t.tester_status !== 'Active' || !t.access_token || !t.email) return null;
+  if (t.tester_status !== 'Active' || !t.access_token || !t.email || comebackOptedOut_(t.do_not_email)) return null;
   const base = feedbackBase_(t);
   if (!base) return null;
   const sentCount = feedbackSentCount_(t);
@@ -428,7 +429,7 @@ function sendInactivityReminders_() {
     if (ash) records_(ash).forEach(function (r) { if (r.tester_id) last[r.tester_id] = ms_(r.last_active); });
     const now = Date.now();
     records_(sh).forEach(function (t) {
-      if (t.tester_status !== 'Active' || !t.access_token || !t.email || t.exclude_from_analytics === true) return;
+      if (t.tester_status !== 'Active' || !t.access_token || !t.email || t.exclude_from_analytics === true || comebackOptedOut_(t.do_not_email)) return;
       const base = ms_(t.window_start) || ms_(t.accepted_timestamp);
       if (!base) return;
       const ref = Math.max(base, last[t.tester_id] || 0);
@@ -445,6 +446,283 @@ function sendInactivityReminders_() {
       else setCell_(sh, t._row, 'reminder_sent', new Date());
     });
   });
+}
+
+// ---------- come-back newsletter (one-off, 2026-11, HQ task T-0013) ----------
+// Sends the approved "EBBLESS has changed a lot since October" email to a small
+// list of testers chosen BY NUMBER. Run it from the sheet menu "EBBLESS Beta".
+// Runbook: docs/comeback-email-2026-11.md. Nothing here runs on a trigger.
+//
+// Two versions, picked from Analytics songs_played: 0 = A (never played: opening
+// about the Start here tile, plus the Start here card), 1 or more = B (played).
+//
+// DRY RUN is the default and the safe state. It sends only two test emails
+// ("[TEST]" subject, one per version) to the owner's own address and writes
+// NOTHING to the Testers sheet. If you give it tester numbers it also logs, per
+// number, what a real send would do. A real send needs the menu's "SEND" item
+// and a typed confirmation.
+//
+// Test address: Settings tab row comeback_test_email (setting | value), else the
+// account running the script. Never hard-coded here.
+//
+// Safe to run twice: a real send stamps Testers.comeback_sent (under the lock,
+// right after the send succeeds) and any stamped tester is skipped next time.
+// Opt-out: Testers.do_not_email (tick it or type yes) for anyone who replied
+// "stop". Also skipped: Inactive, exclude_from_analytics, no token, bad email.
+// Logs and reports carry tester numbers and counts only, never addresses.
+//
+// QUOTAS (Google's Apps Script quotas page, check it again before a big send):
+//   - Mail recipients per day: 100 on a consumer Gmail account (ebbless.music@
+//     gmail.com), 1,500 on Google Workspace. The automatic reminder and feedback
+//     emails use the same daily quota. MailApp.getRemainingDailyQuota() is the
+//     live number: a real send refuses unless it covers the batch plus
+//     COMEBACK_QUOTA_RESERVE spare.
+//   - Script run time: 6 minutes. At COMEBACK_GAP_MS between sends the hard
+//     batch cap (COMEBACK_MAX_BATCH) takes about a minute, far inside that.
+const COMEBACK_SUBJECT = 'EBBLESS has changed a lot since October';
+const COMEBACK_IMG = APP_URL + 'newsletter/2026-11/';   // hosted by GitHub Pages: must be live before a real send
+const COMEBACK_MAX_BATCH = 25;
+const COMEBACK_GAP_MS = 2000;
+const COMEBACK_QUOTA_RESERVE = 30;
+
+// ---- template (pure functions, tested by scripts/test-comeback-email.js) ----
+function comebackEsc_(v) {
+  return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// First word of the name, control characters removed, 40 characters at most; 'friend' when empty (as the other emails).
+function comebackFirst_(name) {
+  const w = String(name || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().split(/\s+/)[0] || '';
+  return w.slice(0, 40) || 'friend';
+}
+// 'A' = never played, 'B' = has played, '' = unknown (no Analytics number): never guess.
+function comebackVersion_(songsPlayed) {
+  if (songsPlayed === '' || songsPlayed === null || songsPlayed === undefined) return '';
+  const n = Number(songsPlayed);
+  if (isNaN(n) || n < 0) return '';
+  return n === 0 ? 'A' : 'B';
+}
+const COMEBACK_INTRO_B = 'You tested EBBLESS back in October. Thank you for that. What testers told me went straight into the app, and it has had over a thousand updates since.';
+const COMEBACK_INTRO_A = 'You opened EBBLESS in October but never got as far as a song. That\'s on me: it wasn\'t clear where to start. Now the first thing you see is a Start here tile.';
+const COMEBACK_CARD1 = 'Tap Enter, then tap the Start here tile at the top of Home and a song starts. Nothing plays until you tap. No sign-in and no setup first. Sign in later if you want your library on every device.';
+
+function comebackText_(first, link, version) {
+  const a = version === 'A';
+  return 'Peace, ' + comebackFirst_(first) + '.\n\n' +
+    (a ? COMEBACK_INTRO_A : COMEBACK_INTRO_B) + '\n\n' +
+    'What\'s different:\n\n' +
+    (a ? '- Tap Enter, then tap Start here at the top of Home and a song starts. Nothing plays until you tap. No sign-in and no setup first.\n' : '') +
+    '- Search and Home are one page: your recent songs, artists and playlists, plus ways to browse by genre, region or vibe.\n' +
+    '- A world map of radio stations and music by place. Zoom in on a city and hear what comes from there.\n' +
+    '- Type a vibe like "just chilling", "afterglow" or "sexy time" and get music for it.\n\n' +
+    'Your tester spot is still yours:\n\n' + link + '\n\n' +
+    'Give it five minutes. If something gets in your way or still breaks, reply to this email and tell me what. That is the most useful thing you can send me.\n\n' +
+    'Mal\n\n' +
+    'You\'re getting this because you joined the EBBLESS beta. Rather not hear about it again? Reply "stop" and you won\'t.';
+}
+
+function comebackHtml_(first, link, version) {
+  const e = comebackEsc_, f = e(comebackFirst_(first)), l = e(link), a = version === 'A';
+  const img = function (name) { return e(COMEBACK_IMG + name); };
+  const FONT = '-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif';
+  const button = function (label, pad) {
+    return '<tr><td align="center" class="pad" style="padding:' + pad + ';"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>' +
+      '<td align="center" bgcolor="#e0b26a" style="border-radius:999px;"><a href="' + l + '" style="display:inline-block;padding:16px 40px;font-size:17px;font-weight:700;color:#121212;text-decoration:none;border-radius:999px;">' + label + '</a></td>' +
+      '</tr></table></td></tr>';
+  };
+  const card = function (file, alt, title, body, top) {
+    return '<tr><td class="pad" style="padding:' + top + ' 32px 0 32px;">' +
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#1c1a17;border-radius:16px;">' +
+      '<tr><td align="center" style="padding:28px 24px 8px 24px;"><img class="shot" src="' + img(file) + '" width="280" alt="' + alt + '" style="display:block;width:280px;height:auto;border:0;border-radius:12px;"></td></tr>' +
+      '<tr><td style="padding:16px 28px 28px 28px;"><h2 style="margin:0 0 8px 0;font-size:22px;line-height:28px;color:#ffffff;">' + title + '</h2>' +
+      '<p style="margin:0;font-size:16px;line-height:25px;color:#d8d3ca;">' + body + '</p></td></tr></table></td></tr>';
+  };
+  const p = function (h) { return '<p style="margin:0 0 16px 0;font-size:16px;line-height:25px;">' + h + '</p>'; };
+  const pre = a ? 'Tap Enter, then tap Start here and a song starts. No sign-in, no setup. Your tester spot is still yours.'
+    : 'Say a vibe, get the music. Hear the world, place by place. Your tester spot is still yours.';
+  return '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>' + COMEBACK_SUBJECT + '</title>' +
+    '<style>@media (max-width: 620px) {.wrap { width: 100% !important; }.pad { padding-left: 20px !important; padding-right: 20px !important; }' +
+    '.h1 { font-size: 30px !important; line-height: 36px !important; }.shot { width: 100% !important; max-width: 300px !important; height: auto !important; }}</style></head>\n' +
+    '<body style="margin:0;padding:0;background:#121212;">' +
+    '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#121212;">' + pre + '</div>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#121212;"><tr><td align="center" style="padding:24px 0;">' +
+    '<table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background:#121212;font-family:' + FONT + ';color:#f2efe9;">' +
+    '<tr><td class="pad" style="padding:0 32px 16px 32px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#e0b26a;">EBBLESS beta &middot; November update</td></tr>' +
+    '<tr><td style="padding:0;"><a href="' + l + '" style="text-decoration:none;"><img src="' + img('hero-enter.jpg') + '" width="600" alt="The EBBLESS logo over moving particles" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:16px;"></a></td></tr>' +
+    '<tr><td class="pad" style="padding:32px 32px 8px 32px;"><h1 class="h1" style="margin:0 0 16px 0;font-size:36px;line-height:42px;font-weight:800;color:#ffffff;">A lot has changed since October</h1>' +
+    p('Peace, ' + f + '.') +
+    p(a ? 'You opened EBBLESS in October but never got as far as a song. That&rsquo;s on me: it wasn&rsquo;t clear where to start. Now the first thing you see is a Start here tile.'
+        : 'You tested EBBLESS back in October. Thank you for that. What testers told me went straight into the app, and it has had over a thousand updates since.') +
+    '</td></tr>' +
+    button('Open EBBLESS', '8px 32px 40px 32px') +
+    '<tr><td class="pad" style="padding:0 32px 8px 32px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#e0b26a;">What&rsquo;s different</td></tr>' +
+    (a ? card('start-here.jpg', 'The EBBLESS Home page with a Start here tile showing the breathe love deep album and a play button', 'One tap to your first song', COMEBACK_CARD1, '8px') : '') +
+    card('vibe-window.jpg', 'The EBBLESS vibe page for the words sexy time, with the vibe name, tags and a Save and play button', 'Say a vibe, get the music',
+      'Type how you feel, like &ldquo;just chilling&rdquo;, &ldquo;afterglow&rdquo; or &ldquo;sexy time&rdquo;, and EBBLESS puts the songs together for it on one clean page.', a ? '16px' : '8px') +
+    card('radio-map.jpg', 'The EBBLESS world map of radio stations and artists', 'Hear the world, place by place',
+      'A world map of radio stations and artists. Zoom in on a city and hear what comes from there.', '16px') +
+    '<tr><td class="pad" style="padding:20px 32px 0 32px;"><p style="margin:0;font-size:15px;line-height:24px;color:#a9a399;">Also new: Search and Home are one page, with your recent songs, artists and playlists right at the top.</p></td></tr>' +
+    '<tr><td class="pad" style="padding:36px 32px 8px 32px;"><h2 style="margin:0 0 8px 0;font-size:22px;line-height:28px;color:#ffffff;">Your tester spot is still yours</h2>' +
+    '<p style="margin:0 0 20px 0;font-size:16px;line-height:25px;">Give it five minutes.</p></td></tr>' +
+    button('Come back to EBBLESS', '0 32px 36px 32px') +
+    '<tr><td class="pad" style="padding:0 32px 32px 32px;">' +
+    p('If something gets in your way or still breaks, reply to this email and tell me what. That is the most useful thing you can send me.') +
+    '<p style="margin:0;font-size:16px;line-height:25px;">Mal</p></td></tr>' +
+    '<tr><td class="pad" style="padding:24px 32px 8px 32px;border-top:1px solid #2a2724;font-size:12px;line-height:19px;color:#7d776e;">' +
+    'You&rsquo;re getting this because you joined the EBBLESS beta. Rather not hear about it again? Reply &ldquo;stop&rdquo; and you won&rsquo;t.<br>' +
+    'If the button doesn&rsquo;t work, copy this link into your browser: <a href="' + l + '" style="color:#e0b26a;">' + l + '</a></td></tr>' +
+    '</table></td></tr></table></body></html>';
+}
+
+// ---- who gets it ----
+// "12, 15 EBBLESS TESTER #019" -> [12, 15, 19]: positive whole numbers, no repeats, order kept.
+function comebackNumbers_(input) {
+  const seen = {}, out = [];
+  (String(input || '').match(/\d+/g) || []).forEach(function (d) {
+    const n = parseInt(d, 10);
+    if (n > 0 && n < 100000 && !seen[n]) { seen[n] = 1; out.push(n); }
+  });
+  return out;
+}
+function comebackValidEmail_(v) {
+  const s = String(v || '').trim();
+  return s.length <= 254 && /^[^\s@<>,;"'()\\]+@[^\s@<>,;"'()\\]+\.[^\s@<>,;"'()\\]+$/.test(s);
+}
+// Anything typed or ticked counts as "do not email", except a plain no/false/0.
+function comebackOptedOut_(v) {
+  if (v === true) return true;
+  const s = String(v === undefined || v === null ? '' : v).trim().toLowerCase();
+  return s !== '' && ['no', 'false', 'n', '0'].indexOf(s) < 0;
+}
+// One decision per tester number: {n, row, version} when sendable, {n, skip: reason} when not.
+// Reasons: not_found, duplicate_number, inactive, excluded, no_token, bad_email, opted_out, already_sent, no_analytics.
+function comebackDecide_(n, testers, analytics) {
+  const hits = testers.filter(function (t) { return numFrom_(t.tester_number) === n; });
+  if (!hits.length) return { n: n, skip: 'not_found' };
+  if (hits.length > 1) return { n: n, skip: 'duplicate_number' };
+  const t = hits[0];
+  if (t.tester_status !== 'Active') return { n: n, skip: 'inactive' };
+  if (t.exclude_from_analytics === true) return { n: n, skip: 'excluded' };
+  if (comebackOptedOut_(t.do_not_email)) return { n: n, skip: 'opted_out' };
+  if (String(t.comeback_sent || '').trim()) return { n: n, skip: 'already_sent' };
+  if (!t.access_token) return { n: n, skip: 'no_token' };
+  if (!comebackValidEmail_(t.email)) return { n: n, skip: 'bad_email' };
+  const a = analytics.filter(function (r) { return (r.tester_id && r.tester_id === t.tester_id) || (!r.tester_id && numFrom_(r.tester_number) === n); })[0];
+  const version = a ? comebackVersion_(a.songs_played) : '';
+  if (!version) return { n: n, skip: 'no_analytics' };
+  return { n: n, row: t._row, version: version };
+}
+function comebackPlan_(numbers) {
+  const tsh = sheet_(TESTERS), ash = sheet_(ANALYTICS);
+  const testers = records_(tsh), analytics = ash ? records_(ash) : [];
+  return numbers.map(function (n) { return comebackDecide_(n, testers, analytics); });
+}
+
+// ---- running it ----
+function comebackTestAddress_() {
+  const s = String(settingVal_('comeback_test_email') || '').trim();
+  if (comebackValidEmail_(s)) return s;
+  let me = '';
+  try { me = String(Session.getEffectiveUser().getEmail() || '').trim(); } catch (err) {}
+  return comebackValidEmail_(me) ? me : '';
+}
+function comebackSummary_(r) {
+  const bySkip = {};
+  (r.plan || []).forEach(function (d) { if (d.skip) (bySkip[d.skip] = bySkip[d.skip] || []).push(d.n); });
+  const list = function (arr) { return arr.length ? ' #' + arr.join(', #') : ' none'; };
+  const lines = [(r.live ? 'REAL SEND' : 'DRY RUN') + (r.live ? '' : ' (nothing written to the Testers sheet)')];
+  if (!r.live) lines.push('Test emails sent to the owner address: ' + r.testsSent + ' of 2' + (r.testErrors.length ? ' (failed: ' + r.testErrors.join(', ') + ')' : ''));
+  if (r.plan && r.plan.length) {
+    const a = r.plan.filter(function (d) { return d.version === 'A'; }).map(function (d) { return d.n; });
+    const b = r.plan.filter(function (d) { return d.version === 'B'; }).map(function (d) { return d.n; });
+    lines.push((r.live ? 'Planned' : 'Would go to') + ' version A (never played):' + list(a));
+    lines.push((r.live ? 'Planned' : 'Would go to') + ' version B (has played):' + list(b));
+    Object.keys(bySkip).forEach(function (k) { lines.push('Skipped, ' + k + ':' + list(bySkip[k])); });
+  }
+  if (r.live) {
+    lines.push('Sent:' + list(r.sent));
+    lines.push('Failed, not stamped (safe to run again):' + list(r.failed));
+    if (r.unstamped.length) lines.push('SENT BUT NOT STAMPED, do not send these again, tick comeback_sent by hand:' + list(r.unstamped));
+    lines.push('Mail quota left today: ' + r.quotaLeft);
+  }
+  if (r.error) lines.push('Stopped: ' + r.error);
+  return lines.join('\n');
+}
+
+// numbers: tester numbers. live: true only from the confirmed menu path.
+function comebackRun_(numbers, live) {
+  const r = { live: !!live, plan: [], sent: [], failed: [], unstamped: [], testsSent: 0, testErrors: [], quotaLeft: '', error: '' };
+  if (!live) {
+    r.plan = comebackPlan_(numbers);
+    const to = comebackTestAddress_();
+    if (!to) { r.error = 'No test address: set Settings comeback_test_email.'; Logger.log(comebackSummary_(r)); return r; }
+    const link = accessLink_('TEST-LINK-NOT-A-REAL-TESTER');
+    ['A', 'B'].forEach(function (v) {
+      const err = sendMail_(to, '[TEST] ' + COMEBACK_SUBJECT + ' (version ' + v + ')', comebackText_('Mal', link, v), comebackHtml_('Mal', link, v));
+      if (err) r.testErrors.push(v); else r.testsSent++;
+    });
+    Logger.log(comebackSummary_(r));
+    return r;
+  }
+  if (!numbers.length) { r.error = 'No tester numbers given.'; return r; }
+  if (numbers.length > COMEBACK_MAX_BATCH) { r.error = 'Too many testers (' + numbers.length + '), the cap is ' + COMEBACK_MAX_BATCH + ' per run.'; return r; }
+  const tsh = sheet_(TESTERS);
+  withLock_(function () { ensureHeaders_(tsh, HEADERS[TESTERS]); });
+  if (!('comeback_sent' in cols_(tsh))) { r.error = 'The comeback_sent column is missing and could not be added.'; return r; }
+  r.plan = comebackPlan_(numbers);
+  const eligible = r.plan.filter(function (d) { return !d.skip; }).length;
+  r.quotaLeft = MailApp.getRemainingDailyQuota();
+  if (r.quotaLeft < eligible + COMEBACK_QUOTA_RESERVE) { r.error = 'Not enough mail quota left today (' + r.quotaLeft + ' left, need ' + eligible + ' plus ' + COMEBACK_QUOTA_RESERVE + ' spare).'; Logger.log(comebackSummary_(r)); return r; }
+  numbers.forEach(function (n) {
+    let sentNow = false;
+    try {
+      // One tester at a time under the lock: re-read, check the stamp again, send, stamp. Two runs at once cannot both send.
+      withLock_(function () {
+        const d = comebackDecide_(n, records_(tsh), sheet_(ANALYTICS) ? records_(sheet_(ANALYTICS)) : []);
+        if (d.skip) { r.plan.forEach(function (p) { if (p.n === n) { delete p.version; p.skip = d.skip; } }); return; }
+        const t = records_(tsh).filter(function (x) { return x._row === d.row; })[0];
+        const link = accessLink_(t.access_token);
+        const err = sendMail_(String(t.email).trim(), COMEBACK_SUBJECT, comebackText_(comebackFirst_(t.name), link, d.version), comebackHtml_(comebackFirst_(t.name), link, d.version));
+        if (err) { r.failed.push(n); return; }
+        sentNow = true;
+        try { setCell_(tsh, d.row, 'comeback_sent', d.version + ' ' + new Date().toISOString()); r.sent.push(n); }
+        catch (e2) { r.unstamped.push(n); }
+      });
+    } catch (e) { r.failed.push(n); }   // lock timeout or a sheet error: nothing was sent unless sentNow
+    if (sentNow) Utilities.sleep(COMEBACK_GAP_MS);
+  });
+  r.quotaLeft = MailApp.getRemainingDailyQuota();
+  Logger.log(comebackSummary_(r));
+  return r;
+}
+
+// ---- menu entry points ----
+function comebackAsk_(title, text) {
+  const ui = SpreadsheetApp.getUi();
+  const res = ui.prompt(title, text, ui.ButtonSet.OK_CANCEL);
+  return res.getSelectedButton() === ui.Button.OK ? res.getResponseText() : null;
+}
+// Safe: two test emails to you, nothing written. Optionally preview what a real send would do for some numbers.
+function comebackDryRun() {
+  const ans = comebackAsk_('Come-back email: dry run', 'Tester numbers to preview (optional, e.g. 12, 15, 19). Only two test emails go out, to you. Nothing is written to the sheet.');
+  if (ans === null) return;
+  SpreadsheetApp.getUi().alert(comebackSummary_(comebackRun_(comebackNumbers_(ans), false)));
+}
+// The real thing: asks for numbers, shows who gets what, then needs the word SEND.
+function comebackSendReal() {
+  const ui = SpreadsheetApp.getUi();
+  const ans = comebackAsk_('Come-back email: SEND for real', 'Tester numbers to email (up to ' + COMEBACK_MAX_BATCH + '), e.g. 12, 15, 19. Run the dry run first.');
+  if (ans === null) return;
+  const numbers = comebackNumbers_(ans);
+  if (!numbers.length) { ui.alert('No tester numbers found. Nothing sent.'); return; }
+  if (numbers.length > COMEBACK_MAX_BATCH) { ui.alert('Too many testers (' + numbers.length + '). The cap is ' + COMEBACK_MAX_BATCH + '. Nothing sent.'); return; }
+  const preview = comebackPlan_(numbers);
+  const going = preview.filter(function (d) { return !d.skip; });
+  const text = comebackSummary_({ live: false, plan: preview, testsSent: 0, testErrors: [] }).split('\n').slice(2).join('\n');
+  if (!going.length) { ui.alert('Nobody on that list can be emailed.\n' + text); return; }
+  const confirm = comebackAsk_('Real emails to ' + going.length + ' people. Type SEND to go.', text + '\n\nType SEND (capitals) to email them now. Anything else cancels.');
+  if (confirm === null || String(confirm).trim() !== 'SEND') { ui.alert('Cancelled. Nothing sent.'); return; }
+  ui.alert(comebackSummary_(comebackRun_(numbers, true)));
 }
 
 // ---------- Patreon thank-you (called by the worker on each paid month) ----------
@@ -957,6 +1235,9 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('EBBLESS Beta')
     .addItem('Accept selected applicants', 'acceptSelected')
     .addItem('Resend invite to selected testers', 'resendSelected')
+    .addSeparator()
+    .addItem('Come-back email: dry run (tests to me only)', 'comebackDryRun')
+    .addItem('Come-back email: SEND real batch...', 'comebackSendReal')
     .addSeparator()
     .addItem('Set up / repair sheet', 'setup')
     .addToUi();
