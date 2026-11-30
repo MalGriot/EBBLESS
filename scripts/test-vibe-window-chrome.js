@@ -87,7 +87,7 @@ function inChrome(interpArg) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vibe-win-'));
   const file = path.join(dir, 'page.html');
   fs.writeFileSync(file, page);
-  const dom = execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--no-sandbox', '--hide-scrollbars', '--force-device-scale-factor=1', '--window-size=390,844', '--virtual-time-budget=4000', '--dump-dom', 'file://' + file], { encoding: 'utf8', timeout: 60000, stdio: ['ignore', 'pipe', 'ignore'] });
+  const dom = execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--no-sandbox', '--hide-scrollbars', '--force-device-scale-factor=1', '--window-size=390,844', '--user-data-dir=' + path.join(dir, 'profile'), '--virtual-time-budget=4000', '--dump-dom', 'file://' + file], { encoding: 'utf8', timeout: 60000, stdio: ['ignore', 'pipe', 'ignore'] });
   fs.rmSync(dir, { recursive: true, force: true });
   const m = dom.match(/PROBE:(\{.*\})/);
   assert(m, 'probe did not run in Chrome');
