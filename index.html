@@ -3488,10 +3488,6 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .song-page-lyric{font-size:17px;font-weight:600;line-height:1.4;padding:4px 0;color:var(--text);overflow-wrap:anywhere}
 .song-page-lyric.is-gap{min-height:14px}
 .song-page-link{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.song-stats{display:flex;gap:10px;padding:10px 14px 2px}
-.song-stat{min-width:84px;padding:9px 14px;border-radius:12px;background:var(--panel-2);border:1px solid var(--border)}
-.song-stat b{display:block;font-size:18px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--text)}
-.song-stat span{font-size:11.5px;color:var(--faint)}
 /* #754: artist name(s) on album and song pages, one tappable chip per artist */
 .page-artists{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:6px 10px 0}
 .page-artist{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:4px 12px 4px 4px;border:0;border-radius:999px;background:none;color:var(--accent);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
@@ -16424,7 +16420,7 @@ function playLibraryTrackInline(id, index){
   if (!pl) return;
   loadPlaylistIntoPlayer(pl);
   buildQueueFrom(index || 0, pl.id);
-  loadIndex(state.queuePos, true);
+  loadIndex(state.queuePos, true, isAlbumEntry(pl) && !isArtistEntry(pl) ? { crossfade: true } : undefined);   // #896: album songs fade over
 }
 
 // #393: order of the albums on an artist's page. "Most popular" uses the
@@ -16498,8 +16494,8 @@ function toggleLibraryPlaylistPanel(id){
   if (isAlbumEntry(pl) && !isArtistEntry(pl)){
     const secs = pl.tracks.reduce((n, t) => n + ((t && t.duration) || 0), 0);
     const mins = Math.round(secs / 60);
-    const bits = [albumYearOf(pl.releaseDate), pl.tracks.length ? pl.tracks.length + (pl.tracks.length === 1 ? ' song' : ' songs') : '', mins >= 1 ? (mins >= 60 ? Math.floor(mins / 60) + ' hr ' + (mins % 60) + ' min' : mins + ' min') : ''].filter(Boolean);
-    if (bits.length){ const info = document.createElement('div'); info.className = 'currents-hint album-info'; info.textContent = bits.join(' · '); libplBody.appendChild(info); }
+    const meta = albumMetaText(albumYearOf(pl.releaseDate), pl.tracks.length, mins);
+    if (meta){ const info = document.createElement('div'); info.className = 'currents-hint album-info'; info.textContent = meta; libplBody.appendChild(info); }
   }
   { const ai = libplBody.querySelector('.album-info');
     const nSongs = pl.tracks.length, runtime = formatTotalDuration(totalPlaylistDuration(pl.tracks));
@@ -16691,6 +16687,7 @@ function toggleLibraryPlaylistPanel(id){
     } else order.slice(PL_ROWS_FIRST).forEach(addRow);
   }
   adoptedInto.forEach(p => persistPlaylistObj(p));
+  if (isAlb) appendAlbumInfo(id, pl.name, albumArtistName(pl), pl.type === 'am_album' ? pl.id : null);   // #898
   // a podcast's page: the host under the show thumb, with their info and links like an artist page,
   // then the show's own blurb and website (prepends run bottom-up, so this is built in reverse)
   if (isPodcastEntry(pl)){
@@ -16767,12 +16764,20 @@ function toggleLibraryPlaylistPanel(id){
   if (isResolveStale(pl)) reResolveStaleInBackground(id, pl.type);
 }
 
-libplPlayBtn.addEventListener('click', (e) => { e.stopPropagation(); if (openLibraryPanelId) playPlaylistNow(openLibraryPanelId); });
-libplArtPlayBtn.addEventListener('click', (e) => { e.stopPropagation(); if (openLibraryPanelId) playPlaylistNow(openLibraryPanelId); });
+// the page's Play and Shuffle: an album page (library or not) fades over from what is playing (#896)
+function libplPlayOpen(shuffle){
+  const id = openLibraryPanelId;
+  if (!id) return;
+  if (albumPrev && albumPrev.panelId === id){ albumPrevPlay(albumPrev, shuffle ? -2 : -1); return; }
+  const pl = getCachedPlaylist(id), fade = !!pl && isAlbumEntry(pl) && !isArtistEntry(pl);
+  if (shuffle) shufflePlaylistNow(id, fade); else playPlaylistNow(id, fade);
+}
+libplPlayBtn.addEventListener('click', (e) => { e.stopPropagation(); libplPlayOpen(false); });
+libplArtPlayBtn.addEventListener('click', (e) => { e.stopPropagation(); libplPlayOpen(false); });
 // #721: Shuffle on the cover: turns shuffle on (plain, not Discover), then plays from the top of this page's list in a shuffled order
-function shufflePlaylistNow(id){
+function shufflePlaylistNow(id, fade){
   if (!state.shuffle || state.shuffleDiscover){ state.shuffle = true; state.shuffleDiscover = false; renderShuffleButtons(); }
-  playPlaylistNow(id);
+  playPlaylistNow(id, fade);
 }
 // closing an album that was opened from inside an artist's page goes back to that artist (#369)
 function dismissLibraryPlaylistPanel(){
@@ -17078,7 +17083,7 @@ async function artistSongAct(song, album, el, act){
   } catch(err){ showToast("Couldn't load that song."); }
   finally { delete el.dataset.busy; el.style.opacity = ''; }
 }
-function artistSongRow(song, album, n, year){
+function artistSongRow(song, album, n, year, onPlay){
   const row = document.createElement('div'); row.className = 'track-row';
   row.style.cursor = 'pointer';
   const img = document.createElement('img');
@@ -17111,7 +17116,7 @@ function artistSongRow(song, album, n, year){
   plus.innerHTML = CTX_ICON_PLUS;
   plus.addEventListener('click', (e) => { e.stopPropagation(); artistSongAct(song, album, plus, 'add'); });
   acts.appendChild(plus);
-  row.addEventListener('click', () => artistSongAct(song, album, row, 'play'));
+  row.addEventListener('click', () => onPlay ? onPlay(row) : artistSongAct(song, album, row, 'play'));
   // #753: drags to the queue or the player like a library song; matched to a video on drop
   row._dragSong = { title: song.title, artist: song.artist, art: song.art || (album && album.art) || null,
     get: async () => { const t = await artistSongTrack(song, album); return t ? { plId: artistSongPl(t).id, idx: 0 } : null; } };
@@ -17144,32 +17149,65 @@ async function loadArtistAlbumSongs(a, name){
   return ((await res.json()).results || []).filter(r => r && r.wrapperType === 'track').sort((x, y) => (x.discNumber || 1) - (y.discNumber || 1) || (x.trackNumber || 0) - (y.trackNumber || 0))
     .map(r => ({ title: String(r.trackName || ''), artist: String(r.artistName || name), art: r.artworkUrl100 ? r.artworkUrl100.replace(/\/\d+x\d+bb\./, '/300x300bb.') : a.art, dur: r.trackTimeMillis || 0 }));
 }
-// an album that isn't in the library gets its own window: cover, details, an
-// Add to library button and its songs (tap to play, + to add to a playlist)
+// The meta line over an album's cover: "2007 · 10 songs · 42 min" (library and not-in-library album pages alike)
+function albumMetaText(year, nSongs, mins){
+  return [year || '', nSongs ? nSongs + (nSongs === 1 ? ' song' : ' songs') : '', mins >= 1 ? (mins >= 60 ? Math.floor(mins / 60) + ' hr ' + (mins % 60) + ' min' : mins + ' min') : ''].filter(Boolean).join(' · ');
+}
+// #897: the library copy of an album found by id, or by name and artist (the same album saved from another source)
+function libraryAlbumFor(a, artist){
+  const lib = getLibrary();
+  if (lib.includes(a.id)) return a.id;
+  const nk = artistNameKey(a.name), want = normalizeArtistQuery(artist || '');
+  if (!nk) return null;
+  return lib.find(id => {
+    const p = getCachedPlaylist(id);
+    return !!p && isAlbumEntry(p) && !isArtistEntry(p) && artistNameKey(p.name) === nk &&
+      (!want || artistNameKey(albumArtistName(p)) === artistNameKey(artist) || (p.tracks || []).some(t => t && songCreditsArtist(t.artist, want)));
+  }) || null;
+}
+// #897: an album that isn't in the library opens in the library album layout (cover with Play and Shuffle, artist,
+// round icon buttons, numbered songs, Info). The one extra is Add to library. An album that is in the library opens as itself.
+let albumPrev = null;   // { panelId, a, name, songs } of the not-in-library album page that is open
+const albumFills = new Map();   // album id -> its matching run still going (one per album, whichever page started it)
 async function openAlbumPreview(a, name, backFn){
+  const libId = libraryAlbumFor(a, name);
+  if (libId){
+    if (!document.body.classList.contains('split-desktop') && state.currentView !== 'library') setView('library');
+    if (openLibraryPanelId !== libId) toggleLibraryPlaylistPanel(libId);
+    if (backFn && openLibraryPanelId === libId){ libplBackFn = backFn; syncLibplCloseBtn(); }
+    return;
+  }
   const id = 'albumprev:' + a.id;
   if (openLibraryPanelId === id) return;
+  if (!document.body.classList.contains('split-desktop') && state.currentView !== 'library') setView('library');
   if (state.queueOpen) closeQueuePanel();
   collapseLibWide();
   openLibraryPanelId = id;
   libplAddBar.hidden = true; libplVibeBar.hidden = true;
   resetArtistPhoto();
-  libplPanel.classList.add('is-artist-info');
+  libplPanel.classList.remove('is-artist-info'); libplPanel.classList.add('is-album');
   libplTitle.textContent = a.name;
+  libplTitle.classList.remove('np-live');
   if (a.art){ attachArtworkFallback(libplArt, { art: a.art }); libplArtWrap.hidden = false; } else { libplArt.removeAttribute('src'); libplArtWrap.hidden = true; }
-  libplHeroSync('Album');
+  const ctx = albumPrev = { panelId: id, a, name, songs: null };
+  const year = albumYearOf(a.releaseDate);
+  libplHeroSync(year || 'Album');
   libplBody.innerHTML = '';
   const sc = libplPanel.querySelector('.queue-scroll'); if (sc) sc.scrollTop = 0;
   libplReturnTo = null; libplResume = null; libplBackFn = backFn; syncLibplCloseBtn();
   if (name) libplBody.appendChild(pageArtistRow([name]));
-  const info = document.createElement('div'); info.className = 'currents-hint album-info';
-  info.textContent = albumYearOf(a.releaseDate) || '';
-  // #869: the same play actions as a library album, without adding it to the library: the album's songs are matched,
-  // kept as a plain cached list (not in the library), and the queue points at it
-  const acts = document.createElement('div'); acts.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px';
+  // the same round icon row as a library album; Add to library comes first
+  const q = document.createElement('div'); q.className = 'libpl-quick';
+  const qBtn = (label, icon, fn) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', label); b.title = label; b.innerHTML = icon; b.addEventListener('click', (e) => { e.stopPropagation(); fn(b); }); q.appendChild(b); return b; };
+  qBtn('Add to library', CTX_ICON_PLUS, async (b) => {
+    if (b.disabled) return;
+    b.disabled = true;
+    if (await addArtistAlbumToLibrary(a, name)){ if (openLibraryPanelId === id){ const lid = libraryAlbumFor(a, name); if (lid) toggleLibraryPlaylistPanel(lid); else dismissLibraryPlaylistPanel(); } } else b.disabled = false;
+  });
+  // Play next / Add to queue need every song matched first (the shared background loader, with a progress toast)
   const albumList = async () => {
     let pl = getCachedPlaylist(a.id);
-    if (!pl || !(pl.tracks || []).some(t => t && t.videoId)){
+    if (!pl || pl.resolving || !(pl.tracks || []).some(t => t && t.videoId)){
       showToast('Getting ' + a.name + ' ready...', undefined, 'albumprep');
       pl = await queueBackgroundLoad(a.id, a.type || 'am_album', (pr) => {
         if (pr && pr.stage === 'matching' && pr.total) toastUpdate('albumprep', 'Getting ' + a.name + ' ready (' + pr.done + ' of ' + pr.total + ')...');
@@ -17178,51 +17216,125 @@ async function openAlbumPreview(a, name, backFn){
     if (!pl){ showToast("Couldn't load that album."); return null; }
     return pl;
   };
-  [['Play', 'play'], ['Shuffle', 'shuffle'], ['Play next', 'next'], ['Add to queue', 'queue']].forEach(([label, kind]) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-ghost'; b.textContent = label;
-    b.addEventListener('click', async () => {
-      if (b.disabled) return;
-      b.disabled = true;
-      try {
-        const pl = await albumList();
-        if (!pl) return;
-        if (kind === 'play' || kind === 'shuffle'){
-          loadPlaylistIntoPlayer(pl); setView('player'); buildQueueFrom(-1, pl.id);
-          if (kind === 'shuffle'){ state.queue = shuffleTail(state.queue, 0); renderQueuePanel(); }
-          loadIndex(state.queuePos, true);
-        } else {
-          const n = kind === 'next' ? queuePlayNextCollection(pl.id) : queueAddCollection(pl.id);
-          showToast(n ? (kind === 'next' ? n + ' songs play next' : n + ' songs added to the queue') : 'Nothing to add');
-        }
-      } catch(err){ showToast("Couldn't load that album."); }
-      finally { b.disabled = false; }
-    });
-    acts.appendChild(b);
-  });
-  const add = document.createElement('button'); add.type = 'button'; add.className = 'btn-ghost is-active';
-  add.style.cssText = 'width:100%;margin-bottom:12px'; add.textContent = 'Add to library';
-  add.addEventListener('click', async () => {
-    add.disabled = true;
-    if (await addArtistAlbumToLibrary(a, name)){ if (openLibraryPanelId === id) dismissLibraryPlaylistPanel(); } else add.disabled = false;
-  });
+  [['Add to queue', CTX_ICON_ADD_QUEUE, 'queue'], ['Play next', CTX_ICON_PLAY_NEXT, 'next']].forEach(([label, icon, kind]) => qBtn(label, icon, async (b) => {
+    if (b.disabled) return;
+    b.disabled = true;
+    try {
+      const pl = await albumList();
+      if (!pl) return;
+      const n = kind === 'next' ? queuePlayNextCollection(pl.id) : queueAddCollection(pl.id);
+      showToast(n ? (kind === 'next' ? n + ' songs play next' : n + ' songs added to the queue') : 'Nothing to add');
+    } catch(err){ showToast("Couldn't load that album."); }
+    finally { b.disabled = false; }
+  }));
+  libplBody.appendChild(q);
   const status = document.createElement('div'); status.className = 'currents-status'; status.textContent = 'Loading songs...';
-  libplBody.appendChild(info); libplBody.appendChild(acts); libplBody.appendChild(add); libplBody.appendChild(status);
+  libplBody.appendChild(status);
   libplPanel.classList.add('is-open'); libplScrim.classList.add('is-open');
+  if (deskFsPhase1() && !state.deskFsLibOpen) toggleDesktopFsLib();
   syncHistoryBuffer();
   try{
     const songs = await loadArtistAlbumSongs(a, name);
     if (openLibraryPanelId !== id) return;
+    ctx.songs = songs;
     status.remove();
     const mins = Math.round(songs.reduce((n, x) => n + x.dur, 0) / 60000);
-    info.textContent = [albumYearOf(a.releaseDate), songs.length ? songs.length + (songs.length === 1 ? ' song' : ' songs') : '', mins >= 1 ? (mins >= 60 ? Math.floor(mins / 60) + ' hr ' + (mins % 60) + ' min' : mins + ' min') : ''].filter(Boolean).join(' · ');
+    libplHeroSync(albumMetaText(year, songs.length, mins));
     if (!songs.length) libplBody.insertAdjacentHTML('beforeend', '<div class="empty-lib">No songs found.</div>');
-    const list = document.createElement('div');
-    songs.forEach((song, n) => list.appendChild(artistSongRow(song, a, n + 1)));
-    libplBody.appendChild(list);
+    // #857: a tap on a song plays the album from that song
+    songs.forEach((song, n) => {
+      const row = artistSongRow(song, a, n + 1, song.dur ? formatTime(Math.round(song.dur / 1000)) : '', (el) => albumPrevPlay(ctx, n, el));
+      row.dataset.plId = a.id; row.dataset.idx = n;
+      libplBody.appendChild(row);
+    });
+    markNowPlaying();
   } catch(err){
     if (openLibraryPanelId !== id) return;
     status.textContent = "Couldn't load songs for that album.";
   }
+  if (openLibraryPanelId === id) appendAlbumInfo(id, a.name, name, a.id);
+}
+// #896/#857: play an album that isn't in the library: from one song (start >= 0), from the top (-1) or shuffled (-2).
+// Only the song it starts on is matched first (one lookup), so it plays at once; whatever was playing keeps going and
+// fades over into it. The rest of the album is matched behind it and fills the queue (its loading line shows meanwhile).
+async function albumPrevPlay(ctx, start, el){
+  const a = ctx.a, songs = ctx.songs;
+  if (!songs || !songs.length){ showToast('Songs are still loading.'); return; }
+  if (el && el.dataset.busy) return;
+  const shuffle = start === -2;
+  if (shuffle && (!state.shuffle || state.shuffleDiscover)){ state.shuffle = true; state.shuffleDiscover = false; renderShuffleButtons(); }
+  let s = start >= 0 ? start : shuffle ? Math.floor(Math.random() * songs.length) : 0;
+  statsPlayTapped();
+  // a playlist object for this album: the one already matched (an earlier play), the one playing now, or placeholders
+  const key = (t) => artistNameKey(t && t.title);
+  const cached = state.playlist && state.playlist.id === a.id ? state.playlist : getCachedPlaylist(a.id);
+  const usable = cached && (cached.tracks || []).length && !isResolveStale(cached);
+  const pl = usable ? cached : { id: a.id, type: a.type || 'am_album', name: a.name, image: a.art || null, originalImage: a.art || null,
+    tracks: songs.map(x => ({ title: x.title, artist: x.artist, videoId: null, matchedTitle: '', channel: '', plays: 0, art: x.art || a.art || null, duration: 0, srcDuration: Math.round((x.dur || 0) / 1000) || null })),
+    ts: Date.now(), resolveVersion: RESOLVE_LOGIC_VERSION, resolving: true };
+  if (a.releaseDate && !pl.releaseDate) pl.releaseDate = a.releaseDate;
+  const idxOf = (n) => { const k = key(songs[n]); const i = pl.tracks.findIndex(t => key(t) === k); return i >= 0 ? i : (n < pl.tracks.length ? n : -1); };
+  let i = idxOf(s);
+  if (i < 0 || !pl.tracks[i].videoId){
+    if (el){ el.dataset.busy = '1'; el.style.opacity = '.5'; }
+    let track = null;
+    try{
+      // the chosen song; for Play or Shuffle, the next ones if a song can't be found
+      for (let tries = 0; tries < (start >= 0 ? 1 : 3) && !track; tries++){
+        track = await artistSongTrack(songs[s], a).catch(() => null);
+        if (!track && start < 0) s = (s + 1) % songs.length;
+      }
+    } finally { if (el){ delete el.dataset.busy; el.style.opacity = ''; } }
+    if (!track){ showToast("Couldn't find that song."); return; }
+    i = idxOf(s);
+    if (i < 0){ i = pl.tracks.length; pl.tracks.push(track); } else pl.tracks[i] = Object.assign({}, pl.tracks[i], track, { title: pl.tracks[i].title, art: pl.tracks[i].art || track.art });
+    persistPlaylistObj(pl);
+  }
+  loadPlaylistIntoPlayer(pl);
+  setView('player');
+  buildQueueFrom(i, pl.id);
+  loadIndex(state.queuePos, true, { crossfade: true });
+  if (pl.resolving && !albumFills.has(a.id)) albumPrevFill(ctx);
+}
+function albumPrevFill(ctx){
+  const a = ctx.a;
+  bgResolveProgress.set(a.id, { done: 0, total: (ctx.songs || []).length });
+  renderQueuePanel();
+  albumFills.set(a.id, resolvePlaylist(a.id, a.type || 'am_album', (p) => {
+    if (p.stage !== 'matching') return;
+    if (p.done < p.total) bgResolveProgress.set(a.id, { done: p.done, total: p.total }); else bgResolveProgress.delete(a.id);
+    renderQueuePanel();
+  }).then(full => {
+    if (!full || !state.playlist || state.playlist.id !== a.id) return;
+    // keep the song that is playing where it is, then queue the rest of the album after it (shuffled if shuffle is on)
+    const cur = currentTrack();
+    let at = cur ? full.tracks.findIndex(t => t && t.videoId === cur.videoId) : -1;
+    if (at < 0 && cur){ at = full.tracks.findIndex(t => t && artistNameKey(t.title) === artistNameKey(cur.title)); if (at >= 0){ full.tracks[at] = Object.assign({}, full.tracks[at], { videoId: cur.videoId, matchedTitle: cur.matchedTitle || '', channel: cur.channel || '', duration: cur.duration || 0 }); persistPlaylistObj(full); } }
+    loadPlaylistIntoPlayer(full);
+    buildQueueFrom(at >= 0 ? at : 0, full.id);
+    markNowPlaying();
+  }).catch(() => {}).then(() => { bgResolveProgress.delete(a.id); renderQueuePanel(); albumFills.delete(a.id); }));
+}
+// #898: an Info section under an album's songs, in the song page's format. Apple's catalog (release date, genre, label
+// from the copyright line) and Wikipedia (a short summary) answer in about a second; MusicBrainz adds the credits
+// (produced by, written by, ...) gathered from the album's songs, and can be slow. Each part shows as it arrives.
+function appendAlbumInfo(panelId, title, artist, appleId){
+  const slot = document.createElement('div'); slot.className = 'album-info-slot';
+  const st = document.createElement('div'); st.className = 'currents-status'; st.textContent = 'Loading info...';
+  slot.appendChild(st);
+  libplBody.appendChild(slot);
+  const hasYear = () => /\b\d{4}\b/.test((libplArtWrap.querySelector('.lh-meta') || {}).textContent || '');
+  fetchAlbumInfo(title, artist, appleId, (c, done) => {
+    if (openLibraryPanelId !== panelId || !slot.isConnected) return;
+    slot.innerHTML = '';
+    if (c){
+      slot.appendChild(buildSongInfoEl(c, { artist, title }));
+      // the year in the meta line when the album didn't come with one
+      const y = albumYearOf(c.date), meta = libplArtWrap.querySelector('.lh-meta');
+      if (y && meta && !hasYear()) meta.textContent = [y, meta.textContent].filter(Boolean).join(' · ');
+    } else if (done){ const e = document.createElement('div'); e.className = 'currents-status'; e.style.animation = 'none'; e.textContent = 'No extra info found.'; slot.appendChild(e); }
+    else slot.appendChild(st);
+  });
 }
 // #684: Song info. A short list of providers (MusicBrainz, Wikipedia), each
 // returning a partial { date, album, label, genres, samples, roles, trivia, sources }.
@@ -17241,13 +17353,15 @@ const SONG_CREDIT_ROLES = [
 // MusicBrainz asks for at most 1 request per second: every call goes through
 // one queue, spaced 1.1s apart, with one retry after a 503/429 "busy" answer.
 let mbQueue = Promise.resolve(), mbNextAt = 0;
+const MB_TIMEOUT_MS = 15000;
 function mbGet(url){
   const job = mbQueue.then(async () => {
     for (let attempt = 0; attempt < 2; attempt++){
       const wait = mbNextAt - Date.now();
       if (wait > 0) await new Promise(r => setTimeout(r, wait));
       mbNextAt = Date.now() + 1100;
-      const res = await fetch(url);
+      // a request that never answers would hold up every later one (song and album Info would say "Loading" forever)
+      const res = await fetch(url, typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? { signal: AbortSignal.timeout(MB_TIMEOUT_MS) } : undefined);
       if (res.status === 503 || res.status === 429){ mbNextAt = Date.now() + 2500; continue; }
       if (!res.ok) throw new Error('musicbrainz ' + res.status);
       return res.json();
@@ -17308,10 +17422,10 @@ async function songInfoMusicBrainz(title, artist){
   }
   return out;
 }
-async function songInfoWikipedia(title, artist){
+async function songInfoWikipedia(title, artist, kind){
   const tkey = artistNameKey(title), akey = artistNameKey(artist);
   if (!tkey || !akey) return null;
-  const s = await artistInfoJson('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&list=search&srlimit=3&srsearch=' + encodeURIComponent(title + ' ' + artist + ' song'));
+  const s = await artistInfoJson('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&list=search&srlimit=3&srsearch=' + encodeURIComponent(title + ' ' + artist + ' ' + (kind || 'song')));
   for (const hit of ((s.query && s.query.search) || [])){
     if (!artistNameKey(hit.title).startsWith(tkey)) continue;
     const p = await artistInfoJson('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(hit.title.replace(/ /g, '_')));
@@ -17352,6 +17466,108 @@ function fetchSongInfo(title, artist){
   // a failed or empty lookup shouldn't stick for the whole session
   job.then(v => { if (!v) songCreditsCache.delete(key); });
   return job;
+}
+// #898: album info, the same shape as song info ({ date, label, genres, roles, trivia, sources }) so the song page's
+// Info layout shows it. Three sources, each shown as it arrives (appendAlbumInfo): MusicBrainz (first release date,
+// label, genres, and the credits gathered from the album's songs), Wikipedia (two sentences as trivia), Apple's catalog
+// (release date, genre, label from the copyright line; quick, and has new releases MusicBrainz lacks).
+// Cost: per album, once (kept in the song info store): 3 MusicBrainz requests (its 1 a second queue), 2 Wikipedia, 1 Apple.
+const ALBUM_EDITION_RE = /\s*[(\[][^)\]]*\b(edition|deluxe|remaster(ed)?|version|expanded|anniversary|bonus)\b[^)\]]*[)\]]/ig;
+function albumBaseTitle(t){ return String(t || '').replace(ALBUM_EDITION_RE, '').replace(/\s+-\s+(Single|EP)$/i, '').trim(); }
+function mbByCount(a, b){ return (b.count || 0) - (a.count || 0); }
+async function albumInfoMusicBrainz(title, artist){
+  const tkey = artistNameKey(title), akey = artistNameKey(artist);
+  if (!tkey) return null;
+  const d = await mbGet(MB_API + 'release-group/?fmt=json&limit=10&query=' + encodeURIComponent('releasegroup:' + mbQuoted(title) + (artist ? ' AND artist:' + mbQuoted(artist) : '')));
+  const credited = (r) => !akey || (r['artist-credit'] || []).some(c => artistNameKey(c.name) === akey || (c.artist && artistNameKey(c.artist.name) === akey));
+  const rank = (r) => r['primary-type'] === 'Album' ? 0 : r['primary-type'] === 'EP' ? 1 : 2;
+  const rg = (d['release-groups'] || []).filter(r => artistNameKey(r.title) === tkey && credited(r))
+    .sort((x, y) => rank(x) - rank(y) || String(x['first-release-date'] || '9').localeCompare(String(y['first-release-date'] || '9')))[0];
+  if (!rg) return null;
+  const out = { sources: [{ name: 'MusicBrainz', url: 'https://musicbrainz.org/release-group/' + rg.id }] };
+  if (rg['first-release-date']) out.date = rg['first-release-date'];
+  const g = await mbGet(MB_API + 'release-group/' + rg.id + '?fmt=json&inc=genres+tags+releases');
+  const gs = (g.genres || []).slice().sort(mbByCount).map(x => x.name);
+  const genres = (gs.length ? gs : (g.tags || []).slice().sort(mbByCount).map(x => x.name)).slice(0, 4);
+  if (genres.length) out.genres = genres;
+  const rels = g.releases || [];
+  const first = rels.filter(r => !r.status || r.status === 'Official').sort((x, y) => String(x.date || '9').localeCompare(String(y.date || '9')))[0] || rels[0];
+  if (!first) return out;
+  const rel = await mbGet(MB_API + 'release/' + first.id + '?fmt=json&inc=labels+artist-rels+recordings+recording-level-rels+work-rels+work-level-rels');
+  const li = (rel['label-info'] || []).find(x => x.label && x.label.name);
+  if (li) out.label = li.label.name;
+  out.roles = mbAlbumRoles(rel);
+  return out;
+}
+// the album's credits: the release's own and every song's, each role's names in order of how many songs they're on (8 at most)
+function mbAlbumRoles(rel){
+  const roles = new Map();
+  const add = (type, name) => {
+    const role = name && SONG_CREDIT_ROLES.find(x => x.types.includes(type));
+    if (!role) return;
+    if (!roles.has(role.label)) roles.set(role.label, new Map());
+    const m = roles.get(role.label), k = artistNameKey(name), cur = m.get(k);
+    m.set(k, { name: cur ? cur.name : name, n: (cur ? cur.n : 0) + 1 });
+  };
+  const fromRels = (list) => (list || []).forEach(x => {
+    if (x.artist) add(x.type, x.artist.name);
+    if (x.work) (x.work.relations || []).forEach(wr => { if (wr.artist) add(wr.type, wr.artist.name); });
+  });
+  fromRels(rel && rel.relations);
+  ((rel && rel.media) || []).forEach(m => (m.tracks || []).forEach(t => fromRels(t.recording && t.recording.relations)));
+  return SONG_CREDIT_ROLES.filter(x => roles.has(x.label)).map(x => ({ label: x.label, names: Array.from(roles.get(x.label).values()).sort((a, b) => b.n - a.n).slice(0, 8).map(v => v.name) }));
+}
+async function albumInfoApple(title, artist, appleId){
+  const tkey = artistNameKey(title), akey = artistNameKey(artist);
+  let hit = null;
+  if (/^[a-z]{2}:\d+$/.test(appleId || '')){
+    const res = await fetch('https://itunes.apple.com/lookup?' + new URLSearchParams({ id: appleId.slice(3), country: appleId.slice(0, 2) }));
+    if (res.ok) hit = ((await res.json()).results || []).find(r => r && r.wrapperType === 'collection') || null;
+  }
+  if (!hit && tkey){
+    const res = await fetch('https://itunes.apple.com/search?' + new URLSearchParams({ term: [title, artist].filter(Boolean).join(' '), media: 'music', entity: 'album', limit: '15' }));
+    if (!res.ok) return null;
+    hit = ((await res.json()).results || []).find(r => r && artistNameKey(albumBaseTitle(r.collectionName)) === tkey &&
+      (!akey || artistNameKey(r.artistName).includes(akey) || akey.includes(artistNameKey(r.artistName)))) || null;
+  }
+  if (!hit) return null;
+  const link = String(hit.collectionViewUrl || '').replace(/\?.*$/, '');
+  const out = { sources: /^https:\/\/(music|itunes)\.apple\.com\//.test(link) ? [{ name: 'Apple Music', url: link }] : [] };
+  if (hit.releaseDate) out.date = String(hit.releaseDate).slice(0, 10);
+  if (hit.primaryGenreName) out.genres = [String(hit.primaryGenreName)];
+  const label = String(hit.copyright || '').replace(/^\s*(?:℗|©|\(p\)|\(c\))?\s*(?:\d{4})?[\s,]*/i, '').trim().slice(0, 80);
+  if (label) out.label = label;
+  return out;
+}
+// merges what has arrived, in order of trust (MusicBrainz, Wikipedia, Apple); null when nothing is known yet
+function mergeAlbumInfo(parts){
+  const m = { roles: [], sources: [], genres: [] };
+  parts.filter(Boolean).forEach(x => {
+    ['date', 'label', 'trivia'].forEach(f => { if (x[f] && !m[f]) m[f] = x[f]; });
+    if (x.genres && x.genres.length && !m.genres.length) m.genres = x.genres;
+    if (x.roles) m.roles = m.roles.concat(x.roles);
+    m.sources = m.sources.concat(x.sources || []);
+  });
+  return m.date || m.label || m.trivia || m.genres.length || m.roles.length ? m : null;
+}
+const albumInfoMem = new Map();
+// onUpdate(info or null, done) runs as each source answers; the result is kept once every source has answered
+function fetchAlbumInfo(title, artist, appleId, onUpdate){
+  const base = albumBaseTitle(title);
+  const key = 'album|' + artistNameKey(base) + '|' + artistNameKey(artist);
+  const known = albumInfoMem.get(key) || songInfoStoreRead()[key];
+  if (known){ onUpdate(known, true); return; }
+  const jobs = [() => albumInfoMusicBrainz(base, artist), () => songInfoWikipedia(base, artist, 'album'), () => albumInfoApple(base, artist, appleId)];
+  const parts = jobs.map(() => null);
+  let left = jobs.length, failed = false;
+  jobs.forEach((job, i) => {
+    Promise.resolve().then(job).then(v => { parts[i] = v; }, () => { failed = true; }).then(() => {
+      left--;
+      const m = mergeAlbumInfo(parts);
+      if (!left){ albumInfoMem.set(key, m); if (m && !failed) songInfoStoreWrite(key, m); }
+      onUpdate(m, !left);
+    });
+  });
 }
 // #777: open an album named by the info lookup: library copy first, else find it in the artist's catalog
 async function openInfoAlbum(name, artist, backFn){
@@ -17445,7 +17661,10 @@ function openSongPage(t, plId, trackIdx){
   libplPanel.classList.add('is-artist-info');
   libplTitle.textContent = t.title;
   if (t.art){ attachArtworkFallback(libplArt, { art: t.art }); libplArtWrap.hidden = false; } else { libplArt.removeAttribute('src'); libplArtWrap.hidden = true; }
-  libplHeroSync('Song');
+  // #832: length and plays sit in the meta line over the cover, like an album's song count and length
+  const songDur = t.srcDuration || t.duration || 0;
+  const songMeta = ['Song', songDur ? formatTime(songDur) : '', t.plays ? (t.plays === 1 ? 'Played once' : 'Played ' + t.plays + ' times') : ''].filter(Boolean).join(' · ');
+  libplHeroSync(songMeta);
   songPageArtFn = () => openSongAlbumPage(plId ? playlistById(plId) : null, t, () => openSongPage(t, plId, trackIdx));   // #856: the song's art opens its album page
   libplBody.innerHTML = '';
   const sc = libplPanel.querySelector('.queue-scroll'); if (sc) sc.scrollTop = 0;
@@ -17454,7 +17673,6 @@ function openSongPage(t, plId, trackIdx){
   syncLibplCloseBtn();
   const pl = plId ? playlistById(plId) : null;
   const album = pl ? albumForTrack(pl, t) : null;
-  const dur = t.srcDuration || t.duration || 0;
   const info = document.createElement('div'); info.className = 'currents-hint album-info';
   const addLink = (txt, fn) => {
     const a = document.createElement('span'); a.className = 'song-page-link'; a.textContent = txt;
@@ -17467,11 +17685,6 @@ function openSongPage(t, plId, trackIdx){
   const yearSpan = document.createElement('span');
   parts.push(yearSpan);
   parts.forEach((n, i) => { if (i && n !== yearSpan) info.append(' · '); info.append(n); });
-  // #832: length and plays sit in their own small stat tiles instead of being strung along the album line
-  const stats = document.createElement('div'); stats.className = 'song-stats';
-  const stat = (value, label) => { const d = document.createElement('div'); d.className = 'song-stat'; const v = document.createElement('b'); v.textContent = value; const l = document.createElement('span'); l.textContent = label; d.appendChild(v); d.appendChild(l); stats.appendChild(d); };
-  if (dur) stat(formatTime(dur), 'Length');
-  if (t.plays) stat(String(t.plays), t.plays === 1 ? 'Play' : 'Plays');
   const acts = document.createElement('div'); acts.className = 'song-page-acts';
   const mk = (label, fn, primary) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-ghost' + (primary ? ' is-active' : '');
@@ -17480,7 +17693,10 @@ function openSongPage(t, plId, trackIdx){
   if (pl && trackIdx != null && t.videoId && getCachedPlaylist(pl.id)) mk('Play', () => { const i = pl.tracks.indexOf(t); playLibraryTrackInline(pl.id, i >= 0 ? i : trackIdx); }, true);
   mk('Add to playlist', () => openAddToPlaylistPicker(t));
   if (pl && trackIdx != null && canonicalLinkForPlaylist(pl)) mk('Share', () => shareTrackAt(pl.id, trackIdx));
-  libplBody.appendChild(info); if (stats.children.length) libplBody.appendChild(stats); libplBody.appendChild(acts);
+  libplBody.appendChild(info);
+  // no cover means no meta line: length and plays get a line of their own under the album line
+  if (libplArtWrap.hidden && songMeta !== 'Song'){ const ln = document.createElement('div'); ln.className = 'currents-hint album-info'; ln.textContent = songMeta.replace(/^Song · /, ''); libplBody.appendChild(ln); }
+  libplBody.appendChild(acts);
   libplPanel.classList.add('is-open'); libplScrim.classList.add('is-open');
   syncHistoryBuffer();
   fetchTrackYear(t.title, t.artist).then(y => {
@@ -17609,7 +17825,7 @@ function libplHeroSync(meta){
   if (box && !box.querySelector('.libpl-art-shuffle')){
     const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'libpl-art-shuffle'; sb.setAttribute('aria-label', 'Shuffle play'); sb.title = 'Shuffle play';
     sb.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>';
-    sb.addEventListener('click', (e) => { e.stopPropagation(); if (openLibraryPanelId) shufflePlaylistNow(openLibraryPanelId); });
+    sb.addEventListener('click', (e) => { e.stopPropagation(); libplPlayOpen(true); });
     box.appendChild(sb);
   }
   let hero = libplArtWrap.querySelector('.libpl-hero');
@@ -21810,7 +22026,7 @@ function openAddLinksFlow(playlistId){
 /* hover play button on a library card: always starts the playlist from the
    top immediately, unlike openPlaylist which only auto-starts when nothing
    else is queued */
-function playPlaylistNow(id){
+function playPlaylistNow(id, fade){
   if (id === NP_ID && npFeed.onAir){ npTuneIn(); return; }
   const pl = refreshSmartPlaylist(id);
   if (!pl){ showToast("Couldn't find that playlist."); return; }
@@ -21822,7 +22038,7 @@ function playPlaylistNow(id){
   loadPlaylistIntoPlayer(pl);
   setView('player');
   buildQueueFrom(-1, pl.id); // -1 = from the top of its own order (per-playlist sort)
-  loadIndex(state.queuePos, true);
+  loadIndex(state.queuePos, true, fade ? { crossfade: true } : undefined);   // fade: what is playing fades over into it (#896)
   // Same staleness check beginImport already does for a cached playlist
   // about to play (see isResolveStale/reResolveStaleInBackground) - this is
   // the *other* place a cached playlist starts playing (the library card's
@@ -45541,11 +45757,13 @@ flowExitBtn.addEventListener('click', exitFlowToMain);
   // With triple-tap set, the second tap waits one window for a third.
   let taps = 0, lastArtTap = 0, tapTimer = null;
   // single tap on the cover opens the playing song's album (#531); it waits out the double/triple-tap window so those gestures win
+  // #895: a song that isn't on a library album has its album looked up, like the song menu's Album item
   function openPlayingAlbum(){
     const t = currentTrack(), e = state.queue[state.queuePos];
-    if (!t || !e) return;
-    const album = albumForTrack(getCachedPlaylist(e.plId), t);
-    if (!album) return;
+    if (!t || !e || t.podcast) return;
+    const pl = playlistById(e.plId);
+    const album = albumForTrack(pl, t);
+    if (!album){ openSongAlbumPage(pl, t); return; }
     if (!document.body.classList.contains('split-desktop') && state.currentView !== 'library') setView('library');
     if (openLibraryPanelId !== album.id) toggleLibraryPlaylistPanel(album.id);
   }
