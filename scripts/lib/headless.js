@@ -93,6 +93,15 @@ async function launch() {
         await s('Input.dispatchMouseEvent', { type: 'mousePressed', x: r[0], y: r[1], button: 'left', clickCount: 1 });
         await s('Input.dispatchMouseEvent', { type: 'mouseReleased', x: r[0], y: r[1], button: 'left', clickCount: 1 });
       },
+      // a real mouse double-click: press/release twice with clickCount 1 then 2, so the page sees click, click (detail 2), dblclick
+      dblclick: async (selector) => {
+        const r = await api.eval(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); if (!e) return null; e.scrollIntoView({block:'center'}); const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()`);
+        if (!r) throw new Error('no element ' + selector);
+        for (const n of [1, 2]) {
+          await s('Input.dispatchMouseEvent', { type: 'mousePressed', x: r[0], y: r[1], button: 'left', clickCount: n });
+          await s('Input.dispatchMouseEvent', { type: 'mouseReleased', x: r[0], y: r[1], button: 'left', clickCount: n });
+        }
+      },
       shot: async (file) => { const r = await s('Page.captureScreenshot', { format: 'jpeg', quality: 80 }); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, Buffer.from(r.data, 'base64')); },
       sleep: (ms) => new Promise(r => setTimeout(r, ms)),
       close: async () => { await send('Target.closeTarget', { targetId }); await send('Target.disposeBrowserContext', { browserContextId }).catch(() => {}); },

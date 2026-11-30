@@ -830,11 +830,14 @@ body.onb-active .paste-guide{display:none}
 @media (min-width:860px){
   .lib-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
   .lib-top>*{grid-column:1/-1}
-  .lib-top>.queue-head{grid-column:1;grid-row:1;padding-top:0;padding-bottom:0;min-height:26px}   /* #758: title centers on the 26px action row, like the Queue title beside Discover */
+  .lib-top>.queue-head{grid-column:1;grid-row:1;padding:0;min-height:26px}   /* #883: the title lines up with the lists below, no 20px indent */   /* #758: title centers on the 26px action row, like the Queue title beside Discover */
   .lib-top>.section-label-row{grid-column:2;grid-row:1;align-self:center}
   .lib-top{padding-top:10px}
   body.split-desktop .lib-filter{gap:10px}   /* #758: same 10px spacing between pills as between Discover and the Queue icon buttons */
   body.split-desktop .lib-filter-btn{height:26px}   /* #758: pills match the 26px Discover / icon buttons in the Queue header */
+  /* #882/#867: the pills keep their words inside them: natural width, and they wrap to a second row in the narrow library instead of squeezing */
+  body.split-desktop .lib-filter{flex-wrap:wrap;row-gap:8px}
+  body.split-desktop .lib-filter-btn{flex:0 0 auto;min-width:auto;padding:0 12px;font-size:12.5px}
 }
 .lib-menu-head{padding:8px 10px 4px;font-size:11px;font-weight:600;color:var(--faint-2);letter-spacing:.02em}
 .lib-menu-head ~ .lib-menu-head{margin-top:4px;border-top:1px solid var(--border);padding-top:10px}
@@ -3865,6 +3868,14 @@ body.split-desktop .install-banner{padding-left:24px;padding-right:12px}
   body.split-desktop.lib-wide:not(.desktop-fs) .lib-filter-btn{flex:0 1 auto;padding:0 16px}
   body.split-desktop.lib-wide:not(.desktop-fs) .lib-grid.is-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px}
   body.split-desktop.lib-wide:not(.desktop-fs) .track-meta .title{font-size:20px}
+  /* #872: with the library expanded the player pane (Home included) is as narrow as the queue: one-line type chips, smaller tiles, three across */
+  body.split-desktop.lib-wide:not(.desktop-fs) #view-home .view-scroll{--vs-pad:16px;padding-left:16px;padding-right:16px}
+  body.split-desktop.lib-wide:not(.desktop-fs) #view-home .st-types{flex-wrap:nowrap;gap:6px}
+  body.split-desktop.lib-wide:not(.desktop-fs) #view-home .st-type{padding:7px 10px;font-size:12.5px}
+  body.split-desktop.lib-wide:not(.desktop-fs) #view-home .hm-row{gap:10px}
+  body.split-desktop.lib-wide:not(.desktop-fs) #view-home .hm-card{width:96px}
+  body.split-desktop.lib-wide:not(.desktop-fs) #view-home .hm-card img,body.split-desktop.lib-wide:not(.desktop-fs) #view-home .hm-card .hm-ph{width:96px;height:96px}
+  body.split-desktop.lib-wide:not(.desktop-fs) #view-home .hm-sec h2{font-size:16px}
   body.split-desktop:not(.desktop-fs) #libWideBtn{display:flex}
   /* #675/#691: the expand control is a small tab sticking out to the right of the library pane, outside its clip (grid item in the library cell, pulled 18px past the cell edge). Solid fill, static (no blur/animation); hover takes the UI accent. */
   body.split-desktop:not(.desktop-fs) #libWideBtn{grid-column:1;grid-row:2;justify-self:end;align-self:center;margin-right:-18px;z-index:5;width:18px;height:56px;border-radius:0 10px 10px 0;background:rgba(24,24,28,.92);border:1px solid var(--border);border-left:0;color:var(--faint-2)}
@@ -10306,6 +10317,38 @@ function attachCardArt(img, track){
   img.decoding = 'async';
   attachArtworkFallback(img, track, true);
 }
+// #863: library thumbs load a couple at a time, the ones on screen first, instead of every thumb of a big library asking for its image
+// (and decoding it) in the same frame, which froze the app. A thumb waits until it is near the screen, then takes a turn; two turns at once,
+// a short breath between them so the page keeps painting. Falls back to loading at once where IntersectionObserver is missing.
+const ART_PARALLEL = 2, ART_GAP_MS = 16, ART_TURN_MAX_MS = 1500;
+const artQueue = []; let artBusy = 0;
+const artWatcher = ('IntersectionObserver' in window) ? new IntersectionObserver((entries) => {
+  entries.forEach(en => { if (en.isIntersecting){ artWatcher.unobserve(en.target); artQueue.push(en.target); } });
+  artPump();
+}, { rootMargin: '300px' }) : null;
+function attachQueuedCardArt(img, track){
+  if (!artWatcher){ attachCardArt(img, track); return; }
+  img.decoding = 'async';
+  img._queuedTrack = track;
+  artWatcher.observe(img);
+}
+function artPump(){
+  while (artBusy < ART_PARALLEL && artQueue.length){
+    const img = artQueue.shift();
+    if (!img.isConnected || img.getAttribute('src')) continue;
+    artBusy++;
+    let done = false, to = 0;
+    const fin = () => {
+      if (done) return;
+      done = true; clearTimeout(to);
+      img.removeEventListener('load', fin); img.removeEventListener('error', fin);
+      artBusy--; setTimeout(artPump, ART_GAP_MS);
+    };
+    img.addEventListener('load', fin); img.addEventListener('error', fin);
+    to = setTimeout(fin, ART_TURN_MAX_MS);
+    attachArtworkFallback(img, img._queuedTrack, true);
+  }
+}
 function artworkUrls(track){
   const chain = [];
   if (track && track.art){
@@ -15704,7 +15747,7 @@ function renderLibrary(){
       coverFace.appendChild(cimg);
       const gridFace = document.createElement('div');
       gridFace.className = 'face grid-face';
-      withArt.slice(0,4).forEach(t => { const img = document.createElement('img'); attachCardArt(img, t); gridFace.appendChild(img); });
+      withArt.slice(0,4).forEach(t => { const img = document.createElement('img'); attachQueuedCardArt(img, t); gridFace.appendChild(img); });
       artDiv.appendChild(coverFace); artDiv.appendChild(gridFace);
     } else if (pl.image){
       // A real source-provided cover (Spotify/SoundCloud/Apple) always wins
@@ -15718,7 +15761,7 @@ function renderLibrary(){
       // cover (see the branch below), just never a substitute for real art
       // once it's available.
       artDiv.classList.add('single');
-      const img = document.createElement('img'); img.loading = 'lazy'; attachCardArt(img, { art: pl.image });
+      const img = document.createElement('img'); attachQueuedCardArt(img, { art: pl.image });
       artDiv.appendChild(img);
     } else if (isAlbum || isPodcast){
       // An album with no source cover on file (e.g. a Spotify album
@@ -15728,7 +15771,7 @@ function renderLibrary(){
       // album art, so the first track's stands in for it. Same for a podcast
       // with no show artwork saved: its episodes carry the show's art.
       artDiv.classList.add('single');
-      const img = document.createElement('img'); img.loading = 'lazy'; attachCardArt(img, pl.tracks.find(t => t.art) || withArt[0]);
+      const img = document.createElement('img'); attachQueuedCardArt(img, pl.tracks.find(t => t.art) || withArt[0]);
       artDiv.appendChild(img);
     } else {
       // #622: on air, the tile under the looping clip is a 1x1 of the song playing now; off air, the 2x2 of the latest songs
@@ -15736,9 +15779,9 @@ function renderLibrary(){
       const gridFace = document.createElement('div');
       gridFace.className = 'face grid-face' + (gridArt.length <= 1 ? ' single' : '');
       if (gridArt.length === 1){
-        const img = document.createElement('img'); attachCardArt(img, gridArt[0]); gridFace.appendChild(img);
+        const img = document.createElement('img'); attachQueuedCardArt(img, gridArt[0]); gridFace.appendChild(img);
       } else {
-        gridArt.slice(0,4).forEach(t => { const img = document.createElement('img'); attachCardArt(img, t); gridFace.appendChild(img); });
+        gridArt.slice(0,4).forEach(t => { const img = document.createElement('img'); attachQueuedCardArt(img, t); gridFace.appendChild(img); });
       }
       if (gridArt.length <= 1) artDiv.classList.add('single');
       while (gridFace.firstChild) artDiv.appendChild(gridFace.firstChild);
@@ -15936,7 +15979,7 @@ function renderLibrary(){
       lsDel(LS_PL(id));
     }
   });
-  if (showPlaylists && !searchQ) try{ libraryGrid.appendChild(buildUnlikedCard()); } catch(e){}   // #739: Unliked sits last
+  if (showPlaylists && !searchQ && hasUnliked()) try{ libraryGrid.appendChild(buildUnlikedCard()); } catch(e){}   // #739: Unliked sits last; #884: and only once something has been thumbed down
   if (albumGroups.size){
     const folded = lsGet(LS_ALBUM_ARTIST_FOLDED, {});
     // One-album artists share a single "One album" section instead of a header each
@@ -22202,14 +22245,17 @@ function linkSavedLine(section){
   const where = { album: 'Albums', playlist: 'Playlists', artist: 'Artists', set: 'Sets' }[section];
   return where ? 'Saved in your Library under ' + where : 'Saved in your Library';
 }
+// #880: a pasted playlist link asks "Add playlist" (it is a playlist of its own, kept in the Library), not "Add to playlist"
+// (which reads as putting it inside another playlist); albums and the rest keep "Add to playlist"
+function linkAddLabel(section){ return section === 'playlist' ? 'Add playlist' : 'Add to playlist'; }
 // the tiles of the sheet, in order; none when no song matched
-function linkCollectionActions(matched){
+function linkCollectionActions(matched, section){
   if (!(matched > 0)) return [];
   return [
     { id: 'now', label: 'Play now', sub: 'Replaces the queue', primary: true },
     { id: 'next', label: 'Play next' },
     { id: 'queue', label: 'Add to queue' },
-    { id: 'playlist', label: 'Add to playlist' },
+    { id: 'playlist', label: linkAddLabel(section) },
   ];
 }
 /* LINK-COLLECTION:END */
@@ -22257,7 +22303,7 @@ function openAddCollectionToPlaylistPicker(pl){
 // album/playlist/artist, with the match result and where it was filed.
 function showCollectionLanding(pl){
   const counts = linkMatchCounts(pl.tracks);
-  const acts = linkCollectionActions(counts.matched);
+  const acts = linkCollectionActions(counts.matched, libSectionOf(pl));
   const miss = linkMissingLine(counts);
   openImportOverlay();
   const tile = (a) => '<button type="button" class="ss-tile' + (a.primary ? ' is-primary' : '') + '" data-coll-act="' + a.id + '"><span class="ss-ic">' +
@@ -22276,14 +22322,23 @@ function showCollectionLanding(pl){
   on('now', () => { closeImportOverlay(); playPlaylistNow(pl.id); });
   on('next', () => { closeImportOverlay(); const n = queuePlayNextCollection(pl.id); showToast(n ? 'Playing ' + n + (n === 1 ? ' song' : ' songs') + ' next' : 'Nothing to add'); });
   on('queue', () => { closeImportOverlay(); const n = queueAddCollection(pl.id); showToast(n ? 'Added ' + n + (n === 1 ? ' song' : ' songs') + ' to queue' : 'Nothing to add'); });
-  on('playlist', () => openAddCollectionToPlaylistPicker(pl));
+  on('playlist', () => collectionAddAction(pl));
+}
+
+// The "Add playlist" / "Add to playlist" tap for a pasted collection. A playlist is already filed in the Library by the time
+// this shows (see beginImportNow), so "Add playlist" makes sure it is there and says where; anything else opens the picker.
+function collectionAddAction(pl){
+  if (libSectionOf(pl) !== 'playlist'){ openAddCollectionToPlaylistPicker(pl); return; }
+  closeImportOverlay();
+  if (!isSaved(pl.id)){ saveToLibrary(pl.id); renderLibrary(); }
+  showToast('Added ' + pl.name + '. ' + linkSavedLine('playlist') + '.', { label: 'Open', run: () => toggleLibraryPlaylistPanel(pl.id) });
 }
 
 // A collection that started playing on its own: a toast says what matched and
 // where it was filed, with Add to playlist one tap away.
 function toastCollectionPlaying(pl){
   const counts = linkMatchCounts(pl.tracks);
-  showToast(linkResultLine(counts) + '. ' + linkSavedLine(libSectionOf(pl)) + '.', counts.matched ? { label: 'Add to playlist', run: () => openAddCollectionToPlaylistPicker(pl) } : undefined);
+  showToast(linkResultLine(counts) + '. ' + linkSavedLine(libSectionOf(pl)) + '.', counts.matched ? { label: linkAddLabel(libSectionOf(pl)), run: () => collectionAddAction(pl) } : undefined);
 }
 // The one place a finished collection import lands. Falls back to a toast while
 // another import waits its turn, so the sheet never covers the next one.
@@ -23422,10 +23477,19 @@ function renderHome(){
     if (list.length) row(section(title), list.map(x => card(x.pl.name, playsText(plays(x.pl)), coverOf(x.pl), () => toggleLibraryPlaylistPanel(x.id))));
   };
   const parts = {
-    // playlists and albums you played last, newest first (one tap plays)
+    // #875: the songs you played last, newest first (one tap plays), not the playlists they came from
     recent(){
-      const recent = lib.filter(x => getLastPlayed(x.id) && x.pl.tracks.length && !isArtistEntry(x.pl) && !isPodcastPlaylistId(x.id)).sort((a, b) => getLastPlayed(b.id) - getLastPlayed(a.id)).slice(0, 10);
-      if (recent.length) row(section('Recently played'), recent.map(x => card(x.pl.name, formatLastPlayed(getLastPlayed(x.id)), coverOf(x.pl), () => playPlaylistNow(x.id))));
+      const hist = listenSeedHistory().filter(h => h && h.v && h.t).slice(0, 10);
+      if (!hist.length) return;
+      const where = new Map();
+      lib.forEach(x => x.pl.tracks.forEach((t, idx) => { if (t && t.videoId && !where.has(t.videoId)) where.set(t.videoId, { id: x.id, idx, t }); }));
+      row(section('Recently played'), hist.map(h => {
+        const loc = where.get(h.v);
+        return card(h.t, h.a || '', loc ? loc.t : { videoId: h.v }, () => {
+          if (loc){ playLibraryTrackInline(loc.id, loc.idx); setView('player'); }
+          else playSearchedSong({ videoId: h.v, title: h.t, channel: h.a || '', image: '', duration: 0 });
+        });
+      }));
     },
     // the artists you play, plus one CuRRentSSsss surfaced that you have not played yet
     artists(){
@@ -28704,6 +28768,24 @@ document.addEventListener('click', (e) => {
   const n = queuePlayNextCollection(plId);
   showToast(n ? (n === 1 ? '1 song plays next' : n + ' songs play next') : 'Nothing to play next in there');
 }, true);
+// #827: double-clicking a library thumb (playlist, album, artist, podcast) plays it at once. The first click of the pair
+// already opened its page, which slides over the thumb, so the second click lands on the page: it is caught here, the
+// page is closed again, and the thumb plays. Mouse only (touch keeps its single tap); modifier clicks are play next, above.
+let libDblPending = null;
+document.addEventListener('click', (e) => {
+  if (!e.target || !e.target.closest) return;
+  const mod = e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+  if (e.detail >= 2 && libDblPending && !mod && Date.now() - libDblPending.t < 700){
+    const id = libDblPending.id; libDblPending = null;
+    e.preventDefault(); e.stopPropagation();
+    if (openLibraryPanelId) closeLibraryPlaylistPanel();
+    playPlaylistNow(id);
+    return;
+  }
+  const card = e.target.closest('#libraryListWrap .lib-card[data-pl-id]');
+  const mouse = !window.matchMedia || matchMedia('(hover:hover)').matches;
+  libDblPending = (card && mouse && !mod && e.detail === 1 && !e.target.closest('button,a,.lib-album-artist-link,.menu-btn,.row-menu')) ? { id: card.dataset.plId, t: Date.now() } : null;
+}, true);
 // Whole playlist/album/podcast onto the end of the queue, in order (or
 // shuffled when shuffle is on). Returns the number of tracks added.
 function queueAddCollection(plId){
@@ -30151,6 +30233,8 @@ function unlikedPlaylist(){
   const tracks = Object.keys(v).reverse().filter(id => v[id]).map(id => ({ videoId: id, title: v[id].t || '', artist: v[id].a || '' }));
   return { id: UNLIKED_ID, type: 'custom', name: 'Unliked', image: null, tracks, ts: Date.now() };
 }
+// #884: no Unliked card until at least one song (or artist) has been thumbed down
+function hasUnliked(){ try { return unlikedPlaylist().tracks.length > 0 || unlikedArtists().length > 0; } catch(e){ return false; } }
 function unlikedPlay(pos){ const e = state.queue[pos]; return !!(e && e.plId === UNLIKED_ID); }
 // Artists with two or more thumbs-downs (or "Not this artist"): the ones
 // applyTastePreference leaves out entirely.
