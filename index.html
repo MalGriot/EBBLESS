@@ -5986,6 +5986,13 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
         </div>
         <div class="settings-row">
           <div>
+            <div class="label">8D audio</div>
+            <div class="desc">Makes a song circle around your head. Use headphones. Works on songs you uploaded. YouTube and SoundCloud songs play inside their own players, which can't be changed, so they sound normal.</div>
+          </div>
+          <button type="button" class="switch" id="fx8dBtn" role="switch" aria-checked="false" aria-label="8D audio"><span class="switch-knob"></span></button>
+        </div>
+        <div class="settings-row">
+          <div>
             <div class="label">Break my bubble</div>
             <div class="desc">Mixes in songs outside your usual taste that still sound like what you like.</div>
           </div>
@@ -8037,6 +8044,58 @@ function blendGains(p, style, elapsedMs, durationMs){
   }
   return [1 - p, p];
 }
+
+// #873: 8D audio. Only for songs played through our own <audio> element from an uploaded file (blob: URL, same origin).
+// YouTube/SoundCloud play in cross-origin iframes the page cannot route through Web Audio, and a cross-origin <audio>
+// (podcasts, Audius) goes silent once routed, so those are never tapped. A tapped element is retired before it loads
+// anything else (see createAudioDeckPlayer). The graph: element -> HRTF panner circling the head -> speakers; off = straight through.
+const LS_FX8D = 'ebbless:fx8d';
+let fx8dOn = lsGet(LS_FX8D, false) === true;
+const fx8d = { ctx: null, lfo: null, tapped: new Set() };
+function fx8dCtx(){
+  if (fx8d.ctx) return fx8d.ctx;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+  const ctx = new AC(), r = 2.5, period = 8;   // one lap every 8 seconds
+  if (!ctx.createPanner || !ctx.createConstantSource) return null;
+  const sin = ctx.createOscillator(), cos = ctx.createOscillator(), gx = ctx.createGain(), gz = ctx.createGain();
+  sin.frequency.value = cos.frequency.value = 1 / period;
+  cos.setPeriodicWave(ctx.createPeriodicWave(new Float32Array([0, 1]), new Float32Array([0, 0])));
+  gx.gain.value = gz.gain.value = r;
+  sin.connect(gx); cos.connect(gz); sin.start(); cos.start();
+  fx8d.lfo = { gx, gz };
+  ctx.onstatechange = () => { if (ctx.state === 'interrupted' || ctx.state === 'suspended') ctx.resume().catch(() => {}); };
+  return fx8d.ctx = ctx;
+}
+function fx8dRoute(t){
+  try { t.src.disconnect(); t.pan.disconnect(); } catch(e){}
+  if (fx8dOn){ t.src.connect(t.pan); t.pan.connect(fx8d.ctx.destination); } else t.src.connect(fx8d.ctx.destination);
+}
+// Tap an uploaded song's element. Never taps unless the audio context is actually running: a tapped element on a
+// suspended context would be silent. Returns a promise that settles once it is tapped or given up on.
+function fx8dTap(el){
+  if (!fx8dOn || !el || el._fx8) return Promise.resolve();
+  const ctx = fx8dCtx(); if (!ctx) return Promise.resolve();
+  const go = () => {
+    if (ctx.state !== 'running' || el._fx8) return;
+    try {
+      const pan = ctx.createPanner();
+      pan.panningModel = 'HRTF'; pan.distanceModel = 'inverse'; pan.refDistance = 2.5; pan.rolloffFactor = 0.3;
+      pan.positionX.value = 0; pan.positionY.value = 0; pan.positionZ.value = 0;
+      fx8d.lfo.gx.connect(pan.positionX); fx8d.lfo.gz.connect(pan.positionZ);
+      const t = el._fx8 = { src: ctx.createMediaElementSource(el), pan };
+      fx8d.tapped.add(el); fx8dRoute(t);
+    } catch(e){ el._fx8 = null; }
+  };
+  if (ctx.state === 'running'){ go(); return Promise.resolve(); }
+  return ctx.resume().then(go, () => {});
+}
+function fx8dApply(){
+  fx8d.tapped.forEach(el => { if (el._fx8) fx8dRoute(el._fx8); });
+  if (fx8dOn){
+    const ad = typeof activeDeck === 'function' ? activeDeck() : null;
+    if (ad && ad.kind === 'au' && ad.audioEl && isLocalVideoId(ad.videoId)) fx8dTap(ad.audioEl);
+  }
+}
 function lsDel(key){
   const synced = isProfileSyncedKey(key) && localStorage.getItem(key) !== null && noteProfileWrite(key, undefined);
   try { localStorage.removeItem(key); } catch(e){}
@@ -8090,7 +8149,7 @@ const LS_SYNC_META = 'ebbless:syncMeta'; // { k: { lsKey: at }, lib/pin: { id: {
 // Durable preferences worth following a person between devices. String
 // literals, not the LS_* constants, where the constant is declared further
 // down the file (lsSet can run before those lines have).
-const PROFILE_SETTING_KEYS = [LS_CROSSFADE, LS_LEVEL, LS_VIZ, LS_VIZ_HOLD, LS_VIZ_SPEED, LS_VIZ_ROTATE, LS_VIZ_RAINBOW, 'ebbless:artstyle', LS_LIB_VIEW, LS_LIB_SORT, LS_LIB_FILTER, 'ebbless:likeStreak', 'ebbless:declined', 'ebbless:playLog', 'ebbless:personalize', LS_BUBBLE];
+const PROFILE_SETTING_KEYS = [LS_CROSSFADE, LS_LEVEL, LS_FX8D, LS_VIZ, LS_VIZ_HOLD, LS_VIZ_SPEED, LS_VIZ_ROTATE, LS_VIZ_RAINBOW, 'ebbless:artstyle', LS_LIB_VIEW, LS_LIB_SORT, LS_LIB_FILTER, 'ebbless:likeStreak', 'ebbless:declined', 'ebbless:playLog', 'ebbless:personalize', LS_BUBBLE];
 const LS_PLAY_LOG = 'ebbless:playLog';   // see PLAY LOG
 const PROFILE_SETTING_PREFIXES = ['ebbless:discover:'];   // per-playlist, only for ids in the library
 const PROFILE_PUSH_DEBOUNCE_MS = 20000;  // bursts of edits (a playlist resolving) become one push - KV's free tier caps daily writes
@@ -26843,6 +26902,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 584, date: '2026-12-11', items: [
+    '8D audio: turn it on in Settings and songs you uploaded circle around your head. Use headphones. YouTube and SoundCloud songs play in their own players, so they can\'t be changed and sound as usual.',
+  ] },
   { version: 583, date: '2026-12-11', items: [
     'fLUX now has the same Hold (I) and speed buttons as cymatics, and the speed you pick is shared between them.',
     'Pressing 4 while a video is up over Lyrics now shows Lyrics instead of dropping to the record.',
@@ -28535,6 +28597,19 @@ crossfadeBtn.addEventListener('click', () => {
   lsSet(LS_CROSSFADE, crossfadePrefs);
   renderCrossfadeUI();
 });
+const fx8dBtn = $('fx8dBtn');
+function renderFx8dUI(){ fx8dBtn.setAttribute('aria-checked', String(!!fx8dOn)); fx8dBtn.classList.toggle('is-active', fx8dOn); }
+fx8dBtn.addEventListener('click', () => {
+  fx8dOn = !fx8dOn;
+  lsSet(LS_FX8D, fx8dOn);
+  renderFx8dUI();
+  fx8dApply();
+  if (fx8dOn){
+    const ad = activeDeck();
+    if (!(ad && ad.kind === 'au' && isLocalVideoId(ad.videoId))) showToast('8D is on. It works on songs you uploaded.');
+  }
+});
+renderFx8dUI();
 const levelBtn = $('levelBtn');
 function renderLevelUI(){
   levelBtn.setAttribute('aria-checked', String(!!levelOn));
@@ -33924,32 +33999,37 @@ function createAudioDeckPlayer(deck, videoId){
   // element created muted below is never unmuted (Geethub #333).
   deck.confirmed = false;
   const myGen = ++deck.gen;
-  if (!deck.audioEl){
-    deck.audioEl = new Audio();
-    deck.audioEl.preload = 'auto';
-    deck.audioEl.setAttribute('playsinline', '');
-    deck.audioEl.setAttribute('x-webkit-airplay', 'allow');
-    castWatchAirPlay(deck.audioEl);
-  }
-  const el = deck.audioEl;
+  const makeEl = () => {
+    const e = new Audio();
+    e.preload = 'auto';
+    e.setAttribute('playsinline', '');
+    e.setAttribute('x-webkit-airplay', 'allow');
+    castWatchAirPlay(e);
+    return e;
+  };
+  if (!deck.audioEl) deck.audioEl = makeEl();
+  let el = deck.audioEl;
   let auState = -1, loadSeq = 0, ownPause = false;
   const emit = (s) => { auState = s; if (deck.gen === myGen) onDeckStateChange(deck, { data: s }); };
-  el.onplaying = () => { ownPause = false; emit(YT.PlayerState.PLAYING); };
-  el.onpause = () => {
-    const own = ownPause; ownPause = false;
-    if (el.ended) return;
-    emit(YT.PlayerState.PAUSED);
-    // #755: a pause the page didn't ask for while hidden is the phone's (a call, another app's audio): coming back
-    // must not undo it. Not iOS, which holds media on lock and counts on that resume.
-    if (!own && document.hidden && !isIOS && deck.gen === myGen && deck === activeDeck()) noteHiddenPlayIntent(false);
+  const bindEl = (e) => {
+    e.onplaying = () => { ownPause = false; emit(YT.PlayerState.PLAYING); };
+    e.onpause = () => {
+      const own = ownPause; ownPause = false;
+      if (e.ended) return;
+      emit(YT.PlayerState.PAUSED);
+      // #755: a pause the page didn't ask for while hidden is the phone's (a call, another app's audio): coming back
+      // must not undo it. Not iOS, which holds media on lock and counts on that resume.
+      if (!own && document.hidden && !isIOS && deck.gen === myGen && deck === activeDeck()) noteHiddenPlayIntent(false);
+    };
+    e.onended = () => emit(YT.PlayerState.ENDED);
+    e.onerror = () => {
+      if (deck.gen !== myGen || deck !== activeDeck() || deck.kind !== 'au') return;
+      statsPlayError();
+      showToast(isLocalVideoId(deck.videoId) || isAudiusVideoId(deck.videoId) ? "Couldn't play this song - skipping." : "Couldn't play this episode - skipping.");
+      playNext(true);
+    };
   };
-  el.onended = () => emit(YT.PlayerState.ENDED);
-  el.onerror = () => {
-    if (deck.gen !== myGen || deck !== activeDeck() || deck.kind !== 'au') return;
-    statsPlayError();
-    showToast(isLocalVideoId(deck.videoId) || isAudiusVideoId(deck.videoId) ? "Couldn't play this song - skipping." : "Couldn't play this episode - skipping.");
-    playNext(true);
-  };
+  bindEl(el);
   deck.player = {
     playVideo(){ const p = el.play(); if (p && p.catch) p.catch(() => { if (deck === activeDeck()) setPlayingUI(false); }); },
     pauseVideo(){ ownPause = true; el.pause(); },
@@ -33968,6 +34048,15 @@ function createAudioDeckPlayer(deck, videoId){
       const mySeq = ++loadSeq;
       auState = -1;
       ownPause = true;   // a new src pauses a playing element
+      // #873: an element routed through Web Audio (8D) stays routed for good, and goes silent on a cross-origin file
+      // (podcast, Audius). Hand anything that is not an uploaded song a fresh, untouched element.
+      if (el._fx8 && !isLocalVideoId(v)){
+        const old = el, muted = old.muted, vol = old.volume;
+        old.onplaying = old.onpause = old.onended = old.onerror = old.oncanplay = null;
+        try { old.pause(); } catch(e){}
+        fx8d.tapped.delete(old);
+        el = deck.audioEl = makeEl(); bindEl(el); el.muted = muted; el.volume = vol;
+      }
       el.oncanplay = () => {
         el.oncanplay = null;
         if (deck.gen !== myGen || mySeq !== loadSeq) return;
@@ -33982,8 +34071,11 @@ function createAudioDeckPlayer(deck, videoId){
             if (deck === activeDeck()){ showToast('That song is on your other device - skipping.'); playNext(true); }
             return;
           }
-          el.src = url;
-          el.load();
+          fx8dTap(el).then(() => {
+            if (deck.gen !== myGen || mySeq !== loadSeq) return;
+            el.src = url;
+            el.load();
+          });
         });
         return;
       }

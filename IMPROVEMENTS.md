@@ -12894,12 +12894,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #804. Already in main before this lane: the thumbs-down button (v525-v528) and the hover look of the art buttons. Changed here (v530): (a)-(c) the close, 3 dots, heart, thumbs-down and fullscreen buttons now flank the player controls in desktop fullscreen, all 32px, and 3 dots and thumbs-down fade out with the rest of the UI (they were missing from the fade list); (d) progress bar, player buttons and top nav turn the app color on hover in fullscreen; (e) the up-next strip zig-zags, shows as many songs as fit under the top nav, and shows the artist under each song. Checked by computed layout in the preview (real fullscreen needs a playing song); the 3 dots and fade need one look with a song playing. No gpu-watchdog warnings.
 
 ### different-audio-crossfade-options-warp-s-805: Different audio crossfade options: warp, spikes, glitch (idk what i mean just see what you come up with) (Geethub #805)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** Geethub issue #805. See the issue for the full text.
 - **Touches:** index.html (UI)
-- **Branch:**
-- **Notes:** Synced from Geethub #805.
+- **Branch:** `claude/festive-morse-66f140` (v584, not merged, not deployed)
+- **Notes:** Nothing new built: Blend style (Smooth default, Warp, Spikes, Glitch) already shipped in commit 4583fa7 and is on main. It works on every source (YouTube, SoundCloud, podcasts, uploads) because it only moves each player's volume, no Web Audio. Not heard by ear. Suggest marking merged after a listen.
 
 ### flux-left-and-right-change-the-song-good-806: FLux: left and right change the song (good) but up and down should change the pattern (Geethub #806)
 - **Status:** merged
@@ -13233,12 +13233,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #876 on 2026-11-30.
 
 ### 8d-audio-873: 8D audio mode (Geethub #873)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #873: a spatial 8D audio mode.
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #873 on 2026-11-30.
+- **Branch:** `claude/festive-morse-66f140` (v584, not merged, not deployed)
+- **Notes:** Settings > 8D audio switch (off by default, synced like other settings). Routes the song through a Web Audio HRTF panner circling the head, one lap per 8 s. Works ONLY on songs the person uploaded (own <audio> element, same-origin blob). CANNOT work on YouTube or SoundCloud (cross-origin iframe players) and is deliberately not applied to podcasts or Audius (cross-origin audio would go silent once routed); the switch says so and a toast appears when on with another source playing. An element that was routed is swapped for a fresh one before it loads a non-upload. Only taps when the AudioContext is running, so a blocked autoplay never mutes a song. Verified in a browser on an isolated copy of the engine with a generated tone: tapped, context running, audio passes (peak 0.27), left/right level ratio swings 0.74 to 1.37 over a lap; app loads with no new console errors or gpu-watchdog warnings (only the existing splash video one), switch toggles and persists. check.sh passes. NOT verified: heard by ear on headphones, playing a real upload end to end in the app (deck element swap path, crossfade between two uploads), Android WebView/native app, Mac Safari (positionX params), battery cost. No animations or rAF added (audio-thread oscillators only).
 
 ### export-playlists-903: Export a playlist as a text list, CSV file or M3U file to import into another app (Geethub #903)
 - **Status:** merged
