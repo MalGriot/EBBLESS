@@ -12894,7 +12894,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #804. Already in main before this lane: the thumbs-down button (v525-v528) and the hover look of the art buttons. Changed here (v530): (a)-(c) the close, 3 dots, heart, thumbs-down and fullscreen buttons now flank the player controls in desktop fullscreen, all 32px, and 3 dots and thumbs-down fade out with the rest of the UI (they were missing from the fade list); (d) progress bar, player buttons and top nav turn the app color on hover in fullscreen; (e) the up-next strip zig-zags, shows as many songs as fit under the top nav, and shows the artist under each song. Checked by computed layout in the preview (real fullscreen needs a playing song); the 3 dots and fade need one look with a song playing. No gpu-watchdog warnings.
 
 ### different-audio-crossfade-options-warp-s-805: Different audio crossfade options: warp, spikes, glitch (idk what i mean just see what you come up with) (Geethub #805)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** Geethub issue #805. See the issue for the full text.
 - **Touches:** index.html (UI)
@@ -13161,7 +13161,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #892 on 2026-11-30.
 
 ### unified-search-891: Unified search: one artist search shows official discography, SoundCloud uploads and YouTube live sessions in separate tabs (Geethub #891)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #891: searching an artist shows official releases, indie SoundCloud uploads and YouTube live sessions in clean separate tabs instead of mixed duplicate results.
 - **Touches:** index.html
@@ -13169,7 +13169,7 @@ Add entries in this shape:
 - **Notes:** Search results now show tabs: All, SoundCloud, Live, Remixes (index.html, SEARCH-SOURCE-TABS block). No new worker route: reuses /search (non-raw reaches live videos) and /sctracksearch. Tabs load on first tap, so a plain search costs the same; each tapped tab is 1 worker call (Remixes 2), once per search. 'Official' is the All tab (artist row opens the existing artist page with the discography); no separate Official tab. Verified on localhost with real results for 'Kendrick Lamar' (all four tabs), console clean, no gpu-watchdog warnings. Not verified: Android/TECNO, tab behaviour with a slow network or a search replaced mid-load, other artists. Synced from Geethub on 2026-11-30.
 
 ### remix-mode-890: Remix mode: show all remixes of a song from SoundCloud and YouTube (Geethub #890)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #890: a mode listing remixes of the current song from SoundCloud and YouTube.
 - **Touches:** index.html
@@ -13233,7 +13233,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #876 on 2026-11-30. STOPPED 2026-12-11 before any code: it needs a paid or keyed service, a new secret, a new worker route and a privacy wording decision. Findings (from memory, prices and terms NOT re-checked online, confirm before choosing): (1) Shazam has no public API; the RapidAPI "Shazam" wrappers are unofficial and against Shazam's terms, do not use. (2) Apple ShazamKit is the official one (Android SDK, JS and iOS); it needs an Apple Developer Program account (about $99/year) and a signed developer token, free to call within Apple's limits. Fits Android best; web support is thinner. (3) ACRCloud: legit, microphone and live-stream recognition, free trial then paid plans, needs an access key and secret. (4) AudD: legit, simple HTTP upload, small free trial then pay per request, needs an API token. (5) AcoustID/Chromaprint is free but matches clean recordings, not noisy room audio, so it is the wrong tool. Privacy: with every real option, a 5 to 12 second microphone clip (or a fingerprint of it, ACRCloud and ShazamKit can send only the fingerprint, which is better) leaves the device and goes to a third party; privacy.html must say that, name the provider, say nothing is stored by EBBLESS, and the mic must only open after a tap. Design: the browser records, the worker route (e.g. POST /identify) checks the signed-in user, caps body size (about 500 KB) and clip length, throttles per IP (anonymous routes that cost money), holds the key as a Worker secret, returns generic errors; the client then plays the match through the normal search. Owner decisions needed: which provider (recommend ACRCloud or ShazamKit with fingerprint only), whether to pay, who gets it (a plan tier, since it costs per request), and the privacy wording. Also pairs with #817 for radio.
 
 ### 8d-audio-873: 8D audio mode (Geethub #873)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #873: a spatial 8D audio mode.
 - **Touches:** index.html
