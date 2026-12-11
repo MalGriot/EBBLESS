@@ -12286,10 +12286,10 @@ function rmBuildPlaces(list){
   };
   list.forEach(s => {
     if (!s || s.lat == null || !s.country) return;
-    add('c|' + (s.cc || s.country), { name: s.country, kind: 'country', sub: '' }, s);
+    add('c|' + (s.cc || s.country), { name: s.country, kind: 'country', sub: '', cc: s.cc || '' }, s);
     if (s.state && rmFold(s.state) !== rmFold(s.country)) add('r|' + (s.cc || s.country) + '|' + rmFold(s.state), { name: s.state, kind: 'region', sub: s.country }, s);
   });
-  return [...by.values()].map(p => ({ name: p.name, kind: p.kind, sub: p.sub, n: p.n, lat: +(p.la / p.n).toFixed(3), lng: +(p.lo / p.n).toFixed(3), box: [p.w, p.s, p.e, p.nn] }));
+  return [...by.values()].map(p => ({ name: p.name, kind: p.kind, sub: p.sub, cc: p.cc || '', n: p.n, lat: +(p.la / p.n).toFixed(3), lng: +(p.lo / p.n).toFixed(3), box: [p.w, p.s, p.e, p.nn] }));
 }
 function rmPlaceSearch(places, q, max){
   q = rmFold(q);
@@ -12568,14 +12568,16 @@ function rmGoPlace(p){
   const mp = rmWrap.querySelector('.rm-wrap'); if (mp) mp.scrollIntoView({ block: 'nearest' });
   statsFeature('region_map_place');
 }
+// #820: a country's button shows its flag (the emoji for its two-letter code; Windows draws the letters instead)
+function rmFlag(cc){ return /^[A-Za-z]{2}$/.test(cc || '') ? String.fromCodePoint(...cc.toUpperCase().split('').map(c => 127397 + c.charCodeAt(0))) : ''; }
 function rmPlaceRow(p){
-  const li = document.createElement('li'), b = bpMk('button', 'rm-pl', p.name); b.type = 'button';
+  const li = document.createElement('li'), b = bpMk('button', 'rm-pl', (p.kind === 'country' && rmFlag(p.cc) ? rmFlag(p.cc) + ' ' : '') + p.name); b.type = 'button';
   b.appendChild(bpMk('small', '', (p.kind === 'country' ? 'Country' : p.kind === 'region' ? 'Region' : 'Place') + (p.sub ? ' · ' + p.sub : '') + (p.n ? ' · ' + p.n + ' stations' : '')));
   b.addEventListener('click', () => rmGoPlace(p));
   li.appendChild(b);
   // #850: a country is also a place people want artists from, not only stations (Ethiopia found nobody before)
   if (p.kind === 'country'){
-    const a = bpMk('button', 'rm-pl rm-pl-art', 'Artists from ' + p.name); a.type = 'button';
+    const a = bpMk('button', 'rm-pl rm-pl-art', (rmFlag(p.cc) ? rmFlag(p.cc) + ' ' : '') + 'Artists from ' + p.name); a.type = 'button';
     a.addEventListener('click', () => {
       bpLastEl = a;
       const terms = [p.name + ' music', p.name + ' pop', p.name + ' hip hop', p.name + ' traditional'];
@@ -12761,6 +12763,51 @@ function rsPlace(st){
   rsGeo.set(k, p);
   return p;
 }
+// #819: "Play songs from here" makes a real playlist from the station's region (country store search, a few songs per artist),
+// saves it to the Library and starts it as soon as its first song has a match; the rest are matched in the background.
+// Cost: up to 6 iTunes searches, then one YouTube match per song (about 30), the same as importing a 30-song playlist.
+let rmRegionBusy = false;
+async function rmPlayRegion(st, btn){
+  if (rmRegionBusy) return;
+  rmRegionBusy = true; const label = btn && btn.textContent; if (btn){ btn.disabled = true; btn.textContent = 'Making your playlist\u2026'; }
+  try {
+    const cc = /^[A-Za-z]{2}$/.test(st.cc || '') ? st.cc.toUpperCase() : '';
+    const find = (store) => Promise.all(rmSongsTerms(st).map(tm => fetch('https://itunes.apple.com/search?' + new URLSearchParams(Object.assign({ term: tm, entity: 'song', limit: '60' }, store ? { country: store } : {})), { credentials: 'omit' }).then(r => r.ok ? r.json() : null).catch(() => null)));
+    let got = await find(cc);
+    if (cc && !got.some(b => b && b.results && b.results.length)) got = await find('');   // many countries have no music store of their own (#850)
+    const seen = new Set(), perArtist = new Map(), songs = [];
+    for (let i = 0, any = true; any && songs.length < 30; i++){
+      any = false;
+      got.forEach(b => {
+        const x = b && b.results && b.results[i]; if (!x) return; any = true;
+        const title = String(x.trackName || '').slice(0, 120), artist = String(x.artistName || '').slice(0, 120), k = (title + '|' + artist).toLowerCase();
+        if (!title || !artist || seen.has(k) || (perArtist.get(artist) || 0) >= 2 || songs.length >= 30) return;
+        seen.add(k); perArtist.set(artist, (perArtist.get(artist) || 0) + 1);
+        songs.push({ title, artist, art: x.artworkUrl100 ? x.artworkUrl100.replace(/\/\d+x\d+bb\./, '/300x300bb.') : null });
+      });
+    }
+    if (!songs.length){ showToast('No songs found for ' + (st.state || st.country || 'this place') + '.'); return; }
+    const place = st.state || st.country || st.name;
+    const pl = { id: 'custom-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), type: 'custom', name: ('Songs from ' + place).slice(0, 60), image: null, tracks: [], ts: Date.now(), rematchUnmatched: true };
+    const matchOne = async (t) => {
+      const m = await searchYouTubeCached(t.title, t.artist).catch(() => null);
+      pl.tracks.push({ title: t.title, artist: t.artist, videoId: (m && m.videoId) || null, matchedTitle: (m && m.title) || '', channel: (m && m.channel) || '', plays: 0, art: t.art, duration: (m && m.duration) || 0 });
+    };
+    let i = 0;
+    while (i < songs.length && !pl.tracks.some(t => t.videoId)) await matchOne(songs[i++]);
+    if (!pl.tracks.some(t => t.videoId)){ showToast('Could not match songs for ' + place + '. Try again.'); return; }
+    persistPlaylistObj(pl); saveToLibrary(pl.id); renderLibrary();
+    rsClose();
+    playPlaylistNow(pl.id);
+    for (; i < songs.length; i++){
+      await matchOne(songs[i]); pl.ts = Date.now(); persistPlaylistObj(pl);
+      if (state.playlist && state.playlist.id === pl.id) state.playlist = pl;
+      await sleep(350);
+    }
+    renderLibrary();
+  } catch(e){ showToast('Could not make that playlist. Check your connection and try again.'); }
+  finally { rmRegionBusy = false; if (btn){ btn.disabled = false; btn.textContent = label; } }
+}
 function rsPlayIcon(){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>'; }
 function rsStopIcon(){ return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>'; }
 function rsRender(st){
@@ -12781,6 +12828,9 @@ function rsRender(st){
   const go = bpMk('button', '', 'Songs from here'); go.type = 'button';
   go.addEventListener('click', () => { bpLastEl = go; fmOpenResults(rmSongsTerms(st), st.state || st.country || st.name, null, null, st.cc, st.cc ? 'cc-' + st.cc.toLowerCase() : ''); });
   row.appendChild(go);
+  const pp = bpMk('button', '', 'Play songs from here'); pp.type = 'button';
+  pp.addEventListener('click', () => { rmPlayRegion(st, pp); });
+  row.appendChild(pp);
   if (st.lat != null){
     const mp = bpMk('button', '', 'Show on map'); mp.type = 'button';
     mp.addEventListener('click', () => {
@@ -26904,6 +26954,8 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 const WHATS_NEW = [
   { version: 584, date: '2026-12-11', items: [
     '8D audio: turn it on in Settings and songs you uploaded circle around your head. Use headphones. YouTube and SoundCloud songs play in their own players, so they can\'t be changed and sound as usual.',
+    'Radio: a station page now has Play songs from here, which makes a playlist from that place and starts it.',
+    'Radio map: a country in the search results shows its flag.',
   ] },
   { version: 583, date: '2026-12-11', items: [
     'fLUX now has the same Hold (I) and speed buttons as cymatics, and the speed you pick is shared between them.',
