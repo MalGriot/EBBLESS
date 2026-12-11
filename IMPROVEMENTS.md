@@ -13081,7 +13081,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #846 on 2026-11-16.
 
 ### dj-markers: DJ mode: markers on the progress bar to jump and sample clips (see #244) (Geethub #844, #886)
-- **Status:** review
+- **Status:** merged
 - **Priority:** low
 - **Description:** #844: dj mode where you can set markers on the progress bar and jump there instantly to sample clips
 - **Touches:** index.html
