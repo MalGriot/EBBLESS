@@ -3107,6 +3107,9 @@ body:has(#artworkWrap.is-playing) #libpl-panel.is-open .np-bars i{animation-play
     max-height:calc(92vh - var(--nav-h) - var(--safe-b));border-radius:18px 18px 0 0;
     transform:translateY(calc(100% + var(--nav-h) + var(--safe-b)));transition:transform var(--dur-surface) var(--ease-in-out)}
   #queue-panel.is-open,#libpl-panel.is-open{transform:translateY(0)}
+  /* #885: the queue comes in from the right like the other windows (same size, still above the bottom nav), not up from the bottom */
+  #queue-panel{transform:translateX(100%)}
+  #queue-panel.is-open{transform:translateX(0)}
   #queue-scrim,#libpl-scrim{bottom:calc(var(--nav-h) + var(--safe-b))}
   .queue-drag-handle{display:block;width:36px;height:4px;border-radius:3px;background:var(--border-2);margin:10px auto 0;position:relative}
   /* the visible bar is 4px tall - give the finger a real target to grab */
@@ -3749,14 +3752,15 @@ body.split-desktop .install-banner{padding-left:24px;padding-right:12px}
   #bottom-nav{display:flex}
   #mini-bar,#match-status{bottom:calc(var(--nav-h) + var(--safe-b))}
   #mini-bar[data-shown]{display:flex}
-  /* one width for the art and the title block under it, so the title runs the full width of the art (#611) */
+  /* one width for the art and its empty-state rows (the title block now matches the time row, #877; first seen #611) */
   .player-stage{--art-w:min(340px,84vw,max(72px,calc(100dvh - var(--topbar-h) - var(--nav-h) - var(--safe-b) - var(--safe-t) - 332px)))}
   /* nothing playing: the Find music button takes a row, so the art gives that room back */
   body:not(.onb-active) .player-stage:has(.track-meta.is-empty){--art-w:min(340px,84vw,max(72px,calc(100dvh - var(--topbar-h) - var(--nav-h) - var(--safe-b) - var(--safe-t) - 392px)))}
   /* the shelf of recent things takes a row too */
   body:not(.onb-active) .player-stage:has(.track-meta.is-empty .home-shelf:not([hidden])){--art-w:min(340px,84vw,max(72px,calc(100dvh - var(--topbar-h) - var(--nav-h) - var(--safe-b) - var(--safe-t) - 478px)))}
   .artwork-wrap{width:var(--art-w)}
-  .track-meta{width:var(--art-w)}
+  /* #877: the title block is as wide as the time numbers row (.transport-full), so a long title marquee gets the full width, not just the art's */
+  .track-meta{width:100%;max-width:480px}
   /* heart and options sit in the controls row on phones (playerControlsPlace), so the title row only keeps the opt-in extras */
   .track-meta .title-row::before{display:none}
   .track-meta .title-row:has(.player-decline-btn:not([hidden]))::before{display:block;width:22px}
@@ -26788,6 +26792,8 @@ const WHATS_NEW = [
   { version: 582, date: '2026-12-11', items: [
     'Fullscreen on desktop: lyrics now sit on the left with no grey box behind them. Open the queue with Q and it replaces the song line on the right.',
     'Lyrics without timing no longer fight you when you scroll them by hand. They wait a few seconds, then carry on.',
+    'On phones, the queue now slides in from the right like the other windows, instead of rising from the bottom. Swipe right on its top bar to close it.',
+    'On phones, a long song title now gets the full width of the time numbers to scroll in.',
   ] },
   { version: 581, date: '2026-11-23', items: [
     'New here? After Enter you land on Home with a Start here tile. Tap it and a song starts. Nothing plays until you tap.',
@@ -32706,7 +32712,8 @@ setInterval(() => {
 
 /* mobile: swipe down on a sheet's drag handle to dismiss it (used by both
    the queue panel and the library playlist panel) */
-function attachSwipeToDismiss(panelEl, closeFn){
+function attachSwipeToDismiss(panelEl, closeFn, sidewaysOnPhone){
+  const isSideways = () => !!sidewaysOnPhone && window.matchMedia('(max-width:859.98px)').matches;
   // #538: a downward swipe from anywhere in the sheet closes it: the grab
   // handle and header always, the list only while scrolled to the top (so
   // normal scrolling and track drag/reorder keep working).
@@ -32716,12 +32723,23 @@ function attachSwipeToDismiss(panelEl, closeFn){
     const t = e.target;
     if (t.closest && t.closest('input,textarea,select,[draggable="true"],.drag-handle,.q-drag')) return;
     const inScroll = scrollEl && scrollEl.contains(t);
+    if (isSideways() && inScroll) return;   // #885: rows own sideways swipes (trash/share); a swipe right from the handle or header closes
     if (inScroll && scrollEl.scrollTop > 0) return;
     startY = e.touches[0].clientY; startX = e.touches[0].clientX; dragging = false;
   }
   function move(e){
     if (startY === null) return;
     const dy = e.touches[0].clientY - startY, dx = e.touches[0].clientX - startX;
+    if (isSideways()){
+      if (!dragging){
+        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)){ startY = null; return; }
+        if (dx < 12) return;
+        dragging = true;
+        panelEl.style.transition = 'none';
+      }
+      if (dx > 0) panelEl.style.transform = 'translateX(' + dx + 'px)';
+      return;
+    }
     if (!dragging){
       if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)){ startY = null; return; }
       if (dy < -8){ startY = null; return; }
@@ -32734,18 +32752,19 @@ function attachSwipeToDismiss(panelEl, closeFn){
   function up(e){
     if (startY === null) return;
     const dy = (e.changedTouches ? e.changedTouches[0].clientY : startY) - startY;
+    const dxEnd = (e.changedTouches ? e.changedTouches[0].clientX : startX) - startX;
     const was = dragging;
     startY = null; dragging = false;
     panelEl.style.transition = '';
     panelEl.style.transform = '';
-    if (was && dy > 90) closeFn();
+    if (was && (isSideways() ? dxEnd > 90 : dy > 90)) closeFn();
   }
   panelEl.addEventListener('touchstart', down, {passive:true});
   panelEl.addEventListener('touchmove', move, {passive:true});
   panelEl.addEventListener('touchend', up);
   panelEl.addEventListener('touchcancel', up);
 }
-attachSwipeToDismiss(queuePanel, closeQueuePanel);
+attachSwipeToDismiss(queuePanel, closeQueuePanel, true);
 
 /* =========================================================================
    YOUTUBE PLAYBACK — dual deck, gapless (optional crossfade)
