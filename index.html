@@ -2528,13 +2528,9 @@ body.split-desktop .ads-report-btn{margin-bottom:20px}
 .seek-row{display:flex;align-items:center;gap:10px}
 .seek-row .t{font-size:11px;color:var(--faint-2);width:34px;flex:none;text-align:center}
 /* DJ markers (#844): numbered flags on the progress bar */
-.dj-btn{flex:none;margin-left:6px;padding:3px 7px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--faint);font-family:inherit;font-size:10px;font-weight:700;line-height:1;letter-spacing:.06em;cursor:pointer}
-.dj-btn:hover{color:var(--text)}
-.dj-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#151107)}
 .dj-mark{position:absolute;bottom:100%;margin-bottom:3px;min-width:16px;height:16px;padding:0 3px;transform:translateX(-50%);border:0;border-radius:4px;background:var(--accent);color:var(--on-accent,#151107);font-family:inherit;font-size:10px;font-weight:700;line-height:16px;text-align:center;cursor:pointer;z-index:3}
 .dj-mark::after{content:'';position:absolute;left:50%;top:100%;width:2px;height:9px;margin-left:-1px;background:var(--accent);border-radius:1px}
 .dj-mark:hover{transform:translateX(-50%) scale(1.15)}
-body.is-live-radio .seek-row>.dj-btn{display:none}
 .seek-track{flex:1;height:14px;display:flex;align-items:center;cursor:pointer;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
 .seek-track .rail{width:100%;height:3px;border-radius:2px;background:var(--border);position:relative;overflow:hidden}
 .seek-track .fill{position:absolute;left:0;top:0;bottom:0;width:0%;background:var(--player-accent);border-radius:2px}
@@ -5820,7 +5816,6 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
             <span class="live-tag" aria-hidden="true">Live radio</span>
             <div class="seek-track" id="seekTrack"><div class="rail"><div class="fill" id="seekFill"></div></div><div class="knob" id="seekKnob"></div></div>
             <span class="t tnum" id="timeDur">0:00</span>
-            <button type="button" class="dj-btn" id="djBtn" aria-pressed="false" title="DJ markers" aria-label="DJ markers">DJ</button>
           </div>
           <div class="controls-row">
             <button class="ctl-btn small" id="shuffleBtn" title="Shuffle" aria-label="Shuffle" aria-pressed="false">
@@ -5987,6 +5982,13 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
             <div class="desc">Keeps loudness steady from song to song, so a quiet song doesn't dip after a loud one. Plays everything a touch lower overall to leave room for quieter songs.</div>
           </div>
           <button type="button" class="switch is-active" id="levelBtn" role="switch" aria-checked="true" aria-label="Even out volume"><span class="switch-knob"></span></button>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="label">DJ markers</div>
+            <div class="desc">Drop numbered markers on the progress bar and jump to any of them to sample parts of a song. Press D, then 1 to 9 to set a marker or jump to it, Shift+1 to 9 to clear one, 0 to restart. Markers are kept for each song.</div>
+          </div>
+          <button type="button" class="switch" id="djBtn" role="switch" aria-checked="false" aria-label="DJ markers"><span class="switch-knob"></span></button>
         </div>
         <div class="settings-row">
           <div>
@@ -27046,7 +27048,8 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
-  { version: 584, date: '2026-12-11', items: [
+  { version: 585, date: '2026-12-11', items: [
+    'DJ markers: press D (or turn it on in Settings), then 1 to 9 drops a marker on the progress bar or jumps to it. Shift+1 to 9 clears one. The DJ button no longer sits in the player.',
     '8D audio: turn it on in Settings and songs you uploaded circle around your head. Use headphones. YouTube and SoundCloud songs play in their own players, so they can\'t be changed and sound as usual.',
     'Radio: a station page now has Play songs from here, which makes a playlist from that place and starts it.',
     'Radio map: a country in the search results shows its flag.',
@@ -40579,7 +40582,7 @@ function syncIosPodSkip(isPod){
 }
 let kbSeekLast = null; // { player, to, at }
 /* ---------- DJ markers (#844) ----------
-   D (or the DJ chip beside the time) turns it on. Then 1 to 9 drop a numbered marker at the playing position, or jump
+   D (or the DJ markers switch in Settings) turns it on. Then 1 to 9 drop a numbered marker at the playing position, or jump
    straight to it when it already exists; Shift+1 to 9 remove one; 0 restarts the song. While it is on the digits no
    longer switch looks. Markers are per song, kept on this device (ebbless:cues, last 200 songs). Two decks, speed
    matching and recording sets from the ticket are not built. */
@@ -40636,7 +40639,7 @@ function djRender(force){
 }
 function djToggle(on){
   djOn = on === undefined ? !djOn : !!on;
-  const b = $('djBtn'); if (b){ b.setAttribute('aria-pressed', String(djOn)); b.classList.toggle('is-on', djOn); }
+  const b = $('djBtn'); if (b){ b.setAttribute('aria-checked', String(djOn)); b.classList.toggle('is-active', djOn); }
   document.body.classList.toggle('dj-on', djOn);
   showToast(djOn ? 'DJ markers on: 1 to 9 set or jump, Shift+1 to 9 clear, 0 restarts' : 'DJ markers off');
   djRender(true);

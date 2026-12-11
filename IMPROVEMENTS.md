@@ -13081,11 +13081,11 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #846 on 2026-11-16.
 
 ### dj-markers: DJ mode: markers on the progress bar to jump and sample clips (see #244) (Geethub #844, #886)
-- **Status:** ready
+- **Status:** review
 - **Priority:** low
 - **Description:** #844: dj mode where you can set markers on the progress bar and jump there instantly to sample clips
 - **Touches:** index.html
-- **Branch:**
+- **Branch:** lane `dj-markers` (agent/dj-markers), v585
 - **Notes:** Synced from Geethub #844 on 2026-11-16. Also synced 2026-11-30: #886: remove DJ mode from the player window until it is developed (conflicts with building markers now; decide). Owner decision 2026-11-30: build the markers. Do not hide DJ mode; move its entry point off the player so it takes no player UI space for now (resolves the #886 conflict).
 
 ### home-page-polish: Home page: top-song spacing, artist-name centering, drop All/Playlist buttons, hover clipping, playlist list alphabetical (Geethub #843, #842, #841, #840, #839, #875)
