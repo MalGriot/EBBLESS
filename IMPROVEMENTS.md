@@ -13017,7 +13017,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #870, #868, #814 on 2026-11-16. Also synced 2026-11-30: #889: video mode: Live Performance (dropdown next to official music video); #888: video miniplayer mode.
 
 ### english-default-language: English is the only language on by default; others opt-in (Geethub #871)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #871: english should be the only default language active. let them turn on other languages on they're own
 - **Touches:** index.html
@@ -13105,7 +13105,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #836, #827, #826, #824, #822 on 2026-11-16.
 
 ### cassette-splash-polish: Cassette and splash: remove star, peel hint, reel hover grow, subtitle pops after EBBLESS (Geethub #813, #812, #811, #810, #894)
-- **Status:** review
+- **Status:** merged
 - **Priority:** low
 - **Description:** #813: when you hover of the spinning wheels of the cassette they should grow to show they're clickable | #812: put a subtle little indication that you can peel the sticker from the cassette | #811: remove the star from the cassette | #810: splash page: the subtitle/tier name beneath ebbless should pop up after ebbless. right now it's there on:load
 - **Touches:** index.html
@@ -13113,7 +13113,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #813, #812, #811, #810 on 2026-11-16. Also synced 2026-11-30: #894: remove the star from the cassette miniplayer. Review 2026-12-11: reel hover grow (#813) and the peel-corner hint (#812) were already in; removed the red star pen mark from the cassette and the mini player clone (#811 #894); the splash tier name now starts after the wordmark finishes (2700ms web, 1050ms Android) (#810). Verified: no csPenStar, plan delay 2.7s, no console errors.
 
 ### reduced-motion-cursor: Reduced motion: simple cursor and auto-activate GUI saving settings (Geethub #816)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #816: reduced motion should make cursor simple and auto activate gui saving settings
 - **Touches:** index.html
@@ -13121,7 +13121,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #816 on 2026-11-16. Review 2026-12-11: the auto Motion: Reduced + Cursor: Native already ran at boot. Fixed the gap: the cursor module no longer exits under reduced motion, so the Cursor row shows in Settings and any pick is kept (stored explicitly, 'drop' included). Verified with reduced motion forced on: ebbless:advanced = motion reduced + cursor native, no cursor canvas.
 
 ### lyrics-scroll-wait: Lyrics wait after manual scroll before snapping back to the current line (Geethub #808)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #808: lyrics scroll to the current lyric too fast. it should wait some time after i scroll manually to snap to the current lyric
 - **Touches:** index.html
@@ -13137,7 +13137,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #832 on 2026-11-16.
 
 ### desktop-fullscreen-queue-lyrics: Desktop fullscreen: Q queue replaces the right-side line queue; lyrics sit on the left with no grey background (Geethub #901, #900)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #901: in fullscreen, Q pulls the queue over the line queue on the right; it should replace it, since it does more. #900: fullscreen lyrics should have no grey background and sit on the left over everything.
 - **Touches:** index.html
@@ -13185,7 +13185,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #887 on 2026-11-30.
 
 ### mobile-queue-slide-885: Mobile: queue slides in from the side like other windows, not up from the bottom (Geethub #885)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #885: when you swipe to the queue it still rises from the bottom; it should come in from the side like the other windows.
 - **Touches:** index.html
@@ -13201,7 +13201,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #884 on 2026-11-30.
 
 ### splash-resume-881: Splash page gets a Resume button that opens the app and plays at once (Geethub #881)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #881: a resume button on the splash that opens the app and starts playing immediately.
 - **Touches:** index.html
@@ -13217,7 +13217,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #880 on 2026-11-30.
 
 ### mobile-title-marquee-877: Mobile: title marquee spans the full width, as wide as the duration numbers (Geethub #877)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #877: the title marquee should stretch the full width of the duration bar numbers.
 - **Touches:** index.html
