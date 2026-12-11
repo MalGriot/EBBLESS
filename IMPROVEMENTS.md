@@ -13239,3 +13239,11 @@ Add entries in this shape:
 - **Touches:** index.html
 - **Branch:**
 - **Notes:** Synced from Geethub #873 on 2026-11-30.
+
+### export-playlists-903: Export a playlist as a text list, CSV file or M3U file to import into another app (Geethub #903)
+- **Status:** draft
+- **Priority:** medium
+- **Description:** #903: let people export a playlist as a plain text list, a CSV file, or an M3U file so they can bring it into another streaming app.
+- **Touches:** index.html (playlist menu)
+- **Branch:**
+- **Notes:** Synced from Geethub #903 on 2026-12-11. Issue has no extra details. Pairs with the import side (Import your music).
