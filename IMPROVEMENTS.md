@@ -13145,20 +13145,20 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #901, #900 on 2026-11-30. Q drawer now hides the right-side up-next line (.fs-timeline). Fullscreen lyrics: transparent card, left column that ends before the centered controls, above the art. Checked in the preview at 1440x900 with simulated state (class toggles + fake lines), console clean; not checked with a real playing song or at 1150px.
 
 ### autoposter-facebook-893: Add the new Facebook page and profile to the auto poster and bring it up to date (Geethub #893)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #893: add Facebook pages to the auto poster (content engine) and get it current. Page and profile links are in the issue.
 - **Touches:** content engine
-- **Branch:**
-- **Notes:** Synced from Geethub #893 on 2026-11-30.
+- **Branch:** `agent/brand-autopost` in the EBBLESS-CONTENT repo (worktree ../ebbless-worktrees/content-brand-autopost), commit 6b54628, not merged, not deployed
+- **Notes:** Synced from Geethub #893 on 2026-11-30. The poster is NOT in this repo: it is the separate EBBLESS-CONTENT repo (src/publish for the Mac, cloud/ for the ebbless-posting Cloudflare worker). Built: Facebook Page adapter (unpublished upload, ready check, one publish, unclear result looked up), wired into the Mac queue and the cloud queue, `publish set-token facebook`, `publish check`, setup steps, tests (publish 29 pass, cloud 42 pass). Off by default (platforms.facebook.enabled false). Page token and Page ID go only in the macOS Keychain and the worker's sealed token store. Personal profile: no app can post to a personal Facebook profile through the Graph API, so the profile stays manual and is not built. Not verified: any live Facebook call (all mocked), the cloud worker deploy, app permissions for the Page. Pre-existing failures on main of EBBLESS-CONTENT: 2 meme tests (not touched). Owner steps are in section 'Facebook Page' of `node src/cli.mjs publish setup`: make or open a Meta app, give it pages_show_list, pages_read_engagement, pages_manage_posts, generate a Page token in Graph API Explorer for the EBBLESS Page (https://www.facebook.com/ebblesssssss/), run `publish set-token facebook`, then `publish check`, enable the platform in data/config.json, and re-run `publish cloud-setup`/`push-tokens` so the worker gets it, then deploy the worker. Nothing was posted.
 
 ### brand-messaging-892: Brand messaging and positioning: one source of truth for EBBLESS communications (Geethub #892)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #892: audit existing docs and the content engine, reconcile with the new positioning in the issue, and keep one messaging source of truth. Long brief is in the issue; read it there.
 - **Touches:** content engine
-- **Branch:**
-- **Notes:** Synced from Geethub #892 on 2026-11-30.
+- **Branch:** `agent/brand-autopost` (worktree ../ebbless-worktrees/brand-autopost), not merged
+- **Notes:** Synced from Geethub #892 on 2026-11-30. Built: `docs/BRAND-MESSAGING.md`, one doc, every line tagged repo, owner or question, with a never-claim list, conflict table against the older docs, and 8 questions for the owner. Not built: INVESTOR_POSITIONING (needs facts we cannot source), wiring into the content engine (section 10 of the doc lists the steps; separate lane in EBBLESS-CONTENT), editing brand/BRAND.md or the welcome page. No app code changed, so no cache bump.
 
 ### unified-search-891: Unified search: one artist search shows official discography, SoundCloud uploads and YouTube live sessions in separate tabs (Geethub #891)
 - **Status:** merged
