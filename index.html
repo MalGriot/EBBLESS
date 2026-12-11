@@ -1318,6 +1318,8 @@ body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#r
 .bp-field input:focus{outline:none;border-color:var(--accent)}
 .bp-sec{margin:0 0 24px}
 .bp-sec h2{font-size:18px;font-weight:700;margin:0 0 12px;color:var(--text)}
+.bp-more{margin:0 0 24px}
+.bp-more>summary{cursor:pointer;font-size:16px;font-weight:700;color:var(--text);padding:10px 0;list-style-position:inside}
 .bp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,136px),1fr));gap:12px}
 .bp-card{position:relative;overflow:hidden;min-height:96px;padding:14px;border-radius:16px;border:0;text-align:left;color:#fff;font:inherit;font-size:17px;font-weight:800;line-height:1.15;letter-spacing:-.2px;overflow-wrap:anywhere;hyphens:auto;
   text-shadow:0 1px 6px rgba(0,0,0,.35);background:linear-gradient(135deg,var(--c1,#6b4fbb),var(--c2,#2a1d5c));display:flex;align-items:flex-start;cursor:pointer}
@@ -10967,6 +10969,8 @@ function bpRender(){
     picks.forEach((p, i) => grid.appendChild(bpCard(p.q, '', () => bpStartVibe(p.q), 'is-wide c' + (i % 6 + 1))));
     sec.appendChild(grid); list.appendChild(sec);
   }
+  // #854: the big list of moods (with its tempo) sits in a closed dropdown under the seven simple moods
+  const more = bpMk('details', 'bp-more'); more.appendChild(bpMk('summary', '', 'More moods'));
   const ts = bpMk('section', 'bp-sec'); ts.appendChild(bpMk('h2', '', 'Tempo'));
   const tg = bpMk('div', 'bp-tempos'); tg.setAttribute('role', 'group'); tg.setAttribute('aria-label', 'Tempo for the moods below');
   FM_TEMPOS.forEach(([k, l, r]) => {
@@ -10975,11 +10979,11 @@ function bpRender(){
     b.addEventListener('click', () => { fmTempo = k; tg.querySelectorAll('.bp-tempo').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
     tg.appendChild(b);
   });
-  ts.appendChild(tg); list.appendChild(ts);
+  ts.appendChild(tg); more.appendChild(ts);
   const ms = bpMk('section', 'bp-sec'); ms.appendChild(bpMk('h2', '', 'Moods'));
   const grid = bpMk('div', 'bp-grid');
   Object.keys(FM_VIBES).forEach(k => grid.appendChild(bpCard(k, FM_VIBES[k], (b) => bpPick(FM_VIBES[k], k, null, (FM_TEMPOS.find(x => x[0] === fmTempo) || [])[2] || null, b))));
-  ms.appendChild(grid); list.appendChild(ms);
+  ms.appendChild(grid); more.appendChild(ms); list.appendChild(more);
 }
 function openBrowsePage(kind, genre){
   if (!BP_KINDS[kind]) kind = 'genre';
@@ -11161,7 +11165,6 @@ function vcPickList(ol){
   vcSel.forEach((id, i) => {
     const li = bpMk('li', 'vc-pick');
     li.appendChild(bpMk('span', 'vc-pn', String(i + 1)));
-    const pe = bpMk('span', 'vc-pe', VC_BY_ID[id].emoji); pe.setAttribute('aria-hidden', 'true'); li.appendChild(pe);
     li.appendChild(bpMk('span', 'vc-pl', VC_BY_ID[id].label));
     const x = bpMk('button', 'vc-rm', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + VC_BY_ID[id].label);
     x.addEventListener('click', () => vcSet(id));
@@ -11174,8 +11177,7 @@ function vcSyncHeart(pop){
   const n = vcSel.length, f = vcFill(n), off = String(Math.round(f * 100)) + '%';
   vcHeart.querySelectorAll('stop').forEach(s => s.setAttribute('offset', off));
   const sm = n >= VC_MAX ? vcSummary(vcSel) : null, hc = vcHeart.querySelector('.vc-hcount');
-  hc.textContent = sm ? sm.emoji : String(n);
-  hc.classList.toggle('is-emoji', !!sm);
+  hc.textContent = String(n);   // #851: a number, no emoji
   vcHeart.setAttribute('aria-label', n ? 'Your picks: ' + n + ' of ' + VC_MAX + (sm ? ', a ' + sm.name + ' mix' : '') + '. Open the list' : 'Your picks: none yet');
   const w = vcHeart.querySelector('.vc-hwrap'), ms = vcBeatMs(n);
   vcHeart.style.setProperty('--g', String(vcGrow(n)));
@@ -18808,6 +18810,12 @@ function positionLibCtxMenu(btn){
   libCtxMenu.style.left = left + 'px';
 }
 
+// #903: one menu entry, a small sub-list of the three formats
+const EXPORT_MENU_ITEM = { label: 'Export songs', icon: CTX_ICON_SHARE, sub: [
+  { action: 'export:txt', label: 'Copy as text', icon: CTX_ICON_DUPLICATE },
+  { action: 'export:csv', label: 'Save as CSV file', icon: CTX_ICON_ALBUM },
+  { action: 'export:m3u', label: 'Save as M3U file', icon: CTX_ICON_ALBUM },
+] };
 function openLibCtxMenu(id, btn){
   const pl = getCachedPlaylist(id);
   if (!pl) return;
@@ -18819,6 +18827,7 @@ function openLibCtxMenu(id, btn){
   const items = id === LIKED_ID ? [
     { action: 'play', label: 'Play', icon: CTX_ICON_PLAY },
     { action: 'addqueue', label: 'Add to queue', icon: CTX_ICON_ADD_QUEUE },
+    EXPORT_MENU_ITEM,
   ] : id === SWELL_ID ? [
     { action: 'currents-more', label: currentsBusy === 'more' ? 'Adding more songs...' : 'Add more songs', icon: CTX_ICON_ADD_MORE },
     { action: 'currents-reset', label: currentsBusy === 'reset' ? 'Finding new picks...' : currentsRerollsLeft() ? 'New picks' : 'No more new picks today', icon: CTX_ICON_REFRESH, off: !currentsRerollsLeft() },
@@ -18833,6 +18842,7 @@ function openLibCtxMenu(id, btn){
     { action: 'art', label: 'Change art', icon: CTX_ICON_ART },
     { action: 'addqueue', label: 'Add to queue', icon: CTX_ICON_ADD_QUEUE },
     { action: 'duplicate', label: 'Duplicate', icon: CTX_ICON_DUPLICATE },
+    EXPORT_MENU_ITEM,
     { action: 'pin', label: pinned ? 'Unpin' : 'Pin to top', icon: CTX_ICON_PIN },
   ];
   if (id !== SWELL_ID && id !== BLEND_ID && id !== NP_ID && canFileUnder(pl)){
@@ -19320,6 +19330,7 @@ function handleLibCtxAction(action, id){
   else if (action === 'art') openChangeArtFlow(id, pl);
   else if (action === 'addqueue'){ const n = queueAddCollection(id); showToast(n ? 'Added ' + n + (n === 1 ? ' song' : ' songs') + ' to queue' : 'Nothing to add'); }
   else if (action === 'duplicate') duplicateLibraryPlaylist(id, pl);
+  else if (action.indexOf('export:') === 0) exportLibraryPlaylist(pl, action.slice(7));
   else if (action === 'pin'){ togglePin(id); renderLibrary(); showToast(isPinned(id) ? 'Pinned to top' : 'Unpinned'); }
   else if (action === 'share') sharePlaylistItem(pl);
   else if (action === 'copylink') copyPlaylistLink(pl);
@@ -19620,6 +19631,57 @@ function openTrackArtFlow(plId, trackIdx){
     showToast(whole ? 'Art updated for ' + changed + ' songs' : 'Song art updated');
   }
   openArtPicker('Change song art', resetLabel, albumHtml, apply, () => apply(undefined), trackArtSuggestions(t));
+}
+
+/* playlist-export:start */
+// #903: a playlist as a text list, a CSV file or an M3U file. Pure formatting only (scripts/test-playlist-export.js runs this block).
+// Titles and artists are external text, so each format escapes its own way.
+function plxClean(v){ return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+function plxCsvCell(v){
+  let t = plxClean(v);
+  if (/^[=+\-@]/.test(t)) t = "'" + t;   // a spreadsheet must not read a title as a formula
+  return '"' + t.replace(/"/g, '""') + '"';
+}
+function plxSongs(pl){ return ((pl && pl.tracks) || []).filter(t => t && plxClean(t.title)); }
+function plxSecs(t){ const d = Math.round(Number(t.duration || t.srcDuration) || 0); return d > 0 && d < 86400 ? d : -1; }
+function plxVideoUrl(t){ return typeof t.videoId === 'string' && /^[A-Za-z0-9_-]{11}$/.test(t.videoId) ? 'https://www.youtube.com/watch?v=' + t.videoId : ''; }
+function plxText(pl){
+  return plxSongs(pl).map(t => plxClean(t.artist) ? plxClean(t.artist) + ' - ' + plxClean(t.title) : plxClean(t.title)).join('\n') + '\n';
+}
+function plxCsv(pl){
+  const rows = ['"Title","Artist","Seconds"'];
+  plxSongs(pl).forEach(t => { const s = plxSecs(t); rows.push([plxCsvCell(t.title), plxCsvCell(t.artist), s > 0 ? String(s) : ''].join(',')); });
+  return rows.join('\r\n') + '\r\n';
+}
+function plxM3u(pl){
+  const out = ['#EXTM3U', '#PLAYLIST:' + plxClean(pl && pl.name)];
+  plxSongs(pl).forEach(t => {
+    const a = plxClean(t.artist);
+    out.push('#EXTINF:' + plxSecs(t) + ',' + (a ? a + ' - ' : '') + plxClean(t.title));
+    const u = plxVideoUrl(t); if (u) out.push(u);
+  });
+  return out.join('\n') + '\n';
+}
+function plxFileName(pl, ext){ return (plxClean(pl && pl.name).replace(/[\\/:*?"<>|]+/g, '').replace(/^\.+/, '').slice(0, 80).trim() || 'playlist') + '.' + ext; }
+/* playlist-export:end */
+function exportLibraryPlaylist(pl, kind){
+  const n = plxSongs(pl).length;
+  if (!n){ showToast('No songs to export'); return; }
+  const songs = n + (n === 1 ? ' song' : ' songs');
+  if (kind === 'txt'){
+    const text = plxText(pl);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast('Copied ' + songs)).catch(() => showToast("Couldn't copy the songs"));
+    else showToast("Couldn't copy the songs");
+    return;
+  }
+  const csv = kind === 'csv';
+  const blob = new Blob([csv ? '﻿' + plxCsv(pl) : plxM3u(pl)], { type: csv ? 'text/csv;charset=utf-8' : 'audio/x-mpegurl;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = plxFileName(pl, csv ? 'csv' : 'm3u');
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  showToast('Saved ' + songs);
 }
 
 function duplicateLibraryPlaylist(id, pl){
@@ -26779,6 +26841,10 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 583, date: '2026-12-11', items: [
+    'Export a playlist: open its menu, tap Export songs, then copy it as text or save a CSV or M3U file to bring it into another app.',
+    'Browse by vibe: the picks list and the heart now show plain words and numbers, with no emojis.',
+  ]},
   { version: 582, date: '2026-12-11', items: [
     'Fullscreen on desktop: lyrics now sit on the left with no grey box behind them. Open the queue with Q and it replaces the song line on the right.',
     'Lyrics without timing no longer fight you when you scroll them by hand. They wait a few seconds, then carry on.',
