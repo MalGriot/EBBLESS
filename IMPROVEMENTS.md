@@ -13049,12 +13049,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #861, #838, #831, #830, #809, #855 on 2026-11-16. Also synced 2026-11-30: #902: turning fLUX off leaves the default art permanently darkened; #879: fLUX over default art drops back to plain art tinted darker after a few seconds. Review 2026-12-11 (cache v583): #830, #838, #809, #831 (1.6s melt-in) were already in the code from earlier lanes, not re-verified in fullscreen. New: #861 partly: fLUX now has Hold (I key and button) and the shared cymatics speed button; Rotate and Rainbow are NOT added. Hold and speed verified in a desktop preview with a real song, no console errors. NOT done: #855 (tester freeze, no repro or detail to go on), #902 and #879 (darkened default art; not reproduced, the faded cover over fLUX is the #838 design), fullscreen fLUX not tested.
 
 ### mood-simplify: Mood search: max 7 simple moods first, big list in a dropdown, no emojis, emotion mode as alternative (Geethub #859, #854, #852, #851)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #859: search by mood should be more mood based, not granular emotions. reference the list of music moods that already exists . use the current emotional spectrum as an alternative mode (e.g. emotion mode) | #854: simplify mood selection at first then make the big list a dropdown | #852: limit number of moods to 7 | #851: remove emojis from mood chart
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #859, #854, #852, #851 on 2026-11-16.
+- **Branch:** `claude/serene-mclaren-87f726` (v583, not merged, not deployed)
+- **Notes:** Synced from Geethub #859, #854, #852, #851 on 2026-11-16. Most of this already shipped in v568 (seven moods first, Emotions as the second mode). This lane finishes it: the big 12-mood list and its tempo now sit in a closed 'More moods' dropdown, and the last emojis (picks list, heart) are gone. Verified on localhost: dropdown present, picks list has no emoji, no gpu-watchdog warnings. Not verified: phone-width layout, screen reader, other languages (the new words are English only).
 
 ### radio-map-and-radio-upgrades: Radio and map: station thumbs/flags/markers, play region as playlist, Shazam for radio, static fade between stations, stays playing on zoom, Ethiopia artists, colorful map, Radio Garden comparison, browse pages inside the middle section (Geethub #850, #849, #823, #820, #819, #818, #817, #835, #828, #858, #825, #821)
 - **Status:** ready
@@ -13241,9 +13241,9 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #873 on 2026-11-30.
 
 ### export-playlists-903: Export a playlist as a text list, CSV file or M3U file to import into another app (Geethub #903)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #903: let people export a playlist as a plain text list, a CSV file, or an M3U file so they can bring it into another streaming app.
 - **Touches:** index.html (playlist menu)
-- **Branch:**
-- **Notes:** Synced from Geethub #903 on 2026-12-11. Issue has no extra details. Pairs with the import side (Import your music).
+- **Branch:** `claude/serene-mclaren-87f726` (v583, not merged, not deployed)
+- **Notes:** Synced from Geethub #903 on 2026-12-11. Issue has no extra details. Pairs with the import side (Import your music). Playlist menu now has Export songs: Copy as text, Save as CSV file, Save as M3U file. CSV quotes every field and defuses formulas, M3U strips line breaks and only adds a YouTube link for real 11-character ids; formatting test is scripts/test-playlist-export.js (in check.sh). Verified on localhost: menu and CSV download (blob content checked). Not verified: Copy as text with real clipboard, M3U file opened in another app, Android WebView download, Liked Songs menu. Only user playlists and Liked Songs get the item.
