@@ -13185,12 +13185,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #887 on 2026-11-30.
 
 ### mobile-queue-slide-885: Mobile: queue slides in from the side like other windows, not up from the bottom (Geethub #885)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #885: when you swipe to the queue it still rises from the bottom; it should come in from the side like the other windows.
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #885 on 2026-11-30.
+- **Branch:** `claude/xenodochial-napier-53b7a9` (not merged, not deployed)
+- **Notes:** Synced from Geethub #885 on 2026-11-30. Done: on phones `#queue-panel` uses `translateX(100%)` to `0` (same size, still above the bottom nav) instead of rising from the bottom; swipe-to-dismiss is now a swipe right from the handle or header (rows keep their own sideways swipes). Checked at 375px: open transition animates translateX, scrim tap and swipe right both close. History and library sheets unchanged (not asked). sw.js v582 plus WHATS_NEW 582.
 
 ### unliked-playlist-hidden-884: No "unliked" playlist until the person has thumbed down a song (Geethub #884)
 - **Status:** in-progress
@@ -13201,12 +13201,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #884 on 2026-11-30.
 
 ### splash-resume-881: Splash page gets a Resume button that opens the app and plays at once (Geethub #881)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #881: a resume button on the splash that opens the app and starts playing immediately.
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #881 on 2026-11-30.
+- **Branch:** `claude/xenodochial-napier-53b7a9` (not merged, not deployed)
+- **Notes:** Synced from Geethub #881 on 2026-11-30. Already shipped in v578 (T-0010): splash shows Resume instead of Enter when a saved queue exists, and `splashResume()` enters the app and calls `resumePlayback()` in the same tap. No code change; re-checked at 375px that the Resume button shows and Enter hides with `can-resume`, and `scripts/test-first-play.js` passes. Real playback from the tap not re-tested here (needs a saved queue on a real device). Owner to confirm this matches what #881 wanted, or say what is still missing.
 
 ### youtube-playlist-add-880: Adding a YouTube playlist link asks "Add playlist" (saves to library), not "Add to playlist" (Geethub #880)
 - **Status:** in-progress
@@ -13217,12 +13217,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #880 on 2026-11-30.
 
 ### mobile-title-marquee-877: Mobile: title marquee spans the full width, as wide as the duration numbers (Geethub #877)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #877: the title marquee should stretch the full width of the duration bar numbers.
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #877 on 2026-11-30.
+- **Branch:** `claude/xenodochial-napier-53b7a9` (not merged, not deployed)
+- **Notes:** Synced from Geethub #877 on 2026-11-30. Done in index.html (phone block): `.track-meta` is now `width:100%;max-width:480px`, matching `.transport-full`, so the title block equals the time row (339px at 375px wide, was the art's 315px). Checked at 375px. sw.js v582 plus WHATS_NEW 582.
 
 ### shazam-876: Shazam feature: identify a song playing around you (Geethub #876)
 - **Status:** ready
