@@ -13121,12 +13121,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #816 on 2026-11-16.
 
 ### lyrics-scroll-wait: Lyrics wait after manual scroll before snapping back to the current line (Geethub #808)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #808: lyrics scroll to the current lyric too fast. it should wait some time after i scroll manually to snap to the current lyric
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #808 on 2026-11-16.
+- **Branch:** claude/vigorous-faraday-a8ef41 (not merged)
+- **Notes:** Synced from Geethub #808 on 2026-11-16. The 4 second hold after a manual scroll already shipped on 2026-11-16 (commit 533248b) for synced lyrics. This lane adds the same hold to untimed lyrics auto-scroll (index.html lyricsAutoScrollTick). Checked in the preview with simulated lines; not tested with a real unsynced song.
 
 ### song-page-duration: Song page: duration and plays laid out better (Geethub #832)
 - **Status:** in-progress
@@ -13137,12 +13137,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #832 on 2026-11-16.
 
 ### desktop-fullscreen-queue-lyrics: Desktop fullscreen: Q queue replaces the right-side line queue; lyrics sit on the left with no grey background (Geethub #901, #900)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #901: in fullscreen, Q pulls the queue over the line queue on the right; it should replace it, since it does more. #900: fullscreen lyrics should have no grey background and sit on the left over everything.
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #901, #900 on 2026-11-30.
+- **Branch:** claude/vigorous-faraday-a8ef41 (not merged)
+- **Notes:** Synced from Geethub #901, #900 on 2026-11-30. Q drawer now hides the right-side up-next line (.fs-timeline). Fullscreen lyrics: transparent card, left column that ends before the centered controls, above the art. Checked in the preview at 1440x900 with simulated state (class toggles + fake lines), console clean; not checked with a real playing song or at 1150px.
 
 ### autoposter-facebook-893: Add the new Facebook page and profile to the auto poster and bring it up to date (Geethub #893)
 - **Status:** ready
