@@ -234,7 +234,7 @@ html.ebb-android{background:#000}
 /* faster reveal in the app: black fades to the video in 0.7s (web: 2.6s), then logo, then buttons */
 html.ebb-android #splash.is-active .splash-black{animation-duration:700ms}
 html.ebb-android #splash.is-active img{animation:splash-logo-in 700ms var(--ease-out) 350ms forwards}
-html.ebb-android #splash.is-active .splash-plan{animation:splash-logo-in 500ms var(--ease-out) 900ms forwards}
+html.ebb-android #splash.is-active .splash-plan{animation:splash-logo-in 500ms var(--ease-out) 1050ms forwards}
 html.ebb-android #splash.is-choice .splash-choice{transition-delay:1000ms}
 html.ebb-android #splash.is-choice.is-return .splash-choice{transition-delay:250ms}
 /* the splash opens on the plain accent and eases into its final (lighter) colour over 3s */
@@ -4260,7 +4260,7 @@ body.split-desktop .install-banner{padding-left:24px;padding-right:12px}
 #splash .splash-plan[hidden]{display:none}
 /* #810: the plan name arrives after the wordmark (which fades in over 900ms to 2.7s) instead of sitting there from the first frame */
 #splash .splash-plan{opacity:0}
-#splash.is-active .splash-plan{animation:splash-logo-in 900ms var(--ease-out) 2400ms forwards}
+#splash.is-active .splash-plan{animation:splash-logo-in 700ms var(--ease-out) 2700ms forwards}
 #splash .splash-install-label{opacity:0;font-size:13px;letter-spacing:.4px;color:var(--text);background:rgba(255,255,255,.12);padding:9px 20px;border-radius:20px;transition:opacity 600ms var(--ease-out)}
 #splash.is-install #splashLogoBtn{cursor:pointer}
 #splash.is-install .splash-install-label{opacity:1}
@@ -5656,8 +5656,7 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
                 <path class="cs-label-recess" d="M40,18 H360 L378,36 V184 L366,196 H34 L22,184 V36 Z"/>
                 <path class="cs-label-lip" d="M34,196.8 H366 L378.8,184"/>
                 <path class="cs-peel-hint" d="M378,184 L366,196 L368.5,186.5 Z"/>
-                <!-- pen marks, drawn by long-pressing the label: a star for liked, "repeat" for repeat-one -->
-                <g id="csPenStar" class="cs-pen"><g transform="translate(338 50) scale(.62) translate(-200 -88)" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M200,70 l7,16 17,2 -13,11 4,17 -15,-9 -15,9 4,-17 -13,-11 17,-2 z" stroke="#fff" stroke-opacity=".7" stroke-width="7"/><path d="M200,70 l7,16 17,2 -13,11 4,17 -15,-9 -15,9 4,-17 -13,-11 17,-2 z" stroke="#d6453a" stroke-width="3.2"/></g></g>
+                <!-- pen mark, drawn by long-pressing the label: "repeat" for repeat-one (#811 #894: no star) -->
                 <text id="csPenLoop" class="cs-pen" x="200" y="174" text-anchor="middle" transform="rotate(-2 200 174)">&#8734; repeat</text>
               </g>
               <g id="csFold" display="none">
@@ -23574,10 +23573,9 @@ function renderHomeVibe(body, mk){
    instant and costs no AI, no server work and no limits. Only the language
    in use is downloaded, then kept on this device (LS_UI_STRINGS) so it
    works offline and opens without a flash of English.
-   Which one: a choice made in Settings > Language wins; otherwise the
-   phone's own language when it's one of these (its first preference, so an
-   English phone stays English). In India with an English phone, Home shows
-   a one-tap हिन्दी में देखें instead of switching on its own.
+   Which one: a choice made in Settings > Language; otherwise English (#871:
+   no language switches on by itself, whatever the phone is set to). In
+   India, Home shows a one-tap हिन्दी में देखें.
    It covers the main screens: navigation, Home and its vibe box, Search,
    the empty player, the vibe results card, Library's filters and the
    Settings list; anything not in a table stays English. Text a screen sets
@@ -23598,18 +23596,10 @@ var UI_LANG_ROOTS = ['#bottom-nav', '#topnav', '#view-home', '#trackMeta', '#lib
 var UI_ATTRS = ['placeholder', 'aria-label', 'title'];
 var uiStrings = null;                       // English text -> translation, null while English
 var uiAttrSet = new WeakMap();              // element -> { attr: { en, set } }
-function uiLangFromDevice(){
-  try {
-    const first = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
-    if (/^zh/.test(first)) return /-(tw|hk|mo|hant)/.test(first) ? 'zh-TW' : 'zh-CN';
-    const base = first.slice(0, 2);
-    return UI_LANGS[base] ? base : 'en';
-  } catch(e){ return 'en'; }
-}
 function uiLang(){
   const v = LS_UI_LANG && lsGet(LS_UI_LANG, null);
   if (v === 'en' || (v && UI_LANGS && UI_LANGS[v])) return v;
-  return UI_LANGS ? uiLangFromDevice() : 'en';
+  return 'en';   // #871: English until the listener picks another language (was: the phone's own language)
 }
 function uiT(en){ return uiStrings && uiStrings[en] ? uiStrings[en] : en; }   // safe before the tables' lines run
 function uiF(en, vars){ let s = uiT(en); Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(String(vars[k])); }); return s; }
@@ -26775,6 +26765,11 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 582, date: '2026-12-11', items: [
+    'English is the only language on by default: the app no longer switches to your phone\'s language by itself. Pick another under Language in Settings.',
+    'Reduced motion now gives you the plain system cursor and shows it in Settings, where you can still pick a different one.',
+    'The cassette lost its red star mark, and on the splash page the tier name now fades in after EBBLESS.',
+  ]},
   { version: 581, date: '2026-11-23', items: [
     'New here? After Enter you land on Home with a Start here tile. Tap it and a song starts. Nothing plays until you tap.',
     'The first checklist step now says Play this song.',
@@ -36900,7 +36895,7 @@ function advChoose(k, v){
   if (k !== 'sort') awardMilestone('customize');
   if ((k === 'art' && v === 'default') || (k === 'cursor' && v === 'drop') || (k === 'motion' && v === 'full') || (k === 'accent' && !v)) awardMilestone('restore');
   if (k === 'art') setArtStyle(v);
-  else if (k === 'cursor'){ advSet('cursor', v === 'drop' ? null : v); if (window.ebbCursorStyle) window.ebbCursorStyle(v); }
+  else if (k === 'cursor'){ advSet('cursor', v); if (window.ebbCursorStyle) window.ebbCursorStyle(v); }
   else if (k === 'motion'){ advSet('motion', v === 'reduced' ? 'reduced' : null); advApplyMotion(); }
   else if (k === 'accent'){ advSet('accent', v || null); updateLibraryClockColor(); }
   else if (k === 'grid') setLibraryView(v);
@@ -37641,11 +37636,9 @@ function csReleaseFold(C, P){
 }
 
 
-/* pen marks mirror the real like and repeat-one state */
+/* the pen mark mirrors the real repeat-one state (the liked star is gone, #811) */
 function csMarksSync(){
-  const star = $('csPenStar'), loop = $('csPenLoop'); if (!star || !loop) return;
-  const t = currentTrack();
-  star.classList.toggle('on', !!(t && t.videoId && isTrackLiked(t.videoId)));
+  const loop = $('csPenLoop'); if (!loop) return;
   loop.classList.toggle('on', state.repeat === 'one');
 }
 function csPenCycle(){
@@ -47869,10 +47862,9 @@ else { markInviteShown(TUTORIAL_INVITE_DAY_KEY); showSplashChoice(); }
    stretches with pointer speed, grows over clickable things, and leaves a short
    watery trail. One pointer-events:none canvas; rAF runs only while it moves.
    Native cursor stays for text fields, and everywhere when reduced motion is on
-   or the pointer is coarse/touch. */
+   (unless picked otherwise in Settings) or the pointer is coarse/touch. */
 (function(){
   if (!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   var cv = document.createElement('canvas');
   cv.setAttribute('aria-hidden', 'true');
   cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483647;opacity:0;transition:opacity .2s';
@@ -47880,8 +47872,9 @@ else { markInviteShown(TUTORIAL_INVITE_DAY_KEY); showSplashChoice(); }
   st.textContent = 'html.cc-on,html.cc-on *:not(input):not(textarea):not(select):not([contenteditable=""]):not([contenteditable="true"]){cursor:none!important}';
   var ctx = cv.getContext('2d'), dpr = 1, W = 0, H = 0;
   var mx = 0, my = 0, x = 0, y = 0, vx = 0, vy = 0, r = 5, tr = 5;
-  var style = 'drop';
-  try { var ap = JSON.parse(localStorage.getItem('ebbless:advanced') || '{}'); if (ap && ['dot','ring','cross','native'].indexOf(ap.cursor) >= 0) style = ap.cursor; } catch (e) {}
+  // #816: reduced motion means the plain system cursor unless the listener picked another one in Settings (a pick is stored, 'drop' included)
+  var style = matchMedia('(prefers-reduced-motion:reduce)').matches ? 'native' : 'drop';
+  try { var ap = JSON.parse(localStorage.getItem('ebbless:advanced') || '{}'); if (ap && ['drop','dot','ring','cross','native'].indexOf(ap.cursor) >= 0) style = ap.cursor; } catch (e) {}
   var dirty = null, trail = [], raf = 0, color = '#e0b26a', lastCol = 0, seen = false, textMode = false;
   var root = document.documentElement;
   function size(){
