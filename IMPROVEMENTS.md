@@ -13161,20 +13161,20 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #892 on 2026-11-30.
 
 ### unified-search-891: Unified search: one artist search shows official discography, SoundCloud uploads and YouTube live sessions in separate tabs (Geethub #891)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #891: searching an artist shows official releases, indie SoundCloud uploads and YouTube live sessions in clean separate tabs instead of mixed duplicate results.
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #891 on 2026-11-30.
+- **Branch:** `agent/search-remix` (worktree ../ebbless-worktrees/search-remix)
+- **Notes:** Search results now show tabs: All, SoundCloud, Live, Remixes (index.html, SEARCH-SOURCE-TABS block). No new worker route: reuses /search (non-raw reaches live videos) and /sctracksearch. Tabs load on first tap, so a plain search costs the same; each tapped tab is 1 worker call (Remixes 2), once per search. 'Official' is the All tab (artist row opens the existing artist page with the discography); no separate Official tab. Verified on localhost with real results for 'Kendrick Lamar' (all four tabs), console clean, no gpu-watchdog warnings. Not verified: Android/TECNO, tab behaviour with a slow network or a search replaced mid-load, other artists. Synced from Geethub on 2026-11-30.
 
 ### remix-mode-890: Remix mode: show all remixes of a song from SoundCloud and YouTube (Geethub #890)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #890: a mode listing remixes of the current song from SoundCloud and YouTube.
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #890 on 2026-11-30.
+- **Branch:** `agent/search-remix` (worktree ../ebbless-worktrees/search-remix)
+- **Notes:** Song menu now has Remixes (one tap), listing SoundCloud then YouTube remixes of that song; tap a row to play it with Undo. Search also has a Remixes tab. Same routes as unified-search-891, no new worker code. Verified on localhost from the player's More menu. Not verified: Android; obscure songs can return loose matches (title match is a plain contains check), e.g. a short title like '.deep' matched unrelated remixes. Synced from Geethub on 2026-11-30.
 
 ### desktop-mouse-freeze-887: Desktop: the mouse freezes often (Geethub #887)
 - **Status:** in-progress
