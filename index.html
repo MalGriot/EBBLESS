@@ -1826,6 +1826,10 @@ body:has(#musicMap:not([hidden])):has(#mini-bar:not([hidden])) .mm-foot{padding-
    returned by /playlistsearch, tapped to import through the same resolve
    pipeline a pasted link uses */
 .search-results{width:100%;max-height:340px;overflow-y:auto;margin-bottom:12px}
+.src-tabs{display:flex;gap:8px;margin:0 0 10px;overflow-x:auto;flex:none}
+.src-tab{padding:7px 13px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border);color:var(--faint);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.src-tab:hover{color:var(--text)}
+.src-tab.is-active{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 .search-pick{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:8px;margin-bottom:6px}
 .search-pick img{width:44px;height:44px;border-radius:6px;object-fit:cover;background:var(--panel-2);flex:none}
 .search-pick.artist img{border-radius:50%}
@@ -19275,6 +19279,7 @@ function openTrackCtxMenuFor(plId, trackIdx, anchorEl, opts){
     if (!isPodcastTrack(t)) items.push({ action: 'radio', label: 'Start a radio', icon: CTX_ICON_RADIO });   // #628
     if (!isPodcastTrack(t) && t.artist) items.push({ action: 'map', label: 'Music map', icon: CTX_ICON_MAP });   // #597
     if (opts && opts.isNow) items.push({ action: 'sleep', label: sleepTimer ? 'Sleep timer: ' + sleepTimerLabel() : 'Sleep timer', icon: CTX_ICON_SLEEP });
+    if (!isPodcastTrack(t)) items.push({ action: 'remixes', label: 'Remixes', icon: CTX_ICON_RADIO });   // #890
     items.push({ action: 'songpage', label: 'Song page', icon: CTX_ICON_ART });
     if (!isPodcastTrack(t) && (t.artist || isAlbumEntry(pl))) items.push({ action: 'album', label: 'Album', icon: CTX_ICON_ART });   // #807
     // A track has no canonical source link of its own (see
@@ -19363,6 +19368,7 @@ function handleTrackCtxAction(action, plId, trackIdx){
   else if (action === 'radio'){   // #628: one tap, no confirm. The playing song keeps playing and the radio follows it
     if (t && t.videoId){ const ct = currentTrack(); startRadio(t.title + ' Radio', [t], !!(ct && ct.videoId === t.videoId)); }
   }
+  else if (action === 'remixes'){ if (t) openRemixPicker(plId, trackIdx); }   // #890
   else if (action === 'map'){ if (t && t.artist) openMusicMap(t.artist); }
   else if (action === 'share'){ if (t) shareTrackAt(plId, trackIdx); }
   else if (action === 'songpage'){ if (t) openSongPage(t, plId, trackIdx); }
@@ -22128,6 +22134,76 @@ function stageSearching(query){
     '<div class="flow-line indeterminate"><div class="fill"></div></div>';
 }
 
+/* SEARCH-SOURCE-TABS:BEGIN */
+// #891 / #890: one search, separate source tabs (All, SoundCloud, Live, Remixes) instead of mixed duplicates.
+// Tabs reuse the existing worker routes (/search raw, /sctracksearch); nothing new on the server. A tab loads
+// only when tapped (one or two calls, once per search), so a plain search costs exactly what it did before.
+const LIVE_TITLE_RE = /\b(live|session|sessions|concert|acoustic|unplugged|tiny desk|in studio|performance|performs|kexp|colors)\b/i;
+const REMIX_TITLE_RE = /\b(remix|rmx|bootleg|flip|rework|re-?edit|refix|vip mix|mashup)\b/i;
+function normSongKey(s){ return String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+// "Song (feat. X) - Original Mix" -> "Song"
+function remixBaseTitle(title){
+  return String(title || '').replace(/[\(\[][^\)\]]*[\)\]]/g, ' ').replace(/\s[-–—]\s.*$/, '').replace(/\b(feat|ft|featuring)\.?\s.*$/i, '').replace(/\s+/g, ' ').trim();
+}
+function remixMatches(c, base){
+  const t = c && c.title || '';
+  if (!REMIX_TITLE_RE.test(t)) return false;
+  const b = normSongKey(base);
+  return !b || normSongKey(t).includes(b);
+}
+// raw=true is YouTube Music's song list; raw=false also reaches plain videos (live sessions, remix uploads)
+async function searchYouTubeSongRows(q, n, raw){
+  const d = await searchYouTube(q, '', 0, n || 20, undefined, !!raw);
+  const list = (d.candidates && d.candidates.length) ? d.candidates : (d.videoId ? [{ videoId: d.videoId, title: d.title, channel: d.channel, duration: d.duration }] : []);
+  return favorMusicCandidates(list).map(c => Object.assign({ source: 'youtube', isSong: true }, c));
+}
+async function searchRemixSongs(title, artist){
+  const base = remixBaseTitle(title) || String(title || '').trim();
+  const q = [base, artist, 'remix'].filter(Boolean).join(' ').slice(0, 120);
+  const [yt, sc] = await Promise.allSettled([searchYouTubeSongRows(q, 24, false), searchSoundCloudTracks(q, 24)]);
+  if (yt.status === 'rejected' && sc.status === 'rejected') throw (yt.reason || sc.reason || new Error('search failed'));
+  const scRows = (sc.status === 'fulfilled' ? sc.value : []).map(c => Object.assign({ isSong: true }, c));
+  const seen = new Set();
+  return scRows.concat(yt.status === 'fulfilled' ? yt.value : [])
+    .filter(c => c && c.videoId && remixMatches(c, base) && !seen.has(c.videoId) && seen.add(c.videoId));
+}
+const SRC_TABS = [{ id: 'all', label: 'All' }, { id: 'soundcloud', label: 'SoundCloud' }, { id: 'live', label: 'Live' }, { id: 'remix', label: 'Remixes' }];
+async function loadSourceTab(tab, query){
+  if (tab === 'soundcloud') return (await searchSoundCloudTracks(query, 20)).map(c => Object.assign({ isSong: true }, c));
+  if (tab === 'live') return (await searchYouTubeSongRows(query + ' live session', 20, false)).filter(c => LIVE_TITLE_RE.test(c.title || ''));
+  if (tab === 'remix') return searchRemixSongs(query, '');
+  return [];
+}
+let srcTabState = { seq: 0, tab: 'all', lists: {} };
+// a remix list for one song, opened from the song menu; tapping a row plays it (with Undo, like search)
+function openRemixPicker(plId, trackIdx){
+  const pl = playlistById(plId) || getCachedPlaylist(plId);
+  const t = pl && pl.tracks[trackIdx];
+  if (!t) return;
+  openImportOverlay();
+  const label = t.title + (t.artist ? ' - ' + t.artist : '');
+  const token = String(++remixPickerToken);
+  importStage.innerHTML =
+    '<div id="remixSearching" data-token="' + token + '"><div class="step">Finding remixes of &ldquo;' + escapeHtml(label) + '&rdquo;&hellip;</div>' +
+    '<div class="flow-line indeterminate"><div class="fill"></div></div></div>';
+  searchRemixSongs(t.title, t.artist).then(list => {
+    const el = $('remixSearching');
+    if (!el || el.dataset.token !== token) return;
+    if (!list.length){
+      importStage.innerHTML = '<div class="step">No remixes found for &ldquo;' + escapeHtml(label) + '&rdquo;</div><button class="btn-ghost" id="remixBackBtn" style="width:100%">Back</button>';
+      $('remixBackBtn').addEventListener('click', closeImportOverlay);
+      return;
+    }
+    stageSearchResults(list, 'Remixes of ' + label, 0);
+  }).catch(e => {
+    const el = $('remixSearching');
+    if (!el || el.dataset.token !== token) return;
+    stageError(plainError(e), () => openRemixPicker(plId, trackIdx), 'Couldn’t search for remixes.');
+  });
+}
+let remixPickerToken = 0;
+/* SEARCH-SOURCE-TABS:END */
+
 const SEARCH_SOURCE_LABEL = { soundcloud: 'SoundCloud', applemusic: 'Apple Music', youtube: 'YouTube' };
 // One row of the .search-results list - shared by stageSearchResults and
 // the per-track "Refresh link" picker (openRefreshLinkPicker), so both
@@ -22177,7 +22253,13 @@ function stageSearchResults(results, query, seq){
     $('searchBackBtn').addEventListener('click', closeImportOverlay);
     return;
   }
-  const rows = results.map((r, i) => {
+  // #891: source tabs appear once there are song rows; a picked tab swaps the list (loaded on first tap)
+  if (srcTabState.seq !== (seq || 0)) srcTabState = { seq: seq || 0, tab: 'all', lists: {} };
+  const hasSongs = results.some(r => r.isSong) || srcTabState.tab !== 'all';
+  const shownList = (srcTabState.tab !== 'all' && srcTabState.lists[srcTabState.tab]) || results;
+  const tabsHtml = (hasSongs && seq) ? '<div class="src-tabs" role="tablist" aria-label="Source">' + SRC_TABS.map(t =>
+    '<button type="button" role="tab" class="src-tab' + (t.id === srcTabState.tab ? ' is-active' : '') + '" data-tab="' + t.id + '" aria-selected="' + (t.id === srcTabState.tab) + '">' + t.label + '</button>').join('') + '</div>' : '';
+  const rows = shownList.map((r, i) => {
     // Artist profile row (searchArtistProfile): round photo, "Artist" label.
     if (r.isArtist) return searchPickRowHtml(i, r.image, r.name, 'Artist', 'artist');
     // Song row (searchSongCandidates): one exact source, plays on one tap.
@@ -22193,12 +22275,24 @@ function stageSearchResults(results, query, seq){
   }).join('');
   importStage.innerHTML =
     '<button type="button" class="pick-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.4 5L5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z"/></svg></button>' +
-    '<div class="step"' + seqAttr + '>Results for &ldquo;' + escapeHtml(query) + '&rdquo;</div>' +
-    '<div class="search-results">' + rows + '</div>' +
+    '<div class="step"' + seqAttr + '>Results for &ldquo;' + escapeHtml(query) + '&rdquo;</div>' + tabsHtml +
+    '<div class="search-results">' + (rows || '<div class="msg" style="color:var(--faint-2);font-size:13px;padding:14px 4px">Nothing found here. Try another tab.</div>') + '</div>' +
     '<button class="btn-ghost" id="searchBackBtn" style="width:100%">Cancel</button>';
+  importStage.querySelectorAll('.src-tab').forEach(b => b.addEventListener('click', async () => {
+    const tab = b.dataset.tab, st = srcTabState;
+    if (tab === st.tab) return;
+    st.tab = tab;
+    if (tab !== 'all' && !st.lists[tab]){
+      importStage.querySelectorAll('.src-tab').forEach(x => x.classList.toggle('is-active', x === b));
+      importStage.querySelector('.search-results').innerHTML = '<div class="msg" style="color:var(--faint-2);font-size:13px;padding:14px 4px">Looking&hellip;</div>';
+      try{ st.lists[tab] = await loadSourceTab(tab, query); }catch(e){ st.lists[tab] = []; }
+      if (srcTabState !== st || st.tab !== tab || !importStage.contains(b)) return;   // user moved on
+    }
+    stageSearchResults(results, query, seq);
+  }));
   importStage.querySelectorAll('.search-pick').forEach(btn => {
     btn.addEventListener('click', () => {
-      const r = results[parseInt(btn.dataset.i, 10)];
+      const r = shownList[parseInt(btn.dataset.i, 10)];
       if (!r) return;
       // An artist pick opens the same artist window as tapping the name in
       // the player (#504), not an import that can fail offline-looking (#505).
@@ -26956,6 +27050,8 @@ const WHATS_NEW = [
     '8D audio: turn it on in Settings and songs you uploaded circle around your head. Use headphones. YouTube and SoundCloud songs play in their own players, so they can\'t be changed and sound as usual.',
     'Radio: a station page now has Play songs from here, which makes a playlist from that place and starts it.',
     'Radio map: a country in the search results shows its flag.',
+    'Search now has tabs: All, SoundCloud, Live and Remixes, so an artist\'s songs from each place stay apart instead of mixing together.',
+    'Remixes: open a song\'s menu and tap Remixes to see remixes of it from SoundCloud and YouTube. Tap one to play it.',
   ] },
   { version: 583, date: '2026-12-11', items: [
     'fLUX now has the same Hold (I) and speed buttons as cymatics, and the speed you pick is shared between them.',
