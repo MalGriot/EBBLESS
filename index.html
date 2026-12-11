@@ -4157,6 +4157,16 @@ body.split-desktop .install-banner{padding-left:24px;padding-right:12px}
     background:var(--accent);color:var(--on-accent,#151107);
   }
   body.split-desktop.desktop-fs:not(.view-settings-active) .seek-track:hover :is(.fill,.knob){background:var(--accent)}
+  /* #901: the queue drawer replaces the up-next line on the right; it does more, so both never show together */
+  body.split-desktop.desktop-fs.desktop-fs-queue-open:not(.view-settings-active) .fs-timeline{display:none}
+  /* #900: fullscreen lyrics have no grey card; they sit in a column on the left, over everything, and leave the
+     middle controls free (column ends where the centered controls begin). Static layout only, nothing animates. */
+  body.split-desktop.desktop-fs:not(.view-settings-active) .artwork-wrap.mode-lyrics{background:transparent;overflow:visible;box-shadow:none}
+  body.split-desktop.desktop-fs:not(.view-settings-active) .artwork-wrap.mode-lyrics .lyrics-wrap{
+    inset:auto;left:calc(50% - 50vw);top:calc(50% - 50dvh + var(--topbar-h) + 8px);bottom:calc(50% - 50dvh + 24px);
+    width:clamp(260px,calc(50vw - 250px),560px);z-index:6;
+  }
+  body.split-desktop.desktop-fs:not(.view-settings-active) .artwork-wrap.mode-lyrics .lyrics-scroller{padding:40% 24px 40% 48px}
   /* drawer overlays: only reachable while deskFsOpen, so it's fine for
      these to reuse the library/queue panes' own fixed positioning rather
      than the grid - they sit above the fixed fullscreen player (z-index 44)
@@ -26775,6 +26785,10 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 582, date: '2026-12-11', items: [
+    'Fullscreen on desktop: lyrics now sit on the left with no grey box behind them. Open the queue with Q and it replaces the song line on the right.',
+    'Lyrics without timing no longer fight you when you scroll them by hand. They wait a few seconds, then carry on.',
+  ] },
   { version: 581, date: '2026-11-23', items: [
     'New here? After Enter you land on Home with a Start here tile. Tap it and a song starts. Nothing plays until you tap.',
     'The first checklist step now says Play this song.',
@@ -38666,6 +38680,7 @@ function lyricsAutoScrollTick(ts){
   const dt = ts - lyricsScrollLastTs;
   lyricsScrollLastTs = ts;
   if (!lyricsAutoScrollActive()){ lyricsScrollRaf = null; lyricsScrollLastTs = 0; return; }
+  if (Date.now() - lyricsManualAt < LYRICS_SNAP_WAIT){ lyricsScrollRaf = requestAnimationFrame(lyricsAutoScrollTick); return; }   // #808: hold while the listener is scrolling by hand
   const max = lyricsScroller.scrollHeight - lyricsScroller.clientHeight;
   if (max > 0) lyricsScroller.scrollTop = Math.min(max, lyricsScroller.scrollTop + LYRICS_SCROLL_PX_PER_S * dt / 1000);
   lyricsScrollRaf = requestAnimationFrame(lyricsAutoScrollTick);
