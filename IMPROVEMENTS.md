@@ -13017,12 +13017,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #870, #868, #814 on 2026-11-16. Also synced 2026-11-30: #889: video mode: Live Performance (dropdown next to official music video); #888: video miniplayer mode.
 
 ### english-default-language: English is the only language on by default; others opt-in (Geethub #871)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #871: english should be the only default language active. let them turn on other languages on they're own
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #871 on 2026-11-16.
+- **Branch:** `claude/jovial-wilson-85a905` (lane motion-lang-cassette, not merged)
+- **Notes:** Synced from Geethub #871 on 2026-11-16. Review 2026-12-11: music languages already defaulted to English; now the UI language also stays English instead of following the phone (uiLangFromDevice removed). India keeps the one-tap Hindi button. Verified on localhost with a Hindi-IN device: English UI, no language keys written.
 
 ### link-menu-paste: Link menu: let people paste a link (note: conflicts with the no-paste-fields rule, decide) (Geethub #864)
 - **Status:** ready
@@ -13105,20 +13105,20 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #836, #827, #826, #824, #822 on 2026-11-16.
 
 ### cassette-splash-polish: Cassette and splash: remove star, peel hint, reel hover grow, subtitle pops after EBBLESS (Geethub #813, #812, #811, #810, #894)
-- **Status:** ready
+- **Status:** review
 - **Priority:** low
 - **Description:** #813: when you hover of the spinning wheels of the cassette they should grow to show they're clickable | #812: put a subtle little indication that you can peel the sticker from the cassette | #811: remove the star from the cassette | #810: splash page: the subtitle/tier name beneath ebbless should pop up after ebbless. right now it's there on:load
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #813, #812, #811, #810 on 2026-11-16. Also synced 2026-11-30: #894: remove the star from the cassette miniplayer.
+- **Branch:** `claude/jovial-wilson-85a905` (lane motion-lang-cassette, not merged)
+- **Notes:** Synced from Geethub #813, #812, #811, #810 on 2026-11-16. Also synced 2026-11-30: #894: remove the star from the cassette miniplayer. Review 2026-12-11: reel hover grow (#813) and the peel-corner hint (#812) were already in; removed the red star pen mark from the cassette and the mini player clone (#811 #894); the splash tier name now starts after the wordmark finishes (2700ms web, 1050ms Android) (#810). Verified: no csPenStar, plan delay 2.7s, no console errors.
 
 ### reduced-motion-cursor: Reduced motion: simple cursor and auto-activate GUI saving settings (Geethub #816)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #816: reduced motion should make cursor simple and auto activate gui saving settings
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #816 on 2026-11-16.
+- **Branch:** `claude/jovial-wilson-85a905` (lane motion-lang-cassette, not merged)
+- **Notes:** Synced from Geethub #816 on 2026-11-16. Review 2026-12-11: the auto Motion: Reduced + Cursor: Native already ran at boot. Fixed the gap: the cursor module no longer exits under reduced motion, so the Cursor row shows in Settings and any pick is kept (stored explicitly, 'drop' included). Verified with reduced motion forced on: ebbless:advanced = motion reduced + cursor native, no cursor canvas.
 
 ### lyrics-scroll-wait: Lyrics wait after manual scroll before snapping back to the current line (Geethub #808)
 - **Status:** review
