@@ -12702,7 +12702,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #780.
 
 ### when-video-is-selected-offer-to-watc-781: When video is selected, offer to watch the official video (only if there is an official video) (Geethub #781)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** Idea, Geethub issue #781. See the issue for references.
 - **Touches:** index.html (UI)
@@ -13009,7 +13009,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #869, #857, #856, #807 on 2026-11-16. Also synced 2026-11-30: #898: album page should carry the same info as the song page (year, credits, trivia); #897: library-album page and non-library album page differ; use the library format for all; #896: play/shuffle on album page waits a long time; load the first song at once and fade in; #895: clicking the album art opens the album window.
 
 ### official-video-and-video-section: Official video option on video select (dup of #781, already ready) plus a Videos section/tab (next to podcasts, saved from YouTube/Vimeo) (Geethub #870, #868, #814, #889, #888)
-- **Status:** review
+- **Status:** merged
 - **Priority:** low
 - **Description:** #870: when you select video it should give an option to watch the official video | #868: there should be a video section next to podcasts | #814: videos tab in the library that you can save videos and playlists to from youtube, vimeo and any other free video source
 - **Touches:** index.html
@@ -13049,7 +13049,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #861, #838, #831, #830, #809, #855 on 2026-11-16. Also synced 2026-11-30: #902: turning fLUX off leaves the default art permanently darkened; #879: fLUX over default art drops back to plain art tinted darker after a few seconds. Review 2026-12-11 (cache v583): #830, #838, #809, #831 (1.6s melt-in) were already in the code from earlier lanes, not re-verified in fullscreen. New: #861 partly: fLUX now has Hold (I key and button) and the shared cymatics speed button; Rotate and Rainbow are NOT added. Hold and speed verified in a desktop preview with a real song, no console errors. NOT done: #855 (tester freeze, no repro or detail to go on), #902 and #879 (darkened default art; not reproduced, the faded cover over fLUX is the #838 design), fullscreen fLUX not tested.
 
 ### mood-simplify: Mood search: max 7 simple moods first, big list in a dropdown, no emojis, emotion mode as alternative (Geethub #859, #854, #852, #851)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #859: search by mood should be more mood based, not granular emotions. reference the list of music moods that already exists . use the current emotional spectrum as an alternative mode (e.g. emotion mode) | #854: simplify mood selection at first then make the big list a dropdown | #852: limit number of moods to 7 | #851: remove emojis from mood chart
 - **Touches:** index.html
@@ -13241,7 +13241,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #873 on 2026-11-30.
 
 ### export-playlists-903: Export a playlist as a text list, CSV file or M3U file to import into another app (Geethub #903)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #903: let people export a playlist as a plain text list, a CSV file, or an M3U file so they can bring it into another streaming app.
 - **Touches:** index.html (playlist menu)
