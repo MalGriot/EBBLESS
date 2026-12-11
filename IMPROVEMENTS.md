@@ -12702,13 +12702,13 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #780.
 
 ### when-video-is-selected-offer-to-watc-781: When video is selected, offer to watch the official video (only if there is an official video) (Geethub #781)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** Idea, Geethub issue #781. See the issue for references.
 - **Touches:** index.html (UI)
-- **Branch:**
+- **Branch:** `agent/video-lane` (docs only, nothing new to merge for the code)
 - **Notes:** Synced from Geethub #781.
-
+ Review 2026-12-11: already built and in main (commit aa6fc6c): the Video tab switches to the official video when one is found (toast with Undo), opens it when the link already is one, and searches for one when none is found yet. scripts/test-official-video.js passes (10 checks). Not verified: playback by ear, and no fresh browser pass this round. Nothing new built; this can be marked merged on the owner's say.
 ### on-mobile-the-top-nav-is-so-high-it-782: On mobile: the top nav is so high, it's blocked by the phone's clock and top icons (Geethub #782)
 - **Status:** merged
 - **Priority:** high
@@ -13009,13 +13009,13 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #869, #857, #856, #807 on 2026-11-16. Also synced 2026-11-30: #898: album page should carry the same info as the song page (year, credits, trivia); #897: library-album page and non-library album page differ; use the library format for all; #896: play/shuffle on album page waits a long time; load the first song at once and fade in; #895: clicking the album art opens the album window.
 
 ### official-video-and-video-section: Official video option on video select (dup of #781, already ready) plus a Videos section/tab (next to podcasts, saved from YouTube/Vimeo) (Geethub #870, #868, #814, #889, #888)
-- **Status:** ready
+- **Status:** review
 - **Priority:** low
 - **Description:** #870: when you select video it should give an option to watch the official video | #868: there should be a video section next to podcasts | #814: videos tab in the library that you can save videos and playlists to from youtube, vimeo and any other free video source
 - **Touches:** index.html
-- **Branch:**
+- **Branch:** `agent/video-lane` (docs only, nothing new to merge for the code)
 - **Notes:** Synced from Geethub #870, #868, #814 on 2026-11-16. Also synced 2026-11-30: #889: video mode: Live Performance (dropdown next to official music video); #888: video miniplayer mode.
-
+ Review 2026-12-11: official-video offer (#870) and the Library Videos section next to Podcasts (#868, filter button plus section, pasted YouTube link saved there at once) are already in main (aa6fc6c, bbd2eed). NOT built, still open: #814 Vimeo and other free video sources, #889 Live Performance dropdown, #888 video miniplayer mode. Those need the owner to confirm scope (Vimeo needs its own player). Not verified in a browser this round.
 ### english-default-language: English is the only language on by default; others opt-in (Geethub #871)
 - **Status:** merged
 - **Priority:** medium
