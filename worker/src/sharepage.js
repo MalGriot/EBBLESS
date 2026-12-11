@@ -3,7 +3,7 @@
 // song's art, title and artist, then sends the visitor to the app. Pure functions only (no worker imports) so node:test
 // can load it. Nothing is stored. Every value from the query is length-capped, allowlisted or HTML-escaped.
 
-export const APP_URL = 'https://malgriot.github.io/EBBLESS/';
+export const APP_URL = 'https://ebbless.space/';
 export const DEFAULT_IMAGE = APP_URL + 'brand/assets/og-image.png';
 
 // the only hosts a shared source link may point at (the same services the app imports from)

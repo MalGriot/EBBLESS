@@ -4981,6 +4981,12 @@ body[data-look=b] #view-player .view-scroll,body[data-look=b] .view-scroll{paddi
 body[data-look=c] .player-stage{--art-w:min(340px,88vw)}
 body[data-look=c] .track-meta .title-row{justify-content:flex-start}
 body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-align:left}
+.link-arrival{position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0b0d;color:#f3f3f3;text-align:center;padding:24px;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s;pointer-events:none}
+.link-arrival.on{opacity:1;visibility:visible;transition:opacity .25s ease;pointer-events:auto}
+.link-arrival img{width:min(120px,34vw);height:auto;transform:scale(.94);transition:transform .4s ease}
+.link-arrival.on img{transform:scale(1)}
+.link-arrival .la-line{font-size:15px;letter-spacing:.02em;opacity:.85}
+@media (prefers-reduced-motion:reduce){.link-arrival,.link-arrival img{transition:none}}
 </style>
 </head>
 <body>
@@ -23448,6 +23454,7 @@ function initLinkPrompt(){
 let nativeLinkPending = null, nativeLinkReady = false;
 window.__ebbOpenLink = function(u){
   if (!nativeLinkAllowed(u)) return false;
+  showLinkArrival(u);
   if (!nativeLinkReady){ nativeLinkPending = u; return true; }
   submitSharedLink(u);
   return true;
@@ -23457,6 +23464,43 @@ function applyNativeLink(){
   const u = nativeLinkPending;
   nativeLinkPending = null;
   if (u) submitSharedLink(u);
+}
+
+// Branded arrival: a link that lands here shows EBBLESS (mark plus "Playing from Apple Music in EBBLESS") for a moment
+// while the song is matched, then fades to the player. Opacity only; hidden means visibility:hidden, so nothing runs.
+let linkArrivalTimer = 0;
+function linkArrivalSource(u){
+  let h = '';
+  try { h = new URL(u).hostname.toLowerCase(); } catch(e){ return ''; }
+  if (h === 'open.spotify.com') return 'Spotify';
+  if (h === 'music.apple.com') return 'Apple Music';
+  if (h === 'music.youtube.com') return 'YouTube Music';
+  if (h === 'youtu.be' || h.endsWith('youtube.com')) return 'YouTube';
+  if (h.endsWith('soundcloud.com')) return 'SoundCloud';
+  return '';
+}
+function hideLinkArrival(){
+  clearTimeout(linkArrivalTimer);
+  const el = document.getElementById('linkArrival');
+  if (el) el.classList.remove('on');
+}
+function showLinkArrival(u){
+  const src = linkArrivalSource(u);
+  if (!src) return;
+  let el = document.getElementById('linkArrival');
+  if (!el){
+    el = document.createElement('div');
+    el.id = 'linkArrival'; el.className = 'link-arrival'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+    const img = document.createElement('img'); img.src = 'brand/assets/wordmark-white.png'; img.alt = 'EBBLESS';
+    const line = document.createElement('div'); line.className = 'la-line';
+    el.appendChild(img); el.appendChild(line);
+    el.addEventListener('click', hideLinkArrival);
+    document.body.appendChild(el);
+  }
+  el.querySelector('.la-line').textContent = 'Playing from ' + src + ' in EBBLESS';
+  el.classList.add('on');
+  clearTimeout(linkArrivalTimer);
+  linkArrivalTimer = setTimeout(hideLinkArrival, 2600);
 }
 
 // Beta signup playlist (Geethub #446): the link a tester put in the signup
@@ -27048,6 +27092,10 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 586, date: '2026-12-12', items: [
+    'Open a music link in the app and EBBLESS greets you first: the logo and "Playing from Apple Music in EBBLESS" while the song is found.',
+    'Songs you share now preview as EBBLESS in chats, with the song\'s art, title and artist, and open straight in the app.',
+  ] },
   { version: 585, date: '2026-12-11', items: [
     'DJ markers: press D (or turn it on in Settings), then 1 to 9 drops a marker on the progress bar or jumps to it. Shift+1 to 9 clears one. The DJ button no longer sits in the player.',
     '8D audio: turn it on in Settings and songs you uploaded circle around your head. Use headphones. YouTube and SoundCloud songs play in their own players, so they can\'t be changed and sound as usual.',
