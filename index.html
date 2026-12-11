@@ -6628,6 +6628,8 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
         <button type="button" class="milk-btn" id="milkFavBtn" title="Favorite this look" aria-label="Favorite this look" aria-pressed="false">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.3l-1.3-1.2C5.9 14.7 3 12.1 3 8.9 3 6.3 5 4.3 7.6 4.3c1.5 0 2.9.7 3.8 1.8h1.2c.9-1.1 2.3-1.8 3.8-1.8C19 4.3 21 6.3 21 8.9c0 3.2-2.9 5.8-7.7 10.2z"/></svg>
         </button>
+        <button type="button" class="milk-btn" id="milkHoldBtn" title="Hold this look (I)" aria-label="Toggle holding the current look" aria-pressed="false">∞</button>
+        <button type="button" class="milk-btn" id="milkSpeedBtn" title="fLUX speed" aria-label="Change fLUX speed">1x</button>
         <button type="button" class="milk-btn" id="milkNextBtn" title="Next look (Down arrow, N or mouse wheel)" aria-label="Next look">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.6 16.6L10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg>
         </button>
@@ -26779,6 +26781,10 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 583, date: '2026-12-11', items: [
+    'fLUX now has the same Hold (I) and speed buttons as cymatics, and the speed you pick is shared between them.',
+    'Pressing 4 while a video is up over Lyrics now shows Lyrics instead of dropping to the record.',
+  ] },
   { version: 582, date: '2026-12-11', items: [
     'Fullscreen on desktop: lyrics now sit on the left with no grey box behind them. Open the queue with Q and it replaces the song line on the right.',
     'Lyrics without timing no longer fight you when you scroll them by hand. They wait a few seconds, then carry on.',
@@ -34994,6 +35000,7 @@ function vizSetSpeed(v){
   vizSpeed = v;
   lsSet(LS_VIZ_SPEED, v);
   vizSpeedBtn.textContent = v + 'x';
+  const ms = document.getElementById('milkSpeedBtn'); if (ms) ms.textContent = v + 'x';   // #861
 }
 vizSetSpeed(vizSpeed);
 
@@ -35949,11 +35956,11 @@ function milkFrame(now){
   if (vizPlaying) milkAutoRes(dt, now);
   if (now - (milk.songCheckAt || 0) > 1000){ milk.songCheckAt = now; milkWatchSong(); }
   const beat = milkSignalFrame(now);
-  try { milk.viz.render({ audioLevels: { timeByteArray: milkSig.td, timeByteArrayL: milkSig.tdL, timeByteArrayR: milkSig.tdR }, elapsedTime: Math.min(dt, 100) / 1000 }); }
+  try { milk.viz.render({ audioLevels: { timeByteArray: milkSig.td, timeByteArrayL: milkSig.tdL, timeByteArrayR: milkSig.tdR }, elapsedTime: Math.min(dt, 100) / 1000 * vizSpeed }); }   // #861: same speed as cymatics
   catch (e){ milkNext(); return; }
   // Beat cuts: change look on a downbeat once enough bars have gone by. Real
   // audio only gives onsets, so it counts those, with a time fallback.
-  if (!milkPrefs.every || !vizPlaying) return;
+  if (!milkPrefs.every || !vizPlaying || milk.hold) return;   // #861: hold keeps this look
   if (beat) milk.beatsSinceCut++;
   const bars = milkPrefs.every, beatsDue = bars * 4;
   const timeDue = now - milk.lastCutAt > bars * 4 * (60000 / (milkSig.bpm || 118)) * 1.5;
@@ -36121,6 +36128,16 @@ $('milkCloseBtn').addEventListener('click', closeMilk);
 $('milkNextBtn').addEventListener('click', () => milkNext());
 $('milkPrevBtn').addEventListener('click', () => milkPrev());
 $('milkFavBtn').addEventListener('click', milkToggleFav);
+// #861: fLUX gets cymatics' hold (I) and speed controls; speed is the same shared setting
+function milkToggleHold(){
+  milk.hold = !milk.hold;
+  $('milkHoldBtn').classList.toggle('is-active', milk.hold);
+  $('milkHoldBtn').setAttribute('aria-pressed', String(milk.hold));
+  milk.beatsSinceCut = 0; milk.lastCutAt = performance.now();
+  showToast(milk.hold ? 'Holding this look' : 'Looks change again');
+}
+$('milkHoldBtn').addEventListener('click', milkToggleHold);
+$('milkSpeedBtn').addEventListener('click', () => { vizSpeedBtn.click(); });
 $('milkBanBtn').addEventListener('click', milkBan);
 $('milkFsBtn').addEventListener('click', milkToggleFs);
 $('milkMoodBtn').addEventListener('click', () => {
@@ -36194,7 +36211,7 @@ document.addEventListener('keydown', (e) => {
   if (!milk.open || e.metaKey || e.ctrlKey || e.altKey) return;
   // inline: the player keeps its own keys, except in desktop fullscreen where the art box is the whole screen (#806, #791)
   const own = !milk.inline || document.body.classList.contains('desktop-fs');
-  if (!own && e.key !== 'f' && e.key !== 'F' && e.key !== '3') return;
+  if (!own && e.key !== 'f' && e.key !== 'F' && e.key !== '3' && e.key !== 'i' && e.key !== 'I') return;
   const t = e.target;
   if (t && (t.tagName === 'INPUT' && !/^(checkbox|range|button)$/i.test(t.type) || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
   let used = true;
@@ -36209,11 +36226,12 @@ document.addEventListener('keydown', (e) => {
   else if (!milk.inline && (e.key === 'x' || e.key === 'X')){ if (!e.repeat) milkBan(); }
   else if (!milk.inline && (e.key === 'g' || e.key === 'G')){ if (!e.repeat) $('milkMoodBtn').click(); }
   else if (own && (e.key === 'c' || e.key === 'C')){ if (!e.repeat) milkShowCard(); }
+  else if (e.key === 'i' || e.key === 'I'){ if (!e.repeat) milkToggleHold(); }   // #861: same hold key as cymatics
   else used = false;
   if (used){ e.preventDefault(); e.stopPropagation(); milkPoke(); return; }
   // not ours: the app's handler runs next (it ignores keys it has no case for)
   if (MILK_CLOSE_THEN_ACT.has(e.key)){ if (!e.repeat) closeMilk(); else { e.preventDefault(); e.stopPropagation(); } return; }
-  if (e.key === 'i' || e.key === 'I' || e.key === 't' || e.key === 'T'){ e.preventDefault(); e.stopPropagation(); return; } // cymatics / cinema only: nothing to do here
+  if (e.key === 't' || e.key === 'T'){ e.preventDefault(); e.stopPropagation(); return; } // cinema only: nothing to do here
   milkKeyFeedback(e);
   milkPoke();
 }, true);
@@ -40221,7 +40239,8 @@ function kbSetVisual(mode){
 }
 // x/c: pressing again goes back to art
 function kbToggleVisual(mode){
-  kbSetVisual(visualMode === mode ? 'art' : mode);
+  // #874: with the video card (or cinema) up, visualMode is still the look underneath, so 4 over Lyrics used to toggle it to Art (the LP). The video covers it: show the asked look.
+  kbSetVisual(visualMode === mode && !ytPanelOpen() ? 'art' : mode);
 }
 // shift+left/right: seek within the current track via the deck's player
 // adapter (YouTube and SoundCloud expose the same getCurrentTime/
