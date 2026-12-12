@@ -573,6 +573,12 @@ video.lib-bg-video.is-playing{opacity:1}
 #view-home .hm-map svg{flex:none;width:34px;height:34px}
 #view-home .hm-map b{display:block;font-size:17px}
 #view-home .hm-map span{font-size:12.5px;opacity:.85}
+/* Radio tile on Home: opens the radio map and stations (static, no animation) */
+#view-home .hm-radio{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border-radius:16px;color:#fff;text-align:left;cursor:pointer;background:linear-gradient(120deg,#c2571f,#6b1d3f);border:0;font:inherit}
+#view-home .hm-radio svg{flex:none;width:34px;height:34px}
+#view-home .hm-radio b{display:block;font-size:19px}
+#view-home .hm-radio span{font-size:12.5px;opacity:.9}
+#view-home .hm-radio:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* home-vibe: the vibe box on Home (static, no animation) */
 #view-home .hm-vibe{padding:20px 20px 18px;border-radius:20px;background:linear-gradient(135deg,rgba(190,70,120,.30),rgba(60,90,170,.26));border:1px solid rgba(255,255,255,.08)}
 #view-home .hm-vibe{position:relative}
@@ -1600,8 +1606,8 @@ body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#r
 .rs-sec a{color:var(--accent)}
 .rs-tags{display:flex;flex-wrap:wrap;gap:8px}
 .rs-tags span{padding:6px 14px;border-radius:999px;background:var(--panel-3);color:var(--text);font-size:13.5px}
-.rs-near ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.rs-near li>button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:14.5px;cursor:pointer;overflow-wrap:anywhere}
+.rs-near ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.rs-near li:not(.rs-li)>button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:14.5px;cursor:pointer;overflow-wrap:anywhere}
 .rs-near small{display:block;color:var(--faint);font-size:12.5px;margin-top:2px}
 .lib-radio{margin:6px 0 14px}
 .lib-radio h3{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--text)}
@@ -1619,14 +1625,14 @@ body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#r
 .rm-q:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .rm-found-msg{margin:8px 4px 0;font-size:13px;color:var(--faint)}
 .rm-found-msg:empty{display:none}
-.rm-found{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;max-height:min(46vh,360px);overflow:auto}
+.rm-found{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-height:min(46vh,360px);overflow:auto}
 .rm-found:empty{display:none}
-.rm-found li>button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:14.5px;cursor:pointer}
+.rm-found li:not(.rs-li)>button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:14.5px;cursor:pointer}
 .rm-found li button small{display:block;color:var(--faint);font-size:12.5px;margin-top:2px}
 .rm-found li button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .rm-here{margin:0 0 22px}
 .rm-here h2{font-size:18px;font-weight:700;margin:0 0 10px;color:var(--text)}
-.rm-here ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rm-here ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 .rm-here li:not(.rs-li)>button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:14.5px;cursor:pointer;overflow-wrap:anywhere}
 .rm-here li button small{display:block;color:var(--faint);font-size:12.5px;margin-top:2px}
 .rm-here li button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -6368,10 +6374,10 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
         <li><a href="https://soundcloud.com" target="_blank" rel="noopener">SoundCloud</a><span>Playback and SoundCloud links</span></li>
         <li><a href="https://open.spotify.com" target="_blank" rel="noopener" id="creditsSpotifyLink">Spotify</a><span id="creditsSpotifyDesc">Playlist, album and song links, cover art</span></li>
         <li><a href="https://music.apple.com" target="_blank" rel="noopener">Apple Music</a><span>Playlist, album and song links, cover art</span></li>
-        <li><a href="https://open-meteo.com/en/docs/geocoding-api" target="_blank" rel="noopener">Open-Meteo Geocoding</a><span>Town and zip code suggestions on the region map (GeoNames data)</span></li>
-        <li><a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a><span>Town, street and zip code suggestions on the region map, from OpenStreetMap data</span></li>
+        <li><a href="https://open-meteo.com/en/docs/geocoding-api" target="_blank" rel="noopener">Open-Meteo Geocoding</a><span>Town and zip code results on the region map (GeoNames data), only when you press Enter to search</span></li>
+        <li><a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a><span>Town, street and zip code results on the region map, from OpenStreetMap data, only when you press Enter to search</span></li>
         <li><a href="https://nominatim.openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap Nominatim</a><span>Place search on the region map and a station's street-level place, only when you ask for it or open a station</span></li>
-        <li><a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a><span>Community radio station directory for the region map</span></li>
+        <li><a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a><span>Community radio station directory for the region map: stations load for the map area you view, and a name search is sent only when you press Enter</span></li>
         <li><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a><span>Map tiles for the region map, with data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></span></li>
         <li><a href="https://maplibre.org" target="_blank" rel="noopener">MapLibre</a><span>Open source map renderer</span></li>
       </ul>
@@ -8248,7 +8254,7 @@ function profStampMap(src) {
 // profile. Pre-v2 data has no stamps at all, so it comes in at `at` 0 (a
 // playlist falls back to its own resolve `ts`) - any real change wins over it.
 function normalizeProfile(p) {
-  const out = { v: PROFILE_SCHEMA, lib: { order: [], at: 0, m: {} }, pin: { order: [], at: 0, m: {} }, pl: {}, set: {}, now: {} };
+  const out = { v: PROFILE_SCHEMA, lib: { order: [], at: 0, m: {} }, pin: { order: [], at: 0, m: {} }, pl: {}, set: {}, rs: {}, now: {} };
   if (!p || typeof p !== 'object') return out;
   if (p.v !== PROFILE_SCHEMA) {
     const legacy = { lib: { order: p.lib }, pin: { order: p.pinned }, pl: {} };
@@ -8282,11 +8288,34 @@ function normalizeProfile(p) {
     if (!e || typeof e !== 'object') return;
     out.set[k] = e.del ? { at: profStamp(e), del: 1 } : { at: profStamp(e), val: e.val === undefined ? null : e.val };
   });
+  out.rs = normalizeRadioSaved(p.rs);
   Object.entries(profObj(p.now)).forEach(([d, e]) => {
     const s = normalizeNowSession(e);
     if (d && s) out.now[d] = s;
   });
   return out;
+}
+
+// Saved radio stations: a per-station stamp map { id: { at, d: row } | { at, del } }.
+// Union by id, newest stamp wins per station (an unsave is a tombstone that
+// expires like the others), capped so a runaway client can't grow the profile.
+const PROFILE_RS_MAX = 300;
+function normalizeRadioSaved(src) {
+  const out = {};
+  Object.entries(profObj(src)).forEach(([id, e]) => {
+    if (!e || typeof e !== 'object' || !/^[\w-]{1,64}$/.test(id)) return;
+    if (e.del) { out[id] = { at: profStamp(e), del: 1 }; return; }
+    if (!Array.isArray(e.d) || e.d.length < 11 || e.d.length > 16 || profStable(e.d).length > 4096) return;
+    out[id] = { at: profStamp(e), d: e.d };
+  });
+  return out;
+}
+function mergeRadioSaved(x, y, cutoff) {
+  const m = mergeStampMaps(x, y, cutoff);
+  Object.keys(m).filter(id => !m[id].del)
+    .sort((p, q) => (profStamp(m[q]) - profStamp(m[p])) || (p < q ? -1 : p > q ? 1 : 0))
+    .slice(PROFILE_RS_MAX).forEach(id => { m[id] = { at: profStamp(m[id]), del: 1 }; });
+  return m;
 }
 
 // A device's now-playing session: { at, n: device name, q: [queue refs],
@@ -8390,7 +8419,8 @@ function mergeProfiles(a, b, now) {
     pl[id] = e;
   });
   const set = mergeStampMaps(a.set, b.set, cutoff);
-  return { v: PROFILE_SCHEMA, lib, pin, pl, set, now: mergeNowPlaying(a.now, b.now) };
+  const rs = mergeRadioSaved(a.rs, b.rs, cutoff);
+  return { v: PROFILE_SCHEMA, lib, pin, pl, set, rs, now: mergeNowPlaying(a.now, b.now) };
 }
 // ---- end profile merge ----
 
@@ -8476,7 +8506,7 @@ function localProfileForSync(){
     Object.entries(m).forEach(([id, e]) => { if (e && e.del && !out.m[id]) out.m[id] = e; });
     return out;
   };
-  const prof = { v: PROFILE_SCHEMA, lib: orderedSide(lib, meta.lib, LS_LIB), pin: orderedSide(getPinnedLibrary(), meta.pin, LS_PINNED), pl: {}, set: {} };
+  const prof = { v: PROFILE_SCHEMA, lib: orderedSide(lib, meta.lib, LS_LIB), pin: orderedSide(getPinnedLibrary(), meta.pin, LS_PINNED), pl: {}, set: {}, rs: rsForSync() };
   const knownIds = new Set([...lib, ...Object.keys(meta.lib)]);
   knownIds.forEach(id => {
     const key = LS_PL(id), data = libSet.has(id) ? getCachedPlaylist(id) : null;
@@ -8599,7 +8629,7 @@ function applyMergedProfile(M){
   if (keepAt !== -1){ M.lib.order = M.lib.order.slice(); M.lib.order.splice(Math.min(keepAt, M.lib.order.length), 0, UPLOADS_ID); }
   const meta = profileMeta();
   const changedPl = [];
-  let libChanged = false, setChanged = false;
+  let libChanged = false, setChanged = false, radioChanged = false;
   const oldPls = {};
   applyingRemoteProfile = true;
   try{
@@ -8641,6 +8671,7 @@ function applyMergedProfile(M){
       }
     });
     saveProfileMeta();
+    if (rsApplyMerged(M.rs)) radioChanged = true;
     if (setChanged) refreshSyncedSettings();
   } finally { applyingRemoteProfile = false; }
   playLogStampIfMerged();
@@ -8651,6 +8682,7 @@ function applyMergedProfile(M){
       if (fresh) state.playlist = fresh;
     }
   });
+  if (radioChanged){ try { renderLibraryRadio(); rmSheetSync(); rsRowSync(); } catch(e){} }
   if (libChanged || changedPl.length){ renderLibrary(); renderQueuePanel(); }
   return libChanged || setChanged || changedPl.length > 0;
 }
@@ -12468,7 +12500,7 @@ function rmSettle(){
   if (!rmWrap) return;
   if (rmArmed) rmStatus('Tap the map to drop the pin. Tap the pin button again to drop it at the centre.');
   else if (rmPin && rmPin.loading) rmStatus('Finding stations near your pin\u2026');
-  else if (rmBusy || rmQueue.length) rmStatus('Loading stations…');
+  else if (rmBusy || rmQueue.length) rmStatus('Looking for stations here\u2026');
   else if (rmFail) rmStatus('Could not reach the radio directory.', true);
   else if (!rmListNow().length) rmStatus('No stations here yet. Zoom out or try another area.');
   else rmStatus('');
@@ -12622,7 +12654,8 @@ function rmPlaceRow(p){
   }
   return li;
 }
-// search as you type: the map's own index of regions, then any town, street or zip code in the world (Photon, OpenStreetMap data), then stations by name.
+// While you type, only the map's own index of regions answers (nothing leaves the device). On Enter or the search button it also asks, once,
+// for any town, street or zip code in the world (Open-Meteo, Photon, OpenStreetMap data) and for stations by name.
 // Each source paints as soon as it answers, so a slow one never holds up the others.
 function rmSearchRun(q, ask){
   const box = rmWrap && rmWrap.querySelector('.rm-find');
@@ -12632,7 +12665,7 @@ function rmSearchRun(q, ask){
   ul.textContent = '';
   if (q.length < 2){ msg.textContent = ''; return; }
   const places = rmPlaceSearch(rmPlaces(), q, 3);
-  const st = { geo: undefined, om: undefined, rows: undefined };   // undefined = still waiting, null = failed
+  const st = ask ? { geo: undefined, om: undefined, rows: undefined } : { geo: { features: [] }, om: { results: [] }, rows: [] };   // undefined = still waiting, null = failed; typing alone asks nobody
   const paint = () => {
     if (seq !== rmQSeq || !rmWrap) return;
     ul.textContent = '';
@@ -12647,9 +12680,10 @@ function rmSearchRun(q, ask){
     (Array.isArray(st.rows) ? st.rows : []).forEach(r => { const x = rmNormalize(r, true); if (x && !seen.has(x.id)){ seen.add(x.id); list.push(x); } });
     list.forEach(x => ul.appendChild(rsRow(x, [x.state, x.country].filter(Boolean).join(', ') + (x.tags.length ? ' · ' + x.tags.slice(0, 3).join(', ') : ''))));
     const waiting = st.geo === undefined || st.om === undefined || st.rows === undefined;
-    msg.textContent = waiting ? (shown.length || list.length ? '' : 'Searching…') : shown.length || list.length ? '' : st.rows === null && st.geo === null && st.om === null ? 'Could not reach the search services. Try again.' : 'Nothing found for that. Try a town, a zip code or a station name.';
+    msg.textContent = waiting ? (shown.length || list.length ? '' : 'Searching…') : shown.length || list.length ? '' : st.rows === null && st.geo === null && st.om === null ? 'Could not reach the search services. Try again.' : (ask ? 'Nothing found for that. Try a town, a zip code or a station name.' : 'Press Enter to search towns, zip codes and stations.');
   };
   paint();
+  if (!ask) return;
   const ctl = new AbortController(), tmo = setTimeout(() => ctl.abort(), 6000), ctl2 = new AbortController(), tmo2 = setTimeout(() => ctl2.abort(), 5000);
   fetch('https://geocoding-api.open-meteo.com/v1/search?' + new URLSearchParams({ name: q, count: '6', language: 'en' }), { credentials: 'omit', signal: ctl2.signal }).then(r => r.ok ? r.json() : null).catch(() => null).then(d => { clearTimeout(tmo2); st.om = d || (d === null ? null : { results: [] }); paint(); });
   const photon = q.length >= 3 ? fetch('https://photon.komoot.io/api/?' + new URLSearchParams({ q, limit: '6' }), { credentials: 'omit', signal: ctl.signal }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve({ features: [] });
@@ -12707,11 +12741,44 @@ function rsSavedList(){
   }
   return rsSaved;
 }
+// Cloud sync of the saved list: a stamp per station (when it was saved or unsaved),
+// kept beside the list. The profile merge (mergeRadioSaved) does the union.
+var RS_META_KEY = 'ebbless:radio:savedmeta';
+function rsMeta(){ try { return profObj(JSON.parse(localStorage.getItem(RS_META_KEY) || '{}')); } catch(e){ return {}; } }
+function rsMetaSave(m){ try { localStorage.setItem(RS_META_KEY, JSON.stringify(m)); } catch(e){} }
+function rsForSync(){
+  const meta = rsMeta(), out = {};
+  rsSavedList().forEach(st => { const e = meta[st.id]; out[st.id] = { at: e && !e.del ? profStamp(e) : 0, d: rmToRow(st, true) }; });
+  Object.keys(meta).forEach(id => { if (meta[id] && meta[id].del && !out[id]) out[id] = { at: profStamp(meta[id]), del: 1 }; });
+  return out;
+}
+// writes the merged saved list into this device; returns true when the list on screen changed
+function rsApplyMerged(rs){
+  rs = profObj(rs);
+  const cur = rsSavedList(), meta = {}, byId = new Map(cur.map(x => [x.id, x]));
+  const live = [];
+  Object.keys(rs).forEach(id => {
+    const e = rs[id];
+    meta[id] = e.del ? { at: profStamp(e), del: 1 } : { at: profStamp(e) };
+    if (e.del) return;
+    const st = byId.get(id) || rmFromRow(e.d);
+    if (st) live.push({ st, at: profStamp(e), i: cur.indexOf(st) });
+  });
+  live.sort((a, b) => (b.at - a.at) || ((a.i < 0 ? 1e9 : a.i) - (b.i < 0 ? 1e9 : b.i)));
+  const next = live.map(x => x.st).slice(0, 300);
+  rsMetaSave(meta);
+  if (profStable(next.map(x => x.id)) === profStable(cur.map(x => x.id))) return false;
+  rsSaved = next;
+  try { localStorage.setItem(RS_KEY, JSON.stringify(next.map(x => rmToRow(x, true)))); } catch(e){}
+  return true;
+}
 function rsIsSaved(id){ return rsSavedList().some(x => x.id === id); }
 function rsToggleSave(st){
   const list = rsSavedList(), i = list.findIndex(x => x.id === st.id);
   if (i >= 0) list.splice(i, 1); else list.unshift(Object.assign({}, st));
   try { localStorage.setItem(RS_KEY, JSON.stringify(list.map(x => rmToRow(x, true)))); } catch(e){ showToast('Could not save here: browser storage is full or blocked.'); }
+  { const meta = rsMeta(); meta[st.id] = i >= 0 ? { at: Date.now(), del: 1 } : { at: Date.now() }; rsMetaSave(meta); }
+  try { scheduleProfileSync(); } catch(e){}
   showToast(i >= 0 ? 'Removed from your library.' : 'Saved to your library, under Radio.');
   renderLibraryRadio(); rmSheetSync(); rsRowSync();
 }
@@ -12845,6 +12912,7 @@ async function rmPlayRegion(st, btn){
 }
 function rsPlayIcon(){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>'; }
 function rsStopIcon(){ return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>'; }
+var rsNearBusy = '', rsNearDone = '';
 function rsRender(st){
   const body = $('rsBody'), seq = ++rsSeq;
   body.textContent = '';
@@ -12896,8 +12964,21 @@ function rsRender(st){
     near.textContent = '';
     if (st.lat != null){
       const list = [...rmSt.values()].filter(x => x.id !== st.id).map(x => ({ x, d: rmDistM(st.lat, st.lng, x.lat, x.lng) })).sort((a, b) => a.d - b.d).slice(0, 6);
+      // a small place often has nothing loaded yet: ask the directory about this area once, and say so while it looks
+      const needLoad = list.filter(x => x.d <= 60000).length < 4 && rsNearDone !== st.id;
+      if (needLoad){
+        if (rsNearBusy !== st.id){
+          rsNearBusy = st.id;
+          const myseq = seq;
+          rmGet('/json/stations/search?has_geo_info=true&hidebroken=true&is_https=true&order=votes&reverse=true&limit=40&geo_lat=' + st.lat + '&geo_long=' + st.lng + '&geo_distance=60000')
+            .then(rows => { (Array.isArray(rows) ? rows : []).forEach(r => { const n = rmNormalize(r); if (n && !rmSt.has(n.id)) rmSt.set(n.id, n); }); })
+            .catch(() => {})
+            .then(() => { if (rsNearBusy === st.id) rsNearBusy = ''; rsNearDone = st.id; if (myseq === rsSeq) fill(); });
+        }
+      }
+      if (list.length || needLoad) near.appendChild(bpMk('h3', '', 'More stations nearby'));
+      if (needLoad){ const lk = bpMk('p', 'rs-note', 'Looking for stations near here\u2026'); lk.setAttribute('role', 'status'); near.appendChild(lk); }
       if (list.length){
-        near.appendChild(bpMk('h3', '', 'More stations nearby'));
         const ul = document.createElement('ul');
         list.forEach(({ x, d }) => ul.appendChild(rsRow(x, [x.state, x.country].filter(Boolean).join(', ') + ' \u00b7 ' + rmKm(d) + ' away', true)));
         near.appendChild(ul);
@@ -23720,8 +23801,8 @@ function stGenreArt(term){
 // made-for-you move up, and sections with nothing to show are left out by the caller.
 function homeSectionOrder(returning){
   return returning
-    ? ['recent', 'artists', 'albums', 'playlists', 'songs', 'genres', 'madeFor', 'vibe', 'add', 'map']
-    : ['add', 'madeFor', 'vibe', 'map'];
+    ? ['recent', 'radio', 'artists', 'albums', 'playlists', 'songs', 'genres', 'madeFor', 'vibe', 'add', 'map']
+    : ['radio', 'add', 'madeFor', 'vibe', 'map'];
 }
 /* home-order:end */
 // #724 Home, now also the search page: what you play most, made-for-you, ways to add songs, and discovery. Songs and playlists/albums are ranked by
@@ -23843,6 +23924,14 @@ function renderHome(){
     vibe(){ renderHomeVibe(cur, mk); },
     // #761: every way to get songs in lives here (Add songs block; its own page is one tap away)
     add(){ renderAddSongsBlock(cur, mk, returning); },
+    // Radio: live stations from around the world, one tap to the map and stations
+    radio(){
+      const b = mk('button', 'hm-radio'); b.type = 'button'; b.id = 'homeRadioBtn';
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M7 8l10-5"/><circle cx="16" cy="14" r="2.6"/><path d="M6.5 12.5h4M6.5 15.5h4"/></svg>';
+      const tx = mk('div'); tx.appendChild(mk('b', '', 'Radio')); tx.appendChild(mk('span', '', 'Live stations from around the world. Open the map, tune in.')); b.appendChild(tx);
+      b.addEventListener('click', () => openBrowsePage('region'));
+      const sec = mk('section', 'hm-sec'); sec.appendChild(b); cur.appendChild(sec);
+    },
     // music map, started from the playing artist, or your top artist
     map(){
       const nowT = currentTrack(), nowArtist = nowT && nowT.artist && splitArtistNames(nowT.artist)[0];   // #763: the playing artist first
@@ -27123,6 +27212,12 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 589, date: '2026-12-12', items: [
+    'Radio now has its own tile near the top of Home: one tap opens the radio map and stations.',
+    'Radio: the stations you save follow you to your other devices when you are signed in, and removing one removes it everywhere.',
+    'Radio: a station page says "Looking for stations near here" and loads that area when it has none to show yet.',
+    'Radio map search: typing only searches the map\'s own list of regions. Towns, zip codes and station names are looked up when you press Enter.',
+  ] },
   { version: 588, date: '2026-12-12', items: [
     'Sharing: a link to a song, album, playlist, podcast, episode, artist or video now previews in chats with the title in bold, a detail line (counts, and the length of playlists and episodes), "Listen to this ... on EBBLESS", the Patreon line and ebbless.space.',
   ] },
