@@ -12557,6 +12557,29 @@ async function rmPinLoad(pin){
     if (far > 60000){ try { rmMap.easeTo({ center: [pin.lng, pin.lat], zoom: far > 250000 ? 5 : 7, duration: 500 }); } catch(e){} }   // nothing close: pull back to where the nearest ones are
   }
 }
+// Radio Garden's dice: tune to a random station anywhere, fly the map to it and open its page (one tap)
+function rmRandomStation(){
+  const all = [...rmSt.values()].filter(st => st.lat != null && rmHttps(st.url));
+  if (!all.length){ showToast('Stations are still loading. Try again in a moment.'); return; }
+  let st = all[Math.floor(Math.random() * all.length)];
+  if (liveSt && all.length > 1 && st.id === liveSt.id) st = all[(all.indexOf(st) + 1) % all.length];
+  try { if (rmMap) rmMap.easeTo({ center: [st.lng, st.lat], zoom: 6, duration: 700 }); } catch(e){}
+  statsFeature('region_map_random');
+  liveStart(st);
+  rsOpen(st, document.activeElement);
+}
+// the person asks for their location by pressing the button; it is used only to drop the pin on this device, never stored or sent anywhere but the station directory's distance search
+function rmNearMe(btn){
+  if (!navigator.geolocation){ showToast('This device cannot share its location. Drop a pin on the map instead.'); return; }
+  if (btn) btn.disabled = true;
+  navigator.geolocation.getCurrentPosition((pos) => {
+    if (btn) btn.disabled = false;
+    if (rmMap) rmDropPin({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+  }, () => {
+    if (btn) btn.disabled = false;
+    showToast('Could not get your location. Drop a pin on the map instead.');
+  }, { timeout: 10000, maximumAge: 600000 });
+}
 let rmPlacesAt = -1, rmPlacesList = [];
 function rmPlaces(){
   if (rmSt.size !== rmPlacesAt){ rmPlacesAt = rmSt.size; rmPlacesList = rmBuildPlaces([...rmSt.values()]); }
@@ -12930,7 +12953,7 @@ function rmMount(top){
   wrap.setAttribute('aria-label', 'World map of radio stations');
   wrap.innerHTML = '<form class="rm-find" role="search" aria-label="Search radio stations"><input type="search" name="q" class="rm-q" placeholder="Search a town, zip code or station" aria-label="Search a town, zip code, region or radio station" maxlength="60" autocomplete="off" enterkeyhint="search" spellcheck="false"><div class="rm-found-msg" role="status" aria-live="polite"></div><ul class="rm-found"></ul></form>' +
     '<div class="rm-wrap"><div class="rm-map" tabindex="0" aria-label="Map. Arrow keys move, plus and minus zoom. The list below the map has the same stations."></div>' +
-    '<div class="rm-ctl" role="group" aria-label="Map zoom"><button type="button" data-rm="in" aria-label="Zoom in">+</button><button type="button" data-rm="out" aria-label="Zoom out">−</button><button type="button" data-rm="reset" aria-label="Show whole world">◎</button><button type="button" data-rm="pin" aria-label="Drop a pin: then tap the map, or tap again to drop it at the centre" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.5" r="3.2"/><path d="M12 10c-3.2 0-5.2 1.7-5.2 3.8V16h2v6h6.4v-6h2v-2.2C17.2 11.7 15.2 10 12 10z"/></svg></button></div>' +
+    '<div class="rm-ctl" role="group" aria-label="Map zoom"><button type="button" data-rm="in" aria-label="Zoom in">+</button><button type="button" data-rm="out" aria-label="Zoom out">−</button><button type="button" data-rm="reset" aria-label="Show whole world">◎</button><button type="button" data-rm="random" aria-label="Play a random station"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="9" cy="15" r="1" fill="currentColor"/></svg></button><button type="button" data-rm="near" aria-label="Stations near me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="8"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg></button><button type="button" data-rm="pin" aria-label="Drop a pin: then tap the map, or tap again to drop it at the centre" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.5" r="3.2"/><path d="M12 10c-3.2 0-5.2 1.7-5.2 3.8V16h2v6h6.4v-6h2v-2.2C17.2 11.7 15.2 10 12 10z"/></svg></button></div>' +
     '<div class="rm-status" role="status" aria-live="polite" hidden></div></div>' +
     '<div class="rm-here" hidden><div class="rm-here-head"><h2>Stations in view</h2><button type="button" class="rm-clear" hidden>Clear pin</button></div><ul></ul></div>';
   top.appendChild(wrap);
@@ -12939,6 +12962,8 @@ function rmMount(top){
     if (b.dataset.rm === 'in') rmMap.zoomIn({ duration: 250 });
     else if (b.dataset.rm === 'out') rmMap.zoomOut({ duration: 250 });
     else if (b.dataset.rm === 'pin') rmPinButton();
+    else if (b.dataset.rm === 'random') rmRandomStation();
+    else if (b.dataset.rm === 'near') rmNearMe(b);
     else rmMap.easeTo({ center: [10, 25], zoom: rmWorldZoom(), duration: 400 });
   });
   wrap.addEventListener('click', (e) => { if (e.target.closest('.rm-clear')) rmClearPin(); });
@@ -27048,6 +27073,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 586, date: '2026-12-12', items: [
+    'Radio map: a dice button tunes to a random station anywhere and flies the map there. A target button drops the pin where you are (it asks your device for its location only when you press it).',
+  ] },
   { version: 585, date: '2026-12-11', items: [
     'DJ markers: press D (or turn it on in Settings), then 1 to 9 drops a marker on the progress bar or jumps to it. Shift+1 to 9 clears one. The DJ button no longer sits in the player.',
     '8D audio: turn it on in Settings and songs you uploaded circle around your head. Use headphones. YouTube and SoundCloud songs play in their own players, so they can\'t be changed and sound as usual.',
