@@ -10952,7 +10952,8 @@ function bpFilterKeys(keys, q){
 /* BROWSE-PAGES:END */
 const BP_KINDS = {
   genre: { title: 'Browse by genre', lead: 'Pick a genre, then a style, to meet artists you can add.', filter: 'Find a genre or style' },
-  region: { title: 'Browse by region', lead: 'Pick a place to meet artists from there, and tune in to its live radio.', filter: 'Find a region' },
+  region: { title: 'Browse by region', lead: 'Pick a place to meet artists from there.', filter: 'Find a region' },
+  radio: { title: 'Radio', lead: 'Live radio stations from around the world.' },
   vibe: { title: 'Browse by vibe', lead: 'Describe a mood, or pick one, and we find songs and artists for it.' }
 };
 let bpEl = null, bpKind = '', bpFilter = '', bpOpenGenre = null, bpLastEl = null, bpOpener = null, bpFilterEl = null;
@@ -11020,7 +11021,7 @@ function bpRenderTop(){
     top.appendChild(box);
     return;
   }
-  if (bpKind === 'region'){ rmMount(top); return; }   // one search box, on the map: towns, zip codes, regions and stations
+  if (bpKind === 'radio'){ rmMount(top); return; }   // Radio is its own page: the map with one search box for towns, zip codes, regions and stations
   const f = bpMk('label', 'bp-field');
   f.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>';
   const input = bpMk('input'); input.type = 'search'; input.maxLength = 60; input.placeholder = BP_KINDS[bpKind].filter;
@@ -11035,6 +11036,7 @@ function bpRender(){
   bpEl.classList.toggle('bp-wide', bpKind === 'vibe');
   if (vcHeart) vcHeart.hidden = bpKind !== 'vibe';
   if (bpKind !== 'vibe') vcCloseSheet(true);
+  if (bpKind === 'radio') return;   // the map and its station list are in the top block
   if (bpKind === 'genre'){
     if (gmViewIsMap() && gmMount(list)) return;
     if (gmFailed) list.appendChild(bpMk('p', 'bp-lead', 'The genre map could not load, so here is the list.'));
@@ -12943,7 +12945,7 @@ function rsRender(st){
     mp.addEventListener('click', () => {
       rsClose();
       if (rmMap){ try { rmMap.easeTo({ center: [st.lng, st.lat], zoom: Math.max(rmMap.getZoom(), 9), duration: 500 }); } catch(e){} }
-      else { rmView = { c: [st.lng, st.lat], z: 9 }; openBrowsePage('region'); }
+      else { rmView = { c: [st.lng, st.lat], z: 9 }; openBrowsePage('radio'); }
     });
     row.appendChild(mp);
   }
@@ -23934,7 +23936,7 @@ function renderHome(){
       const b = mk('button', 'hm-radio'); b.type = 'button'; b.id = 'homeRadioBtn';
       b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M7 8l10-5"/><circle cx="16" cy="14" r="2.6"/><path d="M6.5 12.5h4M6.5 15.5h4"/></svg>';
       const tx = mk('div'); tx.appendChild(mk('b', '', 'Radio')); tx.appendChild(mk('span', '', 'Live stations from around the world. Open the map, tune in.')); b.appendChild(tx);
-      b.addEventListener('click', () => openBrowsePage('region'));
+      b.addEventListener('click', () => openBrowsePage('radio'));
       const sec = mk('section', 'hm-sec'); sec.appendChild(b); cur.appendChild(sec);
     },
     // music map, started from the playing artist, or your top artist
@@ -27218,7 +27220,7 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
   { version: 589, date: '2026-12-12', items: [
-    'Browse by region now says it is Radio: a Live radio banner over the map, and the lists say "Radio stations".',
+    'Radio is its own page now, with the live station map, a Live radio banner and Radio stations lists. Browse by region goes back to a plain list of regions for artists.',
     'Radio now has its own tile near the top of Home: one tap opens the radio map and stations.',
     'Radio: the stations you save follow you to your other devices when you are signed in, and removing one removes it everywhere.',
     'Radio: a station page says "Looking for stations near here" and loads that area when it has none to show yet.',
