@@ -19882,12 +19882,15 @@ function vibeNormalizeShared(v){
 }
 // Phase 5: a shared song goes through the worker's /s page, which previews as EBBLESS (song art, title, artist) in chats and then
 // opens the app on the same link and position buildShareUrl would have. The worker caps and allowlists every value.
-function buildBrandedShareUrl(sourceLink, trackIndex, track){
+function buildBrandedShareUrl(sourceLink, trackIndex, track, extra){
   try {
     const params = new URLSearchParams({ import: sourceLink });
+    // extra: { k: kind, c: song/episode count, d: seconds, n: episode number } picks the preview wording (worker sharepage.js)
+    if (extra) for (const key of ['k', 'c', 'd', 'n']) if (extra[key]) params.set(key, String(extra[key]));
     if (trackIndex != null && trackIndex > 0) params.set('track', String(trackIndex));
     if (track && track.title) params.set('t', String(track.title).slice(0, 120));
-    if (track && track.artist) params.set('a', String(track.artist).slice(0, 120));
+    const who = track && (track.podcast && track.channel ? track.channel : track.artist);
+    if (who) params.set('a', String(who).slice(0, 120));
     if (track && typeof track.art === 'string' && /^https:\/\//.test(track.art)) params.set('i', track.art.slice(0, 500));
     return BACKEND + '/s?' + params.toString();
   } catch(e){ return buildShareUrl(sourceLink, trackIndex); }
@@ -19936,10 +19939,13 @@ function shareEbblessLink(shareData, opts){
 function sharePlaylistItem(pl){
   const link = canonicalLinkForPlaylist(pl);
   if (!link) return;
+  const ty = pl.type || '', tr = pl.tracks || [];
+  const k = ty === 'pod_show' ? 'show' : isArtistType(ty) ? 'artist' : /album$/.test(ty) ? 'album' : ty === 'yt_video' ? 'video' : /track$/.test(ty) ? 'song' : 'playlist';
+  const total = Math.round(tr.reduce((n, x) => n + (Number(x && x.duration) || 0), 0));
   shareEbblessLink({
     title: 'EBBLESS',
     text: 'Listen to "' + pl.name + '" on EBBLESS',
-    url: buildShareUrl(link)
+    url: buildBrandedShareUrl(link, 0, { title: pl.name, art: pl.image || (tr[0] && tr[0].art) }, { k, c: tr.length > 1 ? tr.length : 0, d: tr.length > 1 && total < 360000 ? total : 0 })
   });
 }
 
@@ -19960,7 +19966,7 @@ function shareTrackAt(plId, trackIdx){
   shareEbblessLink({
     title: 'EBBLESS',
     text: 'Listen to "' + t.title + '" by ' + t.artist + ' on EBBLESS',
-    url: buildBrandedShareUrl(link, trackIdx, t)
+    url: buildBrandedShareUrl(link, trackIdx, t, { k: t.podcast ? 'episode' : (pl.type === 'yt_video' ? 'video' : 'song'), d: (t.podcast || pl.type === 'yt_video') && t.duration < 360000 ? Math.round(t.duration) : 0 })
  }, { burst: true });
 }
 
@@ -27117,6 +27123,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 588, date: '2026-12-12', items: [
+    'Sharing: a link to a song, album, playlist, podcast, episode, artist or video now previews in chats with the title in bold, a detail line (counts, and the length of playlists and episodes), "Listen to this ... on EBBLESS", the Patreon line and ebbless.space.',
+  ] },
   { version: 587, date: '2026-12-12', items: [
     'Radio: station rows in lists are back to normal size, with the station name filling the row and small play and save buttons on the right.',
   ] },
