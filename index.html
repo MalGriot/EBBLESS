@@ -1343,6 +1343,8 @@ body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#r
 .bp-card .bp-art{position:absolute;right:-8px;bottom:-10px;width:56px;height:56px;border-radius:10px;object-fit:cover;transform:rotate(18deg);box-shadow:0 6px 14px rgba(0,0,0,.45);pointer-events:none}
 .bp-card.is-wide .bp-art{width:64px;height:64px;right:10px;bottom:-12px}
 .bp-subs{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px;padding:0 0 6px}
+.bp-subs-head{flex-basis:100%;margin:8px 0 0;font-size:13px;color:var(--faint)}
+.bp-sub-all{font-weight:700}
 .bp-sub,.bp-tempo{min-height:40px;padding:8px 14px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border);color:var(--text);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
 .bp-tempos{display:flex;flex-wrap:wrap;gap:8px}
 .bp-tempo[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#151107)}
@@ -10662,6 +10664,23 @@ const FM_REGION_TREE = {
   'Middle East': ['Middle East', ['Turkey', 'Turkish music', 'TR'], ['Israel', 'Israeli music', 'IL'], ['Saudi Arabia', 'Saudi music', 'SA'], ['United Arab Emirates', 'Emirati music', 'AE'], ['Lebanon', 'Lebanese music', ''], ['Iran', 'Persian music', '']],
   'Oceania': [['Australia', 'Australian music', 'AU'], ['New Zealand', 'New Zealand music', 'NZ']]
 };
+// Scenes are a shortcut, never a gate: every country above stays in the list, and each part of the world has an "All of ..." button, so
+// nobody is left out for not being in a scene. A scene searches the city broadly (its name plus a few styles), not one genre only.
+const FM_REGION_SCENES = {
+  'Africa': [['Lagos', ['Lagos music', 'Lagos Afrobeats', 'Lagos Afro pop', 'Lagos hip hop'], 'NG'], ['Johannesburg', ['Johannesburg music', 'Johannesburg amapiano', 'Johannesburg hip hop', 'Johannesburg house'], 'ZA'], ['Accra', ['Accra music', 'Accra highlife', 'Accra hip hop', 'Accra Afrobeats'], 'GH'], ['Nairobi', ['Nairobi music', 'Nairobi gengetone', 'Nairobi hip hop', 'Nairobi Afro pop'], 'KE']],
+  'North America': [['New York', ['New York music', 'New York hip hop', 'New York R&B', 'New York soul', 'New York house'], 'US'], ['Los Angeles', ['Los Angeles music', 'Los Angeles hip hop', 'Los Angeles R&B', 'Los Angeles soul'], 'US'], ['Atlanta', ['Atlanta music', 'Atlanta hip hop', 'Atlanta R&B', 'Atlanta soul'], 'US'], ['Houston', ['Houston music', 'Houston hip hop', 'Houston R&B', 'Houston soul'], 'US'], ['Chicago', ['Chicago music', 'Chicago house', 'Chicago hip hop', 'Chicago soul'], 'US'], ['Detroit', ['Detroit music', 'Detroit techno', 'Detroit hip hop', 'Detroit soul'], 'US'], ['Memphis', ['Memphis music', 'Memphis soul', 'Memphis blues', 'Memphis hip hop'], 'US'], ['New Orleans', ['New Orleans music', 'New Orleans jazz', 'New Orleans funk', 'New Orleans bounce'], 'US'], ['Toronto', ['Toronto music', 'Toronto R&B', 'Toronto hip hop', 'Toronto indie'], 'CA'], ['Mexico City', ['Mexico City music', 'Mexico City indie', 'Mexico City hip hop', 'Mexico City pop'], 'MX']],
+  'Latin America & Caribbean': [['Kingston', ['Kingston music', 'Kingston reggae', 'Kingston dancehall', 'Kingston soul'], 'JM'], ['Rio de Janeiro', ['Rio de Janeiro music', 'Rio de Janeiro samba', 'Rio de Janeiro funk', 'Rio de Janeiro hip hop'], 'BR'], ['Sao Paulo', ['Sao Paulo music', 'Sao Paulo hip hop', 'Sao Paulo MPB', 'Sao Paulo indie'], 'BR'], ['Havana', ['Havana music', 'Havana salsa', 'Havana son', 'Havana hip hop'], ''], ['Bogota', ['Bogota music', 'Bogota cumbia', 'Bogota hip hop', 'Bogota pop'], 'CO']],
+  'Asia': [['Mumbai', ['Mumbai music', 'Mumbai Bollywood', 'Mumbai hip hop', 'Mumbai indie'], 'IN'], ['Delhi', ['Delhi music', 'Delhi Punjabi', 'Delhi hip hop', 'Delhi indie'], 'IN'], ['Kolkata', ['Kolkata music', 'Kolkata Bengali', 'Kolkata folk', 'Kolkata indie'], 'IN'], ['Seoul', ['Seoul music', 'Seoul K-pop', 'Seoul K-R&B', 'Seoul hip hop'], 'KR'], ['Tokyo', ['Tokyo music', 'Tokyo J-pop', 'Tokyo city pop', 'Tokyo hip hop'], 'JP']],
+  'Europe': [['London', ['London music', 'London grime', 'London soul', 'London garage', 'London R&B'], 'GB'], ['Manchester', ['Manchester music', 'Manchester indie', 'Manchester rock', 'Manchester electronic'], 'GB'], ['Paris', ['Paris music', 'Paris rap', 'Paris chanson', 'Paris house'], 'FR'], ['Berlin', ['Berlin music', 'Berlin techno', 'Berlin house', 'Berlin hip hop'], 'DE'], ['Stockholm', ['Stockholm music', 'Stockholm pop', 'Stockholm indie', 'Stockholm hip hop'], 'SE']],
+  'Middle East': [['Istanbul', ['Istanbul music', 'Istanbul pop', 'Istanbul hip hop', 'Istanbul folk'], 'TR'], ['Beirut', ['Beirut music', 'Beirut Arabic pop', 'Beirut indie', 'Beirut hip hop'], ''], ['Tel Aviv', ['Tel Aviv music', 'Tel Aviv pop', 'Tel Aviv hip hop', 'Tel Aviv electronic'], 'IL']],
+  'Oceania': [['Sydney', ['Sydney music', 'Sydney indie', 'Sydney hip hop', 'Sydney electronic'], 'AU'], ['Melbourne', ['Melbourne music', 'Melbourne indie', 'Melbourne hip hop', 'Melbourne soul'], 'AU'], ['Auckland', ['Auckland music', 'Auckland Polynesian', 'Auckland hip hop', 'Auckland indie'], 'NZ']]
+};
+// "All of Africa": the first search term of every place in it, so the whole part of the world is one tap
+function fmRegionAll(c){
+  const terms = [];
+  FM_REGION_TREE[c].forEach(e => { const t = fmRegionEntry(e).term; terms.push(Array.isArray(t) ? t[0] : t); });
+  return ['All of ' + c, terms, undefined];
+}
 // one entry as { label, term, cc, snap }
 function fmRegionEntry(e){
   const label = Array.isArray(e) ? e[0] : e;
@@ -11085,7 +11104,7 @@ function bpRender(){
     if (q){
       // searching: every continent and country that matches, flat
       const hits = [];
-      Object.keys(FM_REGION_TREE).forEach(c => FM_REGION_TREE[c].forEach(e => { const l = fmRegionEntry(e).label; if (l.toLowerCase().includes(q) || c.toLowerCase().includes(q)) hits.push(e); }));
+      Object.keys(FM_REGION_TREE).forEach(c => FM_REGION_TREE[c].concat(FM_REGION_SCENES[c] || []).forEach(e => { const l = fmRegionEntry(e).label; if (l.toLowerCase().includes(q) || c.toLowerCase().includes(q)) hits.push(e); }));
       if (!hits.length){ bpEmpty(list, 'places'); return; }
       const grid = bpMk('div', 'bp-grid'); grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', 'Places');
       hits.forEach(e => { const r = fmRegionEntry(e); grid.appendChild(bpCard(r.label, r.term, (btn) => pick(e, btn))); });
@@ -11100,7 +11119,11 @@ function bpRender(){
       grid.appendChild(card);
       if (open){
         const box = bpMk('div', 'bp-subs'); box.id = 'bpRegSubs' + i; box.setAttribute('role', 'group'); box.setAttribute('aria-label', c + ' places');
-        FM_REGION_TREE[c].forEach(e => { const bt = bpMk('button', 'bp-sub', fmRegionEntry(e).label); bt.type = 'button'; bt.addEventListener('click', () => pick(e, bt)); box.appendChild(bt); });
+        const addBtn = (e, extra) => { const bt = bpMk('button', 'bp-sub' + (extra ? ' ' + extra : ''), fmRegionEntry(e).label); bt.type = 'button'; bt.addEventListener('click', () => pick(e, bt)); box.appendChild(bt); };
+        addBtn(fmRegionAll(c), 'bp-sub-all');
+        FM_REGION_TREE[c].forEach(e => addBtn(e));
+        const sc = FM_REGION_SCENES[c] || [];
+        if (sc.length){ box.appendChild(bpMk('p', 'bp-subs-head', 'Scenes: cities with a sound of their own (everyone else is in the countries above)')); sc.forEach(e => addBtn(e)); }
         grid.appendChild(box);
       }
     });
@@ -27257,7 +27280,7 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
   { version: 589, date: '2026-12-12', items: [
-    'Browse by region now goes from big to small: pick Africa, North America, Latin America & Caribbean, Asia, Europe, the Middle East or Oceania, then a country (more than 50 places in all). The search box finds any country.',
+    'Browse by region now goes from big to small: pick Africa, North America, Latin America & Caribbean, Asia, Europe, the Middle East or Oceania, then a country (more than 50 places in all), or tap All of that part of the world. Scenes (cities like Atlanta, Lagos, London and Seoul) are an extra shortcut, never the only way in. The search box finds any country or city.',
     'Radio is its own page now, with the live station map, a Live radio banner and Radio stations lists. Browse by region goes back to a plain list of regions for artists.',
     'Radio now has its own tile near the top of Home: one tap opens the radio map and stations.',
     'Radio: the stations you save follow you to your other devices when you are signed in, and removing one removes it everywhere.',
