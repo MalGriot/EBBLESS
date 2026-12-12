@@ -12509,7 +12509,7 @@ Add entries in this shape:
 - **Notes:** Merged v507: cursor canvas now clears only its dirty box per frame (was full 2x viewport). Audit found the cursor, liquid-waves and ambient loops already idle/pause per GPU budget; no backdrop-filter over moving content. Not changed: ambient drift + veil still composite full screen while playing. Synced from Geethub #756. Related to mobile-moves-really-slow (in-progress, #635) and desktop-liquid-waves-698 and custom-cursor (the likely suspects). Check against the GPU budget rules in CLAUDE.md.
 
 ### link-arrival-branding-746: A music link that opens in EBBLESS arrives with EBBLESS branding (follow-up to #746)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** When a Spotify, Apple Music or YouTube Music link opens in EBBLESS (tap or Share sheet), show a short EBBLESS-branded moment instead of dropping the user into a foreign link: logo and a line like "Playing from Apple Music in EBBLESS" while the song is matched, then the normal player. Android app only; no new animation beyond what the GPU budget allows (transform and opacity only, paused when hidden).
 - **Touches:** index.html (link arrival handler near the NATIVE-LINK block), no worker change.
