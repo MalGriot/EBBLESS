@@ -10651,6 +10651,23 @@ const FM_REGIONS = {
 };
 // iTunes store to search for each region card: songs sold in that country's store, so a word in a title ("Indian", "music") can't pull in unrelated artists
 const FM_REGION_CC = { 'West Africa': 'NG', 'South Africa': 'ZA', 'East Africa': 'KE', 'Caribbean': 'JM', 'Latin America': 'MX', 'Brazil': 'BR', 'India': 'IN', 'Korea': 'KR', 'Japan': 'JP', 'UK': 'GB', 'France': 'FR', 'Middle East': 'AE' };
+// Browse by region is two levels: a continent, then the countries (and the curated sub-regions above) inside it.
+// [label, search term, iTunes store or ''] - curated sub-regions point at FM_REGIONS and FM_REGION_TERMS; a country is searched in its own store.
+const FM_REGION_TREE = {
+  'Africa': ['West Africa', 'East Africa', 'South Africa', ['Nigeria', 'Nigerian music', 'NG'], ['Ghana', 'Ghanaian music', 'GH'], ['Kenya', 'Kenyan music', 'KE'], ['Ethiopia', 'Ethiopian music', ''], ['Tanzania', 'Tanzanian music', 'TZ'], ['Senegal', 'Senegalese music', 'SN'], ['Egypt', 'Egyptian music', 'EG'], ['Morocco', 'Moroccan music', 'MA']],
+  'North America': [['United States', 'American music', 'US'], ['Canada', 'Canadian music', 'CA'], ['Mexico', 'Mexican music', 'MX']],
+  'Latin America & Caribbean': ['Latin America', 'Caribbean', 'Brazil', ['Jamaica', 'Jamaican music', 'JM'], ['Colombia', 'Colombian music', 'CO'], ['Argentina', 'Argentine music', 'AR'], ['Cuba', 'Cuban music', ''], ['Chile', 'Chilean music', 'CL'], ['Peru', 'Peruvian music', 'PE'], ['Dominican Republic', 'Dominican music', 'DO']],
+  'Asia': ['India', 'Korea', 'Japan', ['China', 'Chinese music', 'CN'], ['Philippines', 'Filipino music', 'PH'], ['Thailand', 'Thai music', 'TH'], ['Vietnam', 'Vietnamese music', 'VN'], ['Indonesia', 'Indonesian music', 'ID'], ['Pakistan', 'Pakistani music', 'PK']],
+  'Europe': ['UK', 'France', ['Germany', 'German music', 'DE'], ['Italy', 'Italian music', 'IT'], ['Spain', 'Spanish music', 'ES'], ['Portugal', 'Portuguese music', 'PT'], ['Netherlands', 'Dutch music', 'NL'], ['Sweden', 'Swedish music', 'SE'], ['Ireland', 'Irish music', 'IE'], ['Poland', 'Polish music', 'PL'], ['Greece', 'Greek music', 'GR'], ['Ukraine', 'Ukrainian music', '']],
+  'Middle East': ['Middle East', ['Turkey', 'Turkish music', 'TR'], ['Israel', 'Israeli music', 'IL'], ['Saudi Arabia', 'Saudi music', 'SA'], ['United Arab Emirates', 'Emirati music', 'AE'], ['Lebanon', 'Lebanese music', ''], ['Iran', 'Persian music', '']],
+  'Oceania': [['Australia', 'Australian music', 'AU'], ['New Zealand', 'New Zealand music', 'NZ']]
+};
+// one entry as { label, term, cc, snap }
+function fmRegionEntry(e){
+  const label = Array.isArray(e) ? e[0] : e;
+  return { label, term: Array.isArray(e) ? e[1] : (FM_REGION_TERMS[label] || FM_REGIONS[label]), cc: Array.isArray(e) ? (e[2] || undefined) : FM_REGION_CC[label],
+    snap: 'region-' + label.toLowerCase().replace(/[^a-z0-9]+/g, '-') };
+}
 // each region is searched by several languages and styles at once, so the list is long and mixed
 const FM_REGION_TERMS = {
   'India': ['Indian music Bollywood indie', 'Hindi', 'Tamil', 'Telugu', 'Punjabi', 'Bengali', 'Malayalam', 'Kannada', 'Marathi', 'Indian hip hop'],
@@ -10952,11 +10969,11 @@ function bpFilterKeys(keys, q){
 /* BROWSE-PAGES:END */
 const BP_KINDS = {
   genre: { title: 'Browse by genre', lead: 'Pick a genre, then a style, to meet artists you can add.', filter: 'Find a genre or style' },
-  region: { title: 'Browse by region', lead: 'Pick a place to meet artists from there.', filter: 'Find a region' },
+  region: { title: 'Browse by region', lead: 'Pick a part of the world, then a country, to meet artists from there.', filter: 'Find a country or region' },
   radio: { title: 'Radio', lead: 'Live radio stations from around the world.' },
   vibe: { title: 'Browse by vibe', lead: 'Describe a mood, or pick one, and we find songs and artists for it.' }
 };
-let bpEl = null, bpKind = '', bpFilter = '', bpOpenGenre = null, bpLastEl = null, bpOpener = null, bpFilterEl = null;
+let bpEl = null, bpKind = '', bpFilter = '', bpOpenRegion = null, bpOpenGenre = null, bpLastEl = null, bpOpener = null, bpFilterEl = null;
 const bpScroll = {};
 function bpBuild(){
   bpEl = document.createElement('div');
@@ -11063,10 +11080,30 @@ function bpRender(){
     return;
   }
   if (bpKind === 'region'){
-    const keys = bpFilterKeys(Object.keys(FM_REGIONS), bpFilter);
-    if (!keys.length){ bpEmpty(list, 'regions'); return; }
-    const grid = bpMk('div', 'bp-grid'); grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', 'Regions');
-    keys.forEach(k => grid.appendChild(bpCard(k, FM_REGIONS[k], (b) => bpPick(FM_REGION_TERMS[k] || FM_REGIONS[k], k, null, null, b, FM_REGION_CC[k], 'region-' + k.toLowerCase().replace(/[^a-z0-9]+/g, '-')))));
+    const pick = (e, btn) => { const r = fmRegionEntry(e); bpPick(r.term, r.label, null, null, btn, r.cc, r.snap); };
+    const q = String(bpFilter || '').trim().toLowerCase();
+    if (q){
+      // searching: every continent and country that matches, flat
+      const hits = [];
+      Object.keys(FM_REGION_TREE).forEach(c => FM_REGION_TREE[c].forEach(e => { const l = fmRegionEntry(e).label; if (l.toLowerCase().includes(q) || c.toLowerCase().includes(q)) hits.push(e); }));
+      if (!hits.length){ bpEmpty(list, 'places'); return; }
+      const grid = bpMk('div', 'bp-grid'); grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', 'Places');
+      hits.forEach(e => { const r = fmRegionEntry(e); grid.appendChild(bpCard(r.label, r.term, (btn) => pick(e, btn))); });
+      list.appendChild(grid);
+      return;
+    }
+    const grid = bpMk('div', 'bp-grid'); grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', 'Parts of the world');
+    Object.keys(FM_REGION_TREE).forEach((c, i) => {
+      const open = bpOpenRegion === c;
+      const card = bpCard(c, fmRegionEntry(FM_REGION_TREE[c][0]).term, () => { bpOpenRegion = open ? null : c; const y = $('bpScroll').scrollTop; bpRender(); $('bpScroll').scrollTop = y; });
+      card.setAttribute('aria-expanded', String(open)); card.setAttribute('aria-controls', 'bpRegSubs' + i);
+      grid.appendChild(card);
+      if (open){
+        const box = bpMk('div', 'bp-subs'); box.id = 'bpRegSubs' + i; box.setAttribute('role', 'group'); box.setAttribute('aria-label', c + ' places');
+        FM_REGION_TREE[c].forEach(e => { const bt = bpMk('button', 'bp-sub', fmRegionEntry(e).label); bt.type = 'button'; bt.addEventListener('click', () => pick(e, bt)); box.appendChild(bt); });
+        grid.appendChild(box);
+      }
+    });
     list.appendChild(grid);
     return;
   }
@@ -11102,7 +11139,7 @@ function openBrowsePage(kind, genre){
   if (!bpEl.hidden && bpKind) bpScroll[bpKind] = $('bpScroll').scrollTop;
   else bpOpener = document.activeElement;
   const changed = bpKind !== kind;
-  bpKind = kind; bpFilter = '';
+  bpKind = kind; bpFilter = ''; if (changed) bpOpenRegion = null;
   bpOpenGenre = kind === 'genre' && genre && FM_GENRES[genre] ? genre : null;
   $('bpTitle').textContent = BP_KINDS[kind].title;
   $('bpLead').textContent = BP_KINDS[kind].lead;
@@ -27220,6 +27257,7 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
   { version: 589, date: '2026-12-12', items: [
+    'Browse by region now goes from big to small: pick Africa, North America, Latin America & Caribbean, Asia, Europe, the Middle East or Oceania, then a country (more than 50 places in all). The search box finds any country.',
     'Radio is its own page now, with the live station map, a Live radio banner and Radio stations lists. Browse by region goes back to a plain list of regions for artists.',
     'Radio now has its own tile near the top of Home: one tap opens the radio map and stations.',
     'Radio: the stations you save follow you to your other devices when you are signed in, and removing one removes it everywhere.',
