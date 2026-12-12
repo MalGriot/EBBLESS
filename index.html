@@ -1627,7 +1627,7 @@ body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#r
 .rm-here{margin:0 0 22px}
 .rm-here h2{font-size:18px;font-weight:700;margin:0 0 10px;color:var(--text)}
 .rm-here ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.rm-here li>button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:14.5px;cursor:pointer;overflow-wrap:anywhere}
+.rm-here li:not(.rs-li)>button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:14.5px;cursor:pointer;overflow-wrap:anywhere}
 .rm-here li button small{display:block;color:var(--faint);font-size:12.5px;margin-top:2px}
 .rm-here li button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .rm-wrap .maplibregl-ctrl-attrib,.rm-wrap .maplibregl-ctrl-attrib.maplibregl-compact{background:rgba(24,24,24,.94)!important;color:#c9c9c9!important}
@@ -27117,6 +27117,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 587, date: '2026-12-12', items: [
+    'Radio: station rows in lists are back to normal size, with the station name filling the row and small play and save buttons on the right.',
+  ] },
   { version: 586, date: '2026-12-12', items: [
     'Radio map: a dice button tunes to a random station anywhere and flies the map there. A target button drops the pin where you are (it asks your device for its location only when you press it).',
     'Open a music link in the app and EBBLESS greets you first: the logo and "Playing from Apple Music in EBBLESS" while the song is found.',
