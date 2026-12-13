@@ -12967,7 +12967,7 @@ Add entries in this shape:
 - **Notes:** Built on agent/browse-pages (merged in); only calls openBrowsePage, openBring, openMusicMap and the existing upload button. No network calls, one-shot transform/opacity entrance only. "Returning" means songs played or listening history, because every profile is seeded with starter playlists. No Surprise me or This is playlists exist, so none added. Cache v540.
 
 ### station-page: radio station page, saved stations, player branding, place search
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** Owner: clicking a radio station should open its own page with robust info and a play-instantly button; stations should show (with their branding) in the player and footer player and be savable to the library; the map search should also find locations. Station page laid out like the artist page (rounded tinted cover with the logo or a drawn initials tile, name over it, round play button on its edge; footer stays visible), then Save, Songs from here, Show on map, and sections: Place (street-level through a reverse lookup, else state and country), Genres (specific: generic tags dropped, tags folded into longer ones), Language, Website, stations nearby. No votes, listens, audio or stream-check rows. Saved stations show as a Radio row at the top of Library. Live radio now shows the station logo in the player, flow view, footer player and lock screen, and the footer player appears while a station plays. Search finds places from the map's own index (countries and regions built from the station snapshot) and, on Enter or "Find on the map", any place through OpenStreetMap Nominatim.
 - **Touches:** index.html (region map, Library, player), sw.js
