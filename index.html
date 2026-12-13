@@ -1304,11 +1304,11 @@ html.reduce-motion .lib-grid:not(.is-list) .lib-card .info .name{display:block;w
 #browsePage{position:fixed;inset:0;z-index:54;background:var(--bg);display:flex;flex-direction:column}
 #browsePage[hidden]{display:none}
 /* the footer nav and the footer player stay visible and tappable: these pages and the artists window stop above them (like #503) */
-body:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#rsPage,#findMusic){bottom:57px}
-body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#rsPage,#findMusic){bottom:55px}
+body:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#rsPage,#findMusic,#bringMusic,#musicMap){bottom:57px}
+body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#rsPage,#findMusic,#bringMusic,#musicMap){bottom:55px}
 @media (max-width:859.98px){
-  body:not(.split-desktop) :is(#browsePage,#addSongsPage,#rsPage,#findMusic){bottom:calc(var(--nav-h) + var(--safe-b))}
-  body:not(.split-desktop):has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#rsPage,#findMusic){bottom:calc(57px + var(--nav-h) + var(--safe-b))}
+  body:not(.split-desktop) :is(#browsePage,#addSongsPage,#rsPage,#findMusic,#bringMusic,#musicMap){bottom:calc(var(--nav-h) + var(--safe-b))}
+  body:not(.split-desktop):has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#rsPage,#findMusic,#bringMusic,#musicMap){bottom:calc(57px + var(--nav-h) + var(--safe-b))}
   body:not(.split-desktop) :is(.bp-scroll,.fm-scroll){padding-bottom:20px}
 }
 .bp-head{flex:none;display:flex;align-items:center;gap:8px;padding:10px 14px;padding-top:calc(10px + var(--safe-t))}
@@ -1744,10 +1744,9 @@ body.is-live-radio .seek-row>.live-tag{display:block;flex:1;text-align:center;fo
 .mm-center-more svg{width:16px;height:16px}
 .mm-menu{min-width:220px}
 .mm-menu-head{padding:8px 12px 6px;font-size:12.5px;font-weight:700;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
-/* the player bar stays on top of the map, at the very bottom (the nav is covered) */
-body:has(#musicMap:not([hidden])) #mini-bar{z-index:56;bottom:0}
+/* the map stops above the footer player and the nav, like the other Home pages (see the #browsePage rules) */
 body.split-desktop:has(#musicMap:not([hidden])) #mini-bar:not([hidden]){display:flex!important}   /* the map covers the desktop player column */
-body:has(#musicMap:not([hidden])) #match-status{z-index:56;bottom:0}   /* song-matching progress from the map's actions stays visible */
+body:has(#musicMap:not([hidden])) #match-status{z-index:56}   /* song-matching progress from the map's actions stays visible */
 body:has(#musicMap:not([hidden])):has(#mini-bar:not([hidden])) .mm-foot{padding-bottom:calc(64px + var(--safe-b))}
 @media (prefers-reduced-motion:reduce){.mm-node,.mm-center{transition:none}}
 @media (orientation:landscape) and (max-height:480px){.fm-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.fm-artist-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -13497,6 +13496,22 @@ function hubRestore(){
   const o = hubOpener; hubOpener = null;
   if (o && o.isConnected) try { o.focus({ preventScroll: true }); } catch(e){}
 }
+function hubPageOpen(){ return !!hubCurrent() || rsOpenNow() || !!(fmEl && !fmEl.hidden); }
+// close every Home page silently (focus stays where the tap was); true if any was open
+function closeHubPages(){
+  if (!hubPageOpen()) return false;
+  asOpener = null; bpOpener = null; hubOpener = null;
+  hubSwapping = true;
+  try {
+    if (rsOpenNow()) rsClose();
+    if (fmEl && !fmEl.hidden) closeFindMusic();
+    if (asEl && !asEl.hidden) closeAddSongsPage();
+    if (bringEl && !bringEl.hidden) closeBring();
+    if (musicMapOpen()) closeMusicMap();
+    if (bpEl && !bpEl.hidden) closeBrowsePage(true);
+  } finally { hubSwapping = false; }
+  return true;
+}
 function hubGo(key){
   const cur = hubCurrent();
   if (key === cur) return;
@@ -14947,13 +14962,18 @@ window.addEventListener('popstate', () => {
 function updateMiniBarVisibility(){
   const hasTrack = currentTrack() !== null || !!liveSt;   // live radio gets the footer player too
   if (!hasTrack){ document.body.classList.remove('pod-playing'); syncIosPodSkip(false); }
-  const showMini = hasTrack && (state.currentView !== 'player' || state.queueOpen || importOverlay.classList.contains('is-open') || musicMapOpen());
+  const showMini = hasTrack && (state.currentView !== 'player' || state.queueOpen || importOverlay.classList.contains('is-open') || musicMapOpen() || hubPageOpen());
   miniBar.hidden = !showMini;
   if (showMini) miniBar.setAttribute('data-shown', '1'); else miniBar.removeAttribute('data-shown');
 }
 
+// a Home page (Add songs, browse, Radio station, Import, Music map, Find music) opening or closing re-checks the footer player
+new MutationObserver((ms) => { if (ms.some(m => /^(addSongsPage|browsePage|bringMusic|musicMap|rsPage|findMusic)$/.test(m.target.id))) updateMiniBarVisibility(); })
+  .observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
 document.querySelectorAll('#topnav .nav-btn[data-view], #bottom-nav button[data-view]').forEach(btn => {
   btn.addEventListener('click', () => {
+    const hadPage = closeHubPages();   // the footer nav works from every Home page: it closes the page first
+    if (hadPage && btn.dataset.view === 'home' && state.currentView === 'home'){ updateMiniBarVisibility(); return; }
     // Split-desktop phase 1 (panel-slide fullscreen, issue #227): Library
     // slides its drawer in/out and stays in fullscreen.
     if (btn.dataset.view === 'library' && deskFsPhase1()){ toggleDesktopFsLib(); return; }
@@ -14994,6 +15014,7 @@ document.querySelectorAll('#topnav .nav-btn[data-view], #bottom-nav button[data-
   });
 })();
 document.querySelectorAll('[data-action="toggle-queue"]').forEach(btn => btn.addEventListener('click', () => {
+  closeHubPages();
   // mobile/tablet: the queue slides up over fullscreen instead of leaving it
   if (!document.body.classList.contains('split-desktop') &&
       (state.flowOpen || lyricsFsLayer.classList.contains('is-open'))){
@@ -27365,6 +27386,7 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 const WHATS_NEW = [
   { version: 592, date: '2026-12-13', items: [
     'Home pages: a strip of chips at the top of Add songs, Genre, Region, Vibe, Radio, Import and Music map jumps to any of the others in one tap. Back still returns to Home. Back on Import also closes it now instead of leaving it over the player.',
+    'Footer: the footer nav and the footer player now work from every Home page, including a radio station page, Import and Music map. Tapping Player or the footer player closes the page and returns to the player, and the footer player stays visible while those pages are open.',
   ] },
   { version: 591, date: '2026-12-13', items: [
     'Keyboard: the Z key is gone. It went back to the previous look, which turned out to be more confusing than useful. Keys 1 to 5 still switch looks.',
@@ -46399,7 +46421,7 @@ flowExitBtn.addEventListener('click', exitFlowToMain);
 /* =========================================================================
    MINI BAR TAP -> OPEN PLAYER
    ========================================================================= */
-miniBar.addEventListener('click', () => { closeMusicMap(); setView('player'); });
+miniBar.addEventListener('click', () => { closeHubPages(); setView('player'); });
 
 /* =========================================================================
    INIT
