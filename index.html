@@ -27280,6 +27280,7 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
   { version: 589, date: '2026-12-12', items: [
+    'Keyboard: when pressing 5 brings up the list of links for a song with no video yet, pressing 5, H or Esc closes it and takes you back to the player.',
     'Browse by region now goes from big to small: pick Africa, North America, Latin America & Caribbean, Asia, Europe, the Middle East or Oceania, then a country (more than 50 places in all), or tap All of that part of the world. Scenes (cities like Atlanta, Lagos, London and Seoul) are an extra shortcut, never the only way in. The search box finds any country or city.',
     'Radio is its own page now, with the live station map, a Live radio banner and Radio stations lists. Browse by region goes back to a plain list of regions for artists.',
     'Radio now has its own tile near the top of Home: one tap opens the radio map and stations.',
@@ -40933,6 +40934,11 @@ document.addEventListener('keydown', (e) => {
   // to silently kill every shortcut (Geethub #467).
   const nonText = t && t.tagName === 'INPUT' && /^(range|checkbox|radio|button|submit|reset|file|color|image)$/i.test(t.type);
   const isTyping = t && !nonText && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+  // The link list the Video tab (5) opens when a song has no official video yet: 5, H and Esc close it and land on the player
+  // (Esc also works while the list's search box has focus). Other import screens keep their own keys.
+  if (importOverlay.classList.contains('is-open') && importStage.querySelector('.pick-x') && (e.key === 'Escape' || (!isTyping && (e.key === '5' || e.key === 'h' || e.key === 'H')))){
+    e.preventDefault(); closeImportOverlay(); setView('player'); return;
+  }
   if (isTyping) return;
   // #849: the region map owns its keys (arrows move it, plus and minus zoom it): the app's shortcuts must not
   // also fire, or moving or zooming the map while a station plays skipped to the next song
