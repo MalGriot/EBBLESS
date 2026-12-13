@@ -574,7 +574,7 @@ video.lib-bg-video.is-playing{opacity:1}
 #view-home .hm-map b{display:block;font-size:17px}
 #view-home .hm-map span{font-size:12.5px;opacity:.85}
 /* Radio tile on Home: opens the radio map and stations (static, no animation) */
-#view-home .hm-radio{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border-radius:16px;color:#fff;text-align:left;cursor:pointer;background:linear-gradient(120deg,#c2571f,#6b1d3f);border:0;font:inherit}
+#view-home .hm-radio{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border-radius:16px;color:#fff;text-align:left;cursor:pointer;background:linear-gradient(120deg,rgba(194,87,31,.66),rgba(107,29,63,.84)),url(brand/assets/liquid/liquid-1.jpg) center/cover,linear-gradient(120deg,#c2571f,#6b1d3f);border:0;font:inherit}
 #view-home .hm-radio svg{flex:none;width:34px;height:34px}
 #view-home .hm-radio b{display:block;font-size:19px}
 #view-home .hm-radio span{font-size:12.5px;opacity:.9}
@@ -1304,16 +1304,22 @@ html.reduce-motion .lib-grid:not(.is-list) .lib-card .info .name{display:block;w
 #browsePage{position:fixed;inset:0;z-index:54;background:var(--bg);display:flex;flex-direction:column}
 #browsePage[hidden]{display:none}
 /* the footer nav and the footer player stay visible and tappable: these pages and the artists window stop above them (like #503) */
-body:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#rsPage,#findMusic){bottom:57px}
-body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#rsPage,#findMusic){bottom:55px}
+body:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#rsPage,#findMusic,#bringMusic,#musicMap){bottom:57px}
+body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#rsPage,#findMusic,#bringMusic,#musicMap){bottom:55px}
 @media (max-width:859.98px){
-  body:not(.split-desktop) :is(#browsePage,#addSongsPage,#rsPage,#findMusic){bottom:calc(var(--nav-h) + var(--safe-b))}
-  body:not(.split-desktop):has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#rsPage,#findMusic){bottom:calc(57px + var(--nav-h) + var(--safe-b))}
+  body:not(.split-desktop) :is(#browsePage,#addSongsPage,#rsPage,#findMusic,#bringMusic,#musicMap){bottom:calc(var(--nav-h) + var(--safe-b))}
+  body:not(.split-desktop):has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#rsPage,#findMusic,#bringMusic,#musicMap){bottom:calc(57px + var(--nav-h) + var(--safe-b))}
   body:not(.split-desktop) :is(.bp-scroll,.fm-scroll){padding-bottom:20px}
 }
 .bp-head{flex:none;display:flex;align-items:center;gap:8px;padding:10px 14px;padding-top:calc(10px + var(--safe-t))}
 .bp-title{font-size:26px;font-weight:800;letter-spacing:-.4px;margin:0;color:var(--text);min-width:0;overflow-wrap:anywhere}
 .bp-title:focus{outline:none}
+.hub-nav{flex:none;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 14px 10px;-webkit-overflow-scrolling:touch}
+.hub-nav::-webkit-scrollbar{display:none}
+.hub-chip{font:inherit;font-size:13.5px;font-weight:600;flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;min-height:36px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border);color:var(--text);cursor:pointer;white-space:nowrap}
+.hub-chip:hover{background:var(--panel-3)}
+.hub-chip[aria-current="page"]{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+@media (min-width:900px){.hub-nav{width:100%;max-width:900px;margin:0 auto;box-sizing:border-box;padding:0 16px 10px}}
 .bp-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:4px 16px calc(28px + var(--safe-b))}
 .bp-inner{max-width:900px;margin:0 auto}
 .bp-lead{margin:0 2px 14px;font-size:14px;line-height:1.45;color:var(--faint)}
@@ -1345,12 +1351,12 @@ body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#r
 .bp-subs{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px;padding:0 0 6px}
 .bp-subs-head{flex-basis:100%;margin:8px 0 0;font-size:13px;color:var(--faint)}
 .bp-sub-all{font-weight:700}
-.bp-sub,.bp-tempo{min-height:40px;padding:8px 14px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border);color:var(--text);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
+.bp-sub,.bp-tempo{min-height:40px;padding:8px 14px;border-radius:999px;background:linear-gradient(color-mix(in srgb,var(--panel-2) 86%,transparent),color-mix(in srgb,var(--panel-2) 86%,transparent)),url(brand/assets/liquid/liquid-4.jpg) center/cover,var(--panel-2);border:1px solid var(--border);color:var(--text);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
 .bp-tempos{display:flex;flex-wrap:wrap;gap:8px}
 .bp-tempo[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#151107)}
-.bp-vibe{padding:18px;border-radius:20px;background:linear-gradient(135deg,rgba(190,70,120,.30),rgba(60,90,170,.26));border:1px solid rgba(255,255,255,.08);margin:0 0 24px}
+.bp-vibe{padding:18px;border-radius:20px;background:linear-gradient(135deg,rgba(110,35,75,.82),rgba(30,45,105,.86)),url(brand/assets/liquid/liquid-5.jpg) center/cover,linear-gradient(135deg,rgba(190,70,120,.30),rgba(60,90,170,.26));border:1px solid rgba(255,255,255,.08);margin:0 0 24px}
 .bp-vibe h2{font-size:20px;font-weight:800;margin:0 0 4px;color:var(--text)}
-.bp-vibe p{margin:0 0 12px;font-size:13.5px;color:var(--faint)}
+.bp-vibe p{margin:0 0 12px;font-size:13.5px;color:rgba(255,255,255,.82)}
 .bp-vibe form{display:flex;gap:8px}
 .bp-vibe input{flex:1;min-width:0;font:inherit;font-size:16px;padding:12px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.32);color:var(--text);outline:none}
 .bp-vibe input:focus{border-color:var(--accent)}
@@ -1455,7 +1461,7 @@ body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#r
 .bp-seg button{min-height:36px;padding:0 20px;border-radius:999px;border:0;background:transparent;color:var(--faint);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 .bp-seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent,#151107)}
 .bp-seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.gm-wrap{position:relative;height:clamp(420px,calc(100vh - 300px),860px);height:clamp(420px,calc(100dvh - 300px),860px);border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--panel-2) 55%,transparent);border:1px solid var(--border)}
+.gm-wrap{position:relative;height:clamp(420px,calc(100vh - 300px),860px);height:clamp(420px,calc(100dvh - 300px),860px);border-radius:20px;overflow:hidden;background:linear-gradient(color-mix(in srgb,var(--bg) 80%,transparent),color-mix(in srgb,var(--bg) 80%,transparent)),url(brand/assets/liquid/liquid-3.jpg) center/cover,color-mix(in srgb,var(--panel-2) 55%,transparent);border:1px solid var(--border)}
 .gm-stage{position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;cursor:grab}
 .gm-stage:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
 .gm-note{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:14px;pointer-events:none}
@@ -1673,6 +1679,14 @@ body.is-live-radio .seek-row>.live-tag{display:block;flex:1;text-align:center;fo
 .as-l{font-size:13px;line-height:1.35;opacity:.9;overflow-wrap:anywhere}
 .as-c1{--c1:#d9622b;--c2:#7a1f3d}.as-c2{--c1:#2e8f8a;--c2:#12365a}.as-c3{--c1:#7b4fd1;--c2:#2a1d5c}
 .as-c4{--c1:#c9a227;--c2:#7a4a12}.as-c5{--c1:#c2417a;--c2:#4e1536}.as-c6{--c1:#3a8f4f;--c2:#15432c}
+/* the big colourful tiles: liquid marbling art (Pexels, brand/assets/liquid) under each tile's own colour. Static background, no animation. */
+.as-c1,.bp-grid>.bp-card:nth-of-type(6n+1),.bp-card.c1{--art:url(brand/assets/liquid/liquid-1.jpg)}
+.as-c2,.bp-grid>.bp-card:nth-of-type(6n+2),.bp-card.c2{--art:url(brand/assets/liquid/liquid-2.jpg)}
+.as-c3,.bp-grid>.bp-card:nth-of-type(6n+3),.bp-card.c3{--art:url(brand/assets/liquid/liquid-3.jpg)}
+.as-c4,.bp-grid>.bp-card:nth-of-type(6n+4),.bp-card.c4{--art:url(brand/assets/liquid/liquid-4.jpg)}
+.as-c5,.bp-grid>.bp-card:nth-of-type(6n+5),.bp-card.c5{--art:url(brand/assets/liquid/liquid-5.jpg)}
+.as-c6,.bp-grid>.bp-card:nth-of-type(6n),.bp-card.c6{--art:url(brand/assets/liquid/liquid-6.jpg)}
+.as-card,.bp-card,.bp-card.is-wide{background:linear-gradient(130deg,color-mix(in srgb,var(--c1,#6b4fbb) 66%,transparent),color-mix(in srgb,var(--c2,#2a1d5c) 84%,transparent)),var(--art,none) center/cover,linear-gradient(130deg,var(--c1,#6b4fbb),var(--c2,#2a1d5c))}
 .as-hero{flex-wrap:wrap;min-height:128px;padding:20px 18px;margin-top:12px}
 .as-grid .as-hero{margin-top:0;grid-column:1/-1}
 .as-hero .as-ic{width:34px;height:34px;padding:11px}
@@ -1738,10 +1752,9 @@ body.is-live-radio .seek-row>.live-tag{display:block;flex:1;text-align:center;fo
 .mm-center-more svg{width:16px;height:16px}
 .mm-menu{min-width:220px}
 .mm-menu-head{padding:8px 12px 6px;font-size:12.5px;font-weight:700;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
-/* the player bar stays on top of the map, at the very bottom (the nav is covered) */
-body:has(#musicMap:not([hidden])) #mini-bar{z-index:56;bottom:0}
+/* the map stops above the footer player and the nav, like the other Home pages (see the #browsePage rules) */
 body.split-desktop:has(#musicMap:not([hidden])) #mini-bar:not([hidden]){display:flex!important}   /* the map covers the desktop player column */
-body:has(#musicMap:not([hidden])) #match-status{z-index:56;bottom:0}   /* song-matching progress from the map's actions stays visible */
+body:has(#musicMap:not([hidden])) #match-status{z-index:56}   /* song-matching progress from the map's actions stays visible */
 body:has(#musicMap:not([hidden])):has(#mini-bar:not([hidden])) .mm-foot{padding-bottom:calc(64px + var(--safe-b))}
 @media (prefers-reduced-motion:reduce){.mm-node,.mm-center{transition:none}}
 @media (orientation:landscape) and (max-height:480px){.fm-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.fm-artist-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -1766,6 +1779,8 @@ body:has(#musicMap:not([hidden])):has(#mini-bar:not([hidden])) .mm-foot{padding-
 .import-stage:has(.search-results) .search-results{flex:1 1 auto;min-height:0;max-height:none}
 .import-stage:has(.search-results) .step{padding:0 30px}
 #import-overlay:has(.pick-x) .close{display:none}
+/* the link list the Video tab opens: liquid art, very faint behind the page colour */
+#import-overlay:has(.pick-x){background:linear-gradient(color-mix(in srgb,var(--bg) 93%,transparent),color-mix(in srgb,var(--bg) 93%,transparent)),url(brand/assets/liquid/liquid-2.jpg) center/cover,var(--bg)}
 .pick-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:0;background:none;color:var(--faint);display:flex;align-items:center;justify-content:center;z-index:2}
 .pick-x svg{width:18px;height:18px}
 .vibe-share{position:absolute;top:8px;left:8px;width:32px;height:32px;border-radius:50%;border:0;background:none;color:var(--faint);display:flex;align-items:center;justify-content:center;z-index:2}
@@ -11001,7 +11016,7 @@ function bpBuild(){
   bpEl.setAttribute('aria-modal', 'true');
   bpEl.setAttribute('aria-labelledby', 'bpTitle');
   bpEl.innerHTML =
-    '<div class="bp-head"><button type="button" class="fm-back" id="bpBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><h1 class="bp-title" id="bpTitle" tabindex="-1"></h1></div>' +
+    '<div class="bp-head"><button type="button" class="fm-back" id="bpBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><h1 class="bp-title" id="bpTitle" tabindex="-1"></h1></div>' + hubNav('') +
     '<div class="bp-scroll" id="bpScroll"><div class="bp-inner"><p class="bp-lead" id="bpLead"></p><div id="bpTop"></div><div id="bpList"></div></div></div>';
   document.body.appendChild(bpEl);
   $('bpBack').addEventListener('click', closeBrowsePage);
@@ -11170,6 +11185,7 @@ function openBrowsePage(kind, genre){
   bpEl.hidden = false;
   $('bpScroll').scrollTop = bpOpenGenre ? 0 : (bpScroll[kind] || 0);
   if (bpOpenGenre){ const c = $('bpList').querySelector('.bp-card[aria-expanded="true"]'); if (c) c.scrollIntoView({ block: 'start' }); }
+  hubSync(bpEl.querySelector('.hub-nav'), kind);
   $('bpTitle').focus({ preventScroll: true });
   statsFeature('browse_' + kind);
 }
@@ -13454,13 +13470,97 @@ function renderAddSongsBlock(body, mk, hasLibrary){
   sec.appendChild(more);
   body.appendChild(sec);
 }
+/* =========================================================================
+   HUB MINI-NAV: one chip strip on every Home subpage (Add songs, the browse
+   pages, Import, Music map). A chip swaps the current page for the target, so
+   Back and Esc still return to Home in one step. Solid fills, no animation.
+   ========================================================================= */
+const HUB_ITEMS = [['add', 'Add songs'], ['genre', 'Genre'], ['region', 'Region'], ['vibe', 'Vibe'], ['radio', 'Radio'], ['import', 'Import'], ['map', 'Music map']];
+const HUB_IC = Object.assign({
+  add: '<path d="M12 5v14M5 12h14"/>',
+  radio: '<rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M7 8l10-5"/><circle cx="16" cy="14" r="2.6"/><path d="M6.5 12.5h4M6.5 15.5h4"/>'
+}, AS_IC);
+let hubOpener = null, hubSwapping = false;
+function hubNav(cur){
+  return '<nav class="hub-nav" aria-label="Pages">' + HUB_ITEMS.map(([k, t]) =>
+    '<button type="button" class="hub-chip" data-hub="' + k + '"' + (k === cur ? ' aria-current="page"' : '') + '>' +
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + HUB_IC[k] + '</svg>' + t + '</button>').join('') + '</nav>';
+}
+function hubSync(nav, cur){
+  if (!nav) return;
+  nav.querySelectorAll('.hub-chip').forEach(c => { if (c.dataset.hub === cur) c.setAttribute('aria-current', 'page'); else c.removeAttribute('aria-current'); });
+  const c = nav.querySelector('.hub-chip[aria-current="page"]');
+  if (c && c.scrollIntoView) try { c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch(e){}
+}
+// which hub page is showing now ('' when none)
+function hubCurrent(){
+  if (musicMapOpen()) return 'map';
+  if (bringEl && !bringEl.hidden) return 'import';
+  if (bpEl && !bpEl.hidden) return bpKind;
+  if (asEl && !asEl.hidden) return 'add';
+  return '';
+}
+// the last hub page closed: focus goes back to the Home tile that started the trip
+function hubRestore(){
+  if (hubSwapping || hubCurrent()) return;
+  const o = hubOpener; hubOpener = null;
+  if (o && o.isConnected) try { o.focus({ preventScroll: true }); } catch(e){}
+}
+function hubPageOpen(){ return !!hubCurrent() || rsOpenNow() || !!(fmEl && !fmEl.hidden); }
+// close every Home page silently (focus stays where the tap was); true if any was open
+function closeHubPages(){
+  if (!hubPageOpen()) return false;
+  asOpener = null; bpOpener = null; hubOpener = null;
+  hubSwapping = true;
+  try {
+    if (rsOpenNow()) rsClose();
+    if (fmEl && !fmEl.hidden) closeFindMusic();
+    if (asEl && !asEl.hidden) closeAddSongsPage();
+    if (bringEl && !bringEl.hidden) closeBring();
+    if (musicMapOpen()) closeMusicMap();
+    if (bpEl && !bpEl.hidden) closeBrowsePage(true);
+  } finally { hubSwapping = false; }
+  return true;
+}
+function hubGo(key){
+  const cur = hubCurrent();
+  if (key === cur) return;
+  const op = (asEl && !asEl.hidden && asOpener) || (bpEl && !bpEl.hidden && bpOpener) || hubOpener || null;
+  asOpener = null; bpOpener = null; hubOpener = null;
+  hubSwapping = true;
+  try {
+    if (asEl && !asEl.hidden) closeAddSongsPage();
+    if (bringEl && !bringEl.hidden) closeBring();
+    if (musicMapOpen()) closeMusicMap();
+    if (rsOpenNow()) rsClose();
+    if (fmEl && !fmEl.hidden) closeFindMusic();
+    const toBrowse = !!BP_KINDS[key];
+    if (bpEl && !bpEl.hidden && !toBrowse) closeBrowsePage(true);
+    if (key === 'add') openAddSongsPage();
+    else if (toBrowse) openBrowsePage(key);
+    else if (key === 'import') openBring();
+    else if (key === 'map') AS_TILES.map.go();
+  } finally { hubSwapping = false; }
+  hubOpener = op;
+  if (asEl && !asEl.hidden) asOpener = op;
+  if (bpEl && !bpEl.hidden) bpOpener = op;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('.hub-chip');
+  if (b) hubGo(b.dataset.hub);
+});
+document.addEventListener('keydown', (e) => {
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || !e.target.classList || !e.target.classList.contains('hub-chip')) return;
+  const chips = Array.from(e.target.parentNode.children), i = chips.indexOf(e.target) + (e.key === 'ArrowRight' ? 1 : -1);
+  if (chips[i]){ e.preventDefault(); chips[i].focus(); }
+});
 let asEl = null, asOpener = null, asLastEl = null;
 function asBuild(){
   asEl = document.createElement('div');
   asEl.id = 'addSongsPage'; asEl.hidden = true;
   asEl.setAttribute('role', 'dialog'); asEl.setAttribute('aria-modal', 'true'); asEl.setAttribute('aria-labelledby', 'asTitle');
   asEl.innerHTML =
-    '<div class="bp-head"><button type="button" class="fm-back" id="asBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><h1 class="bp-title" id="asTitle" tabindex="-1">Add songs</h1></div>' +
+    '<div class="bp-head"><button type="button" class="fm-back" id="asBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><h1 class="bp-title" id="asTitle" tabindex="-1">Add songs</h1></div>' + hubNav('add') +
     '<div class="bp-scroll" id="asScroll"><div class="bp-inner"><p class="bp-lead">Every way to get songs into EBBLESS, in one place.</p><div id="asList"></div></div></div>';
   document.body.appendChild(asEl);
   $('asBack').addEventListener('click', closeAddSongsPage);
@@ -13485,6 +13585,7 @@ function openAddSongsPage(){
   asEl.hidden = false;
   asEl.classList.remove('as-in'); void asEl.offsetWidth; asEl.classList.add('as-in');
   $('asScroll').scrollTop = 0;
+  hubSync(asEl.querySelector('.hub-nav'), 'add');
   $('asTitle').focus({ preventScroll: true });
   statsFeature('add_songs_page');
 }
@@ -13522,7 +13623,7 @@ function bringBuild(){
   bringEl.hidden = true;
   bringEl.setAttribute('role', 'dialog');
   bringEl.setAttribute('aria-label', 'Import your music');
-  bringEl.innerHTML = '<div class="fm-head"><button type="button" class="fm-back" id="bmBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><div class="fm-title" id="bmTitle">Import your music</div></div><div class="bm-scroll" id="bmScroll"></div>';
+  bringEl.innerHTML = '<div class="fm-head"><button type="button" class="fm-back" id="bmBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><div class="fm-title" id="bmTitle">Import your music</div></div>' + hubNav('import') + '<div class="bm-scroll" id="bmScroll"></div>';
   document.body.appendChild(bringEl);
   $('bmBack').addEventListener('click', () => { if (bringView !== 'home'){ bringView = 'home'; bringRender(); } else closeBring(); });
   bringEl.addEventListener('click', (e) => {
@@ -13538,6 +13639,10 @@ function bringBuild(){
     else if (k === 'spfile'){ const f = $('bmFile'); if (f) f.click(); }
     else if (k === 'sptester'){ closeBring(); fmOpenForPicker(); Promise.resolve(spotifyLoadMusic()).then(() => { if (!fmPicker && fmFromBring && fmEl && !fmEl.hidden){ closeFindMusic(); openBring('spotify'); } }); }
     else if (k === 'remind'){ try { localStorage.removeItem('ebbless:bringMute'); } catch(e){} showToast('We will remind you now and then'); bringRender(); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || bringEl.hidden || (fmEl && !fmEl.hidden) || importOverlay.classList.contains('is-open')) return;
+    e.preventDefault(); closeBring();
   });
   bringEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'bmUser'){ e.preventDefault(); bringLastfmGo(e.target.value); } });
   bringEl.addEventListener('change', (e) => { if (e.target.id === 'bmFile' && e.target.files && e.target.files[0]){ const f = e.target.files[0]; e.target.value = ''; spotifyFileImport(f); } });
@@ -13601,14 +13706,16 @@ function bringRender(){
 }
 function openBring(view){
   if (!bringEl) bringBuild();
+  if (!hubSwapping && !hubCurrent()) hubOpener = document.activeElement;
   bringView = view || 'home';
   bringEl.hidden = false;
+  hubSync(bringEl.querySelector('.hub-nav'), 'import');
   bringRender();
   bringStoreSet('ebbless:bringNudgeAt', String(Date.now()));
   hideBringNudge();
   statsFeature('bring_music');
 }
-function closeBring(){ if (bringEl) bringEl.hidden = true; }
+function closeBring(){ if (bringEl){ const was = !bringEl.hidden; bringEl.hidden = true; if (was) hubRestore(); } }
 function fmOpenForPicker(){ if (!fmEl) fmBuild(); fmFromBring = true; fmEl.hidden = false; }
 
 
@@ -14815,6 +14922,7 @@ function closeTopOverlay(){
     [() => playHistOpen, closePlayHistory],
     [() => !!fmEl && !fmEl.hidden, closeFindMusic],
     [() => rmSheetOpen(), rmCloseSheet],
+    [() => !!bringEl && !bringEl.hidden, closeBring],
     [() => !!bpEl && !bpEl.hidden, closeBrowsePage],
     [() => !!asEl && !asEl.hidden, closeAddSongsPage],
   ];
@@ -14864,13 +14972,18 @@ window.addEventListener('popstate', () => {
 function updateMiniBarVisibility(){
   const hasTrack = currentTrack() !== null || !!liveSt;   // live radio gets the footer player too
   if (!hasTrack){ document.body.classList.remove('pod-playing'); syncIosPodSkip(false); }
-  const showMini = hasTrack && (state.currentView !== 'player' || state.queueOpen || importOverlay.classList.contains('is-open') || musicMapOpen());
+  const showMini = hasTrack && (state.currentView !== 'player' || state.queueOpen || importOverlay.classList.contains('is-open') || musicMapOpen() || hubPageOpen());
   miniBar.hidden = !showMini;
   if (showMini) miniBar.setAttribute('data-shown', '1'); else miniBar.removeAttribute('data-shown');
 }
 
+// a Home page (Add songs, browse, Radio station, Import, Music map, Find music) opening or closing re-checks the footer player
+new MutationObserver((ms) => { if (ms.some(m => /^(addSongsPage|browsePage|bringMusic|musicMap|rsPage|findMusic)$/.test(m.target.id))) updateMiniBarVisibility(); })
+  .observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
 document.querySelectorAll('#topnav .nav-btn[data-view], #bottom-nav button[data-view]').forEach(btn => {
   btn.addEventListener('click', () => {
+    const hadPage = closeHubPages();   // the footer nav works from every Home page: it closes the page first
+    if (hadPage && btn.dataset.view === 'home' && state.currentView === 'home'){ updateMiniBarVisibility(); return; }
     // Split-desktop phase 1 (panel-slide fullscreen, issue #227): Library
     // slides its drawer in/out and stays in fullscreen.
     if (btn.dataset.view === 'library' && deskFsPhase1()){ toggleDesktopFsLib(); return; }
@@ -14911,6 +15024,7 @@ document.querySelectorAll('#topnav .nav-btn[data-view], #bottom-nav button[data-
   });
 })();
 document.querySelectorAll('[data-action="toggle-queue"]').forEach(btn => btn.addEventListener('click', () => {
+  closeHubPages();
   // mobile/tablet: the queue slides up over fullscreen instead of leaving it
   if (!document.body.classList.contains('split-desktop') &&
       (state.flowOpen || lyricsFsLayer.classList.contains('is-open'))){
@@ -18335,6 +18449,7 @@ function mmBuild(){
   mmEl.innerHTML =
     '<div class="fm-head"><button type="button" class="fm-back" id="mmBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><div class="fm-title">Music map</div>' +
       '<input id="mmSearch" class="mm-search" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Go to an artist" aria-label="Go to an artist"></div>' +
+    hubNav('map') +
     '<div class="mm-stage" id="mmStage"></div>' +
     '<div class="mm-foot"><div class="mm-trail" id="mmTrail"></div><div class="mm-credit">Data from <a href="https://www.last.fm" target="_blank" rel="noopener">Last.fm</a></div></div>';
   document.body.appendChild(mmEl);
@@ -18504,6 +18619,7 @@ function openMusicMap(rawName){
   if (!rawName){ const ct = currentTrack(); rawName = ct && ct.artist; }   // #763: no artist given = the playing one
   const name = splitArtistNames(rawName || '')[0];
   if (!mmEl) mmBuild();
+  if (!hubSwapping && !hubCurrent()) hubOpener = document.activeElement;
   closeTrackCtxMenu();
   leaveFullscreen(true);
   // back on the artist the map was last left on: the trail picks up where it was
@@ -18513,6 +18629,7 @@ function openMusicMap(rawName){
   $('mmStage').innerHTML = '';
   if (!name){ mmTrail = []; mmRenderTrail(); $('mmStage').innerHTML = '<div class="mm-center"><div class="mm-center-name">Pick an artist</div><div class="mm-note">Type a name above to start your map.</div></div>'; }
   mmEl.hidden = false;
+  hubSync(mmEl.querySelector('.hub-nav'), 'map');
   // covered means stopped (#487): the visualizer's canvas loop and the lyrics
   // scroll pause while the map covers them; CSS pauses the ambient and art
   vizStop(); lyricsAutoScrollStop();
@@ -18538,6 +18655,7 @@ function closeMusicMap(){
   applyVisualMode();
   updateMiniBarVisibility();
   syncHistoryBuffer();
+  hubRestore();
 }
 function mmOnKey(e){
   if (e.key !== 'Escape'){
@@ -27276,6 +27394,11 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 592, date: '2026-12-13', items: [
+    'Home pages: a strip of chips at the top of Add songs, Genre, Region, Vibe, Radio, Import and Music map jumps to any of the others in one tap. Back still returns to Home. Back on Import also closes it now instead of leaving it over the player.',
+    'Footer: the footer nav and the footer player now work from every Home page, including a radio station page, Import and Music map. Tapping Player or the footer player closes the page and returns to the player, and the footer player stays visible while those pages are open.',
+    'Look: the big colourful buttons (Import, Genre, Region, Vibe, Music map and the browse cards) now sit on liquid marbling art, tinted in each button\'s own colour. The "What\'s the vibe?" box, the Radio button on Home, the genre map, the country buttons under each region and, very faintly, the link list the Video tab opens get it too.',
+  ] },
   { version: 591, date: '2026-12-13', items: [
     'Keyboard: the Z key is gone. It went back to the previous look, which turned out to be more confusing than useful. Keys 1 to 5 still switch looks.',
   ] },
@@ -46309,7 +46432,7 @@ flowExitBtn.addEventListener('click', exitFlowToMain);
 /* =========================================================================
    MINI BAR TAP -> OPEN PLAYER
    ========================================================================= */
-miniBar.addEventListener('click', () => { closeMusicMap(); setView('player'); });
+miniBar.addEventListener('click', () => { closeHubPages(); setView('player'); });
 
 /* =========================================================================
    INIT
