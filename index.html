@@ -574,7 +574,7 @@ video.lib-bg-video.is-playing{opacity:1}
 #view-home .hm-map b{display:block;font-size:17px}
 #view-home .hm-map span{font-size:12.5px;opacity:.85}
 /* Radio tile on Home: opens the radio map and stations (static, no animation) */
-#view-home .hm-radio{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border-radius:16px;color:#fff;text-align:left;cursor:pointer;background:linear-gradient(120deg,#c2571f,#6b1d3f);border:0;font:inherit}
+#view-home .hm-radio{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border-radius:16px;color:#fff;text-align:left;cursor:pointer;background:linear-gradient(120deg,rgba(194,87,31,.66),rgba(107,29,63,.84)),url(brand/assets/liquid/liquid-1.jpg) center/cover,linear-gradient(120deg,#c2571f,#6b1d3f);border:0;font:inherit}
 #view-home .hm-radio svg{flex:none;width:34px;height:34px}
 #view-home .hm-radio b{display:block;font-size:19px}
 #view-home .hm-radio span{font-size:12.5px;opacity:.9}
@@ -1351,7 +1351,7 @@ body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#r
 .bp-subs{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px;padding:0 0 6px}
 .bp-subs-head{flex-basis:100%;margin:8px 0 0;font-size:13px;color:var(--faint)}
 .bp-sub-all{font-weight:700}
-.bp-sub,.bp-tempo{min-height:40px;padding:8px 14px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border);color:var(--text);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
+.bp-sub,.bp-tempo{min-height:40px;padding:8px 14px;border-radius:999px;background:linear-gradient(color-mix(in srgb,var(--panel-2) 86%,transparent),color-mix(in srgb,var(--panel-2) 86%,transparent)),url(brand/assets/liquid/liquid-4.jpg) center/cover,var(--panel-2);border:1px solid var(--border);color:var(--text);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
 .bp-tempos{display:flex;flex-wrap:wrap;gap:8px}
 .bp-tempo[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#151107)}
 .bp-vibe{padding:18px;border-radius:20px;background:linear-gradient(135deg,rgba(110,35,75,.82),rgba(30,45,105,.86)),url(brand/assets/liquid/liquid-5.jpg) center/cover,linear-gradient(135deg,rgba(190,70,120,.30),rgba(60,90,170,.26));border:1px solid rgba(255,255,255,.08);margin:0 0 24px}
@@ -1461,7 +1461,7 @@ body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#r
 .bp-seg button{min-height:36px;padding:0 20px;border-radius:999px;border:0;background:transparent;color:var(--faint);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 .bp-seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent,#151107)}
 .bp-seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.gm-wrap{position:relative;height:clamp(420px,calc(100vh - 300px),860px);height:clamp(420px,calc(100dvh - 300px),860px);border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--panel-2) 55%,transparent);border:1px solid var(--border)}
+.gm-wrap{position:relative;height:clamp(420px,calc(100vh - 300px),860px);height:clamp(420px,calc(100dvh - 300px),860px);border-radius:20px;overflow:hidden;background:linear-gradient(color-mix(in srgb,var(--bg) 80%,transparent),color-mix(in srgb,var(--bg) 80%,transparent)),url(brand/assets/liquid/liquid-3.jpg) center/cover,color-mix(in srgb,var(--panel-2) 55%,transparent);border:1px solid var(--border)}
 .gm-stage{position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;cursor:grab}
 .gm-stage:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
 .gm-note{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:14px;pointer-events:none}
@@ -27397,7 +27397,7 @@ const WHATS_NEW = [
   { version: 592, date: '2026-12-13', items: [
     'Home pages: a strip of chips at the top of Add songs, Genre, Region, Vibe, Radio, Import and Music map jumps to any of the others in one tap. Back still returns to Home. Back on Import also closes it now instead of leaving it over the player.',
     'Footer: the footer nav and the footer player now work from every Home page, including a radio station page, Import and Music map. Tapping Player or the footer player closes the page and returns to the player, and the footer player stays visible while those pages are open.',
-    'Look: the big colourful buttons (Import, Genre, Region, Vibe, Music map and the browse cards) now sit on liquid marbling art, tinted in each button\'s own colour. The "What\'s the vibe?" box and, very faintly, the link list the Video tab opens get it too.',
+    'Look: the big colourful buttons (Import, Genre, Region, Vibe, Music map and the browse cards) now sit on liquid marbling art, tinted in each button\'s own colour. The "What\'s the vibe?" box, the Radio button on Home, the genre map, the country buttons under each region and, very faintly, the link list the Video tab opens get it too.',
   ] },
   { version: 591, date: '2026-12-13', items: [
     'Keyboard: the Z key is gone. It went back to the previous look, which turned out to be more confusing than useful. Keys 1 to 5 still switch looks.',
