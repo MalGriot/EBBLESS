@@ -1679,6 +1679,14 @@ body.is-live-radio .seek-row>.live-tag{display:block;flex:1;text-align:center;fo
 .as-l{font-size:13px;line-height:1.35;opacity:.9;overflow-wrap:anywhere}
 .as-c1{--c1:#d9622b;--c2:#7a1f3d}.as-c2{--c1:#2e8f8a;--c2:#12365a}.as-c3{--c1:#7b4fd1;--c2:#2a1d5c}
 .as-c4{--c1:#c9a227;--c2:#7a4a12}.as-c5{--c1:#c2417a;--c2:#4e1536}.as-c6{--c1:#3a8f4f;--c2:#15432c}
+/* the big colourful tiles: liquid marbling art (Pexels, brand/assets/liquid) under each tile's own colour. Static background, no animation. */
+.as-c1,.bp-grid>.bp-card:nth-of-type(6n+1),.bp-card.c1{--art:url(brand/assets/liquid/liquid-1.jpg)}
+.as-c2,.bp-grid>.bp-card:nth-of-type(6n+2),.bp-card.c2{--art:url(brand/assets/liquid/liquid-2.jpg)}
+.as-c3,.bp-grid>.bp-card:nth-of-type(6n+3),.bp-card.c3{--art:url(brand/assets/liquid/liquid-3.jpg)}
+.as-c4,.bp-grid>.bp-card:nth-of-type(6n+4),.bp-card.c4{--art:url(brand/assets/liquid/liquid-4.jpg)}
+.as-c5,.bp-grid>.bp-card:nth-of-type(6n+5),.bp-card.c5{--art:url(brand/assets/liquid/liquid-5.jpg)}
+.as-c6,.bp-grid>.bp-card:nth-of-type(6n),.bp-card.c6{--art:url(brand/assets/liquid/liquid-6.jpg)}
+.as-card,.bp-card,.bp-card.is-wide{background:linear-gradient(130deg,color-mix(in srgb,var(--c1,#6b4fbb) 66%,transparent),color-mix(in srgb,var(--c2,#2a1d5c) 84%,transparent)),var(--art,none) center/cover,linear-gradient(130deg,var(--c1,#6b4fbb),var(--c2,#2a1d5c))}
 .as-hero{flex-wrap:wrap;min-height:128px;padding:20px 18px;margin-top:12px}
 .as-grid .as-hero{margin-top:0;grid-column:1/-1}
 .as-hero .as-ic{width:34px;height:34px;padding:11px}
@@ -27387,6 +27395,7 @@ const WHATS_NEW = [
   { version: 592, date: '2026-12-13', items: [
     'Home pages: a strip of chips at the top of Add songs, Genre, Region, Vibe, Radio, Import and Music map jumps to any of the others in one tap. Back still returns to Home. Back on Import also closes it now instead of leaving it over the player.',
     'Footer: the footer nav and the footer player now work from every Home page, including a radio station page, Import and Music map. Tapping Player or the footer player closes the page and returns to the player, and the footer player stays visible while those pages are open.',
+    'Look: the big colourful buttons (Import, Genre, Region, Vibe, Music map and the browse cards) now sit on liquid marbling art, tinted in each button\'s own colour.',
   ] },
   { version: 591, date: '2026-12-13', items: [
     'Keyboard: the Z key is gone. It went back to the previous look, which turned out to be more confusing than useful. Keys 1 to 5 still switch looks.',
