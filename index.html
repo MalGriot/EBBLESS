@@ -1314,6 +1314,12 @@ body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#r
 .bp-head{flex:none;display:flex;align-items:center;gap:8px;padding:10px 14px;padding-top:calc(10px + var(--safe-t))}
 .bp-title{font-size:26px;font-weight:800;letter-spacing:-.4px;margin:0;color:var(--text);min-width:0;overflow-wrap:anywhere}
 .bp-title:focus{outline:none}
+.hub-nav{flex:none;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 14px 10px;-webkit-overflow-scrolling:touch}
+.hub-nav::-webkit-scrollbar{display:none}
+.hub-chip{font:inherit;font-size:13.5px;font-weight:600;flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;min-height:36px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border);color:var(--text);cursor:pointer;white-space:nowrap}
+.hub-chip:hover{background:var(--panel-3)}
+.hub-chip[aria-current="page"]{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+@media (min-width:900px){.hub-nav{width:100%;max-width:900px;margin:0 auto;box-sizing:border-box;padding:0 16px 10px}}
 .bp-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:4px 16px calc(28px + var(--safe-b))}
 .bp-inner{max-width:900px;margin:0 auto}
 .bp-lead{margin:0 2px 14px;font-size:14px;line-height:1.45;color:var(--faint)}
@@ -11001,7 +11007,7 @@ function bpBuild(){
   bpEl.setAttribute('aria-modal', 'true');
   bpEl.setAttribute('aria-labelledby', 'bpTitle');
   bpEl.innerHTML =
-    '<div class="bp-head"><button type="button" class="fm-back" id="bpBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><h1 class="bp-title" id="bpTitle" tabindex="-1"></h1></div>' +
+    '<div class="bp-head"><button type="button" class="fm-back" id="bpBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><h1 class="bp-title" id="bpTitle" tabindex="-1"></h1></div>' + hubNav('') +
     '<div class="bp-scroll" id="bpScroll"><div class="bp-inner"><p class="bp-lead" id="bpLead"></p><div id="bpTop"></div><div id="bpList"></div></div></div>';
   document.body.appendChild(bpEl);
   $('bpBack').addEventListener('click', closeBrowsePage);
@@ -11170,6 +11176,7 @@ function openBrowsePage(kind, genre){
   bpEl.hidden = false;
   $('bpScroll').scrollTop = bpOpenGenre ? 0 : (bpScroll[kind] || 0);
   if (bpOpenGenre){ const c = $('bpList').querySelector('.bp-card[aria-expanded="true"]'); if (c) c.scrollIntoView({ block: 'start' }); }
+  hubSync(bpEl.querySelector('.hub-nav'), kind);
   $('bpTitle').focus({ preventScroll: true });
   statsFeature('browse_' + kind);
 }
@@ -13454,13 +13461,81 @@ function renderAddSongsBlock(body, mk, hasLibrary){
   sec.appendChild(more);
   body.appendChild(sec);
 }
+/* =========================================================================
+   HUB MINI-NAV: one chip strip on every Home subpage (Add songs, the browse
+   pages, Import, Music map). A chip swaps the current page for the target, so
+   Back and Esc still return to Home in one step. Solid fills, no animation.
+   ========================================================================= */
+const HUB_ITEMS = [['add', 'Add songs'], ['genre', 'Genre'], ['region', 'Region'], ['vibe', 'Vibe'], ['radio', 'Radio'], ['import', 'Import'], ['map', 'Music map']];
+const HUB_IC = Object.assign({
+  add: '<path d="M12 5v14M5 12h14"/>',
+  radio: '<rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M7 8l10-5"/><circle cx="16" cy="14" r="2.6"/><path d="M6.5 12.5h4M6.5 15.5h4"/>'
+}, AS_IC);
+let hubOpener = null, hubSwapping = false;
+function hubNav(cur){
+  return '<nav class="hub-nav" aria-label="Pages">' + HUB_ITEMS.map(([k, t]) =>
+    '<button type="button" class="hub-chip" data-hub="' + k + '"' + (k === cur ? ' aria-current="page"' : '') + '>' +
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + HUB_IC[k] + '</svg>' + t + '</button>').join('') + '</nav>';
+}
+function hubSync(nav, cur){
+  if (!nav) return;
+  nav.querySelectorAll('.hub-chip').forEach(c => { if (c.dataset.hub === cur) c.setAttribute('aria-current', 'page'); else c.removeAttribute('aria-current'); });
+  const c = nav.querySelector('.hub-chip[aria-current="page"]');
+  if (c && c.scrollIntoView) try { c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch(e){}
+}
+// which hub page is showing now ('' when none)
+function hubCurrent(){
+  if (musicMapOpen()) return 'map';
+  if (bringEl && !bringEl.hidden) return 'import';
+  if (bpEl && !bpEl.hidden) return bpKind;
+  if (asEl && !asEl.hidden) return 'add';
+  return '';
+}
+// the last hub page closed: focus goes back to the Home tile that started the trip
+function hubRestore(){
+  if (hubSwapping || hubCurrent()) return;
+  const o = hubOpener; hubOpener = null;
+  if (o && o.isConnected) try { o.focus({ preventScroll: true }); } catch(e){}
+}
+function hubGo(key){
+  const cur = hubCurrent();
+  if (key === cur) return;
+  const op = (asEl && !asEl.hidden && asOpener) || (bpEl && !bpEl.hidden && bpOpener) || hubOpener || null;
+  asOpener = null; bpOpener = null; hubOpener = null;
+  hubSwapping = true;
+  try {
+    if (asEl && !asEl.hidden) closeAddSongsPage();
+    if (bringEl && !bringEl.hidden) closeBring();
+    if (musicMapOpen()) closeMusicMap();
+    if (rsOpenNow()) rsClose();
+    if (fmEl && !fmEl.hidden) closeFindMusic();
+    const toBrowse = !!BP_KINDS[key];
+    if (bpEl && !bpEl.hidden && !toBrowse) closeBrowsePage(true);
+    if (key === 'add') openAddSongsPage();
+    else if (toBrowse) openBrowsePage(key);
+    else if (key === 'import') openBring();
+    else if (key === 'map') AS_TILES.map.go();
+  } finally { hubSwapping = false; }
+  hubOpener = op;
+  if (asEl && !asEl.hidden) asOpener = op;
+  if (bpEl && !bpEl.hidden) bpOpener = op;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('.hub-chip');
+  if (b) hubGo(b.dataset.hub);
+});
+document.addEventListener('keydown', (e) => {
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || !e.target.classList || !e.target.classList.contains('hub-chip')) return;
+  const chips = Array.from(e.target.parentNode.children), i = chips.indexOf(e.target) + (e.key === 'ArrowRight' ? 1 : -1);
+  if (chips[i]){ e.preventDefault(); chips[i].focus(); }
+});
 let asEl = null, asOpener = null, asLastEl = null;
 function asBuild(){
   asEl = document.createElement('div');
   asEl.id = 'addSongsPage'; asEl.hidden = true;
   asEl.setAttribute('role', 'dialog'); asEl.setAttribute('aria-modal', 'true'); asEl.setAttribute('aria-labelledby', 'asTitle');
   asEl.innerHTML =
-    '<div class="bp-head"><button type="button" class="fm-back" id="asBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><h1 class="bp-title" id="asTitle" tabindex="-1">Add songs</h1></div>' +
+    '<div class="bp-head"><button type="button" class="fm-back" id="asBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><h1 class="bp-title" id="asTitle" tabindex="-1">Add songs</h1></div>' + hubNav('add') +
     '<div class="bp-scroll" id="asScroll"><div class="bp-inner"><p class="bp-lead">Every way to get songs into EBBLESS, in one place.</p><div id="asList"></div></div></div>';
   document.body.appendChild(asEl);
   $('asBack').addEventListener('click', closeAddSongsPage);
@@ -13485,6 +13560,7 @@ function openAddSongsPage(){
   asEl.hidden = false;
   asEl.classList.remove('as-in'); void asEl.offsetWidth; asEl.classList.add('as-in');
   $('asScroll').scrollTop = 0;
+  hubSync(asEl.querySelector('.hub-nav'), 'add');
   $('asTitle').focus({ preventScroll: true });
   statsFeature('add_songs_page');
 }
@@ -13522,7 +13598,7 @@ function bringBuild(){
   bringEl.hidden = true;
   bringEl.setAttribute('role', 'dialog');
   bringEl.setAttribute('aria-label', 'Import your music');
-  bringEl.innerHTML = '<div class="fm-head"><button type="button" class="fm-back" id="bmBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><div class="fm-title" id="bmTitle">Import your music</div></div><div class="bm-scroll" id="bmScroll"></div>';
+  bringEl.innerHTML = '<div class="fm-head"><button type="button" class="fm-back" id="bmBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><div class="fm-title" id="bmTitle">Import your music</div></div>' + hubNav('import') + '<div class="bm-scroll" id="bmScroll"></div>';
   document.body.appendChild(bringEl);
   $('bmBack').addEventListener('click', () => { if (bringView !== 'home'){ bringView = 'home'; bringRender(); } else closeBring(); });
   bringEl.addEventListener('click', (e) => {
@@ -13538,6 +13614,10 @@ function bringBuild(){
     else if (k === 'spfile'){ const f = $('bmFile'); if (f) f.click(); }
     else if (k === 'sptester'){ closeBring(); fmOpenForPicker(); Promise.resolve(spotifyLoadMusic()).then(() => { if (!fmPicker && fmFromBring && fmEl && !fmEl.hidden){ closeFindMusic(); openBring('spotify'); } }); }
     else if (k === 'remind'){ try { localStorage.removeItem('ebbless:bringMute'); } catch(e){} showToast('We will remind you now and then'); bringRender(); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || bringEl.hidden || (fmEl && !fmEl.hidden) || importOverlay.classList.contains('is-open')) return;
+    e.preventDefault(); closeBring();
   });
   bringEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'bmUser'){ e.preventDefault(); bringLastfmGo(e.target.value); } });
   bringEl.addEventListener('change', (e) => { if (e.target.id === 'bmFile' && e.target.files && e.target.files[0]){ const f = e.target.files[0]; e.target.value = ''; spotifyFileImport(f); } });
@@ -13601,14 +13681,16 @@ function bringRender(){
 }
 function openBring(view){
   if (!bringEl) bringBuild();
+  if (!hubSwapping && !hubCurrent()) hubOpener = document.activeElement;
   bringView = view || 'home';
   bringEl.hidden = false;
+  hubSync(bringEl.querySelector('.hub-nav'), 'import');
   bringRender();
   bringStoreSet('ebbless:bringNudgeAt', String(Date.now()));
   hideBringNudge();
   statsFeature('bring_music');
 }
-function closeBring(){ if (bringEl) bringEl.hidden = true; }
+function closeBring(){ if (bringEl){ const was = !bringEl.hidden; bringEl.hidden = true; if (was) hubRestore(); } }
 function fmOpenForPicker(){ if (!fmEl) fmBuild(); fmFromBring = true; fmEl.hidden = false; }
 
 
@@ -14815,6 +14897,7 @@ function closeTopOverlay(){
     [() => playHistOpen, closePlayHistory],
     [() => !!fmEl && !fmEl.hidden, closeFindMusic],
     [() => rmSheetOpen(), rmCloseSheet],
+    [() => !!bringEl && !bringEl.hidden, closeBring],
     [() => !!bpEl && !bpEl.hidden, closeBrowsePage],
     [() => !!asEl && !asEl.hidden, closeAddSongsPage],
   ];
@@ -18335,6 +18418,7 @@ function mmBuild(){
   mmEl.innerHTML =
     '<div class="fm-head"><button type="button" class="fm-back" id="mmBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><div class="fm-title">Music map</div>' +
       '<input id="mmSearch" class="mm-search" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Go to an artist" aria-label="Go to an artist"></div>' +
+    hubNav('map') +
     '<div class="mm-stage" id="mmStage"></div>' +
     '<div class="mm-foot"><div class="mm-trail" id="mmTrail"></div><div class="mm-credit">Data from <a href="https://www.last.fm" target="_blank" rel="noopener">Last.fm</a></div></div>';
   document.body.appendChild(mmEl);
@@ -18504,6 +18588,7 @@ function openMusicMap(rawName){
   if (!rawName){ const ct = currentTrack(); rawName = ct && ct.artist; }   // #763: no artist given = the playing one
   const name = splitArtistNames(rawName || '')[0];
   if (!mmEl) mmBuild();
+  if (!hubSwapping && !hubCurrent()) hubOpener = document.activeElement;
   closeTrackCtxMenu();
   leaveFullscreen(true);
   // back on the artist the map was last left on: the trail picks up where it was
@@ -18513,6 +18598,7 @@ function openMusicMap(rawName){
   $('mmStage').innerHTML = '';
   if (!name){ mmTrail = []; mmRenderTrail(); $('mmStage').innerHTML = '<div class="mm-center"><div class="mm-center-name">Pick an artist</div><div class="mm-note">Type a name above to start your map.</div></div>'; }
   mmEl.hidden = false;
+  hubSync(mmEl.querySelector('.hub-nav'), 'map');
   // covered means stopped (#487): the visualizer's canvas loop and the lyrics
   // scroll pause while the map covers them; CSS pauses the ambient and art
   vizStop(); lyricsAutoScrollStop();
@@ -18538,6 +18624,7 @@ function closeMusicMap(){
   applyVisualMode();
   updateMiniBarVisibility();
   syncHistoryBuffer();
+  hubRestore();
 }
 function mmOnKey(e){
   if (e.key !== 'Escape'){
@@ -27276,6 +27363,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 592, date: '2026-12-13', items: [
+    'Home pages: a strip of chips at the top of Add songs, Genre, Region, Vibe, Radio, Import and Music map jumps to any of the others in one tap. Back still returns to Home. Back on Import also closes it now instead of leaving it over the player.',
+  ] },
   { version: 591, date: '2026-12-13', items: [
     'Keyboard: the Z key is gone. It went back to the previous look, which turned out to be more confusing than useful. Keys 1 to 5 still switch looks.',
   ] },
