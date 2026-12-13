@@ -13034,12 +13034,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #864 on 2026-11-16.
 
 ### home-player-keys: Home/player switching: H, Esc, button swap, Z to previous mode, fullscreen home (Geethub #862, #847, #833, #815, #829, #878, #874)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #862: h should take you to player from any place. when on player, it should take you to home page | #847: when in player mode, home button should be as it is. when in home mode, the button should switch to player with a player symbol | #833: hitting esc key on home page should bring you to player view | #815: z should take you back to previous visual mode | #829: you should be able to fullscreen the home page
 - **Touches:** index.html
 - **Branch:** agent/keys-flux
-- **Notes:** Synced from Geethub #862, #847, #833, #815, #829 on 2026-11-16. Also synced 2026-11-30: #878: pressing 1 shows CD for a moment then flashes to LP; #874: pressing 4 from cinema sometimes goes to LP, not lyrics. Review 2026-12-11 (cache v583): #862, #833, #847, #815 and #829 were already live from v582 (H, Esc, Home/Player swap, Z, F on Home), left as is. New: #874 fixed (4 with the video card up over Lyrics showed the record instead of Lyrics; kbToggleVisual now sets the look when video is up). NOT fixed or verified: #878 (1 flashing CD to LP) could not be reproduced in a desktop preview: the CD state held for 5s; #874 fix is by code reading, not tested with a real YouTube video (502s locally).
+- **Notes:** Synced from Geethub #862, #847, #833, #815, #829 on 2026-11-16. Also synced 2026-11-30: #878: pressing 1 shows CD for a moment then flashes to LP; #874: pressing 4 from cinema sometimes goes to LP, not lyrics. Review 2026-12-11 (cache v583): #862, #833, #847, #815 and #829 were already live from v582 (H, Esc, Home/Player swap, Z, F on Home), left as is. New: #874 fixed (4 with the video card up over Lyrics showed the record instead of Lyrics; kbToggleVisual now sets the look when video is up). NOT fixed or verified: #878 (1 flashing CD to LP) could not be reproduced in a desktop preview: the CD state held for 5s; #874 fix is by code reading, not tested with a real YouTube video (502s locally). 2026-12-13: accepted by owner; v590 adds 5, H and Esc closing the Video tab's link list back to the player. Z (#815) was reported not working but ebbless.space was stuck at v579 (see the deploy note); retest. #878 stays open: unverified, and a phone has no 1 key.
 
 ### flux-fixes: fLUX: same controls as cymatics, closes other modes, melts in, no title, works from fullscreen, tester freeze (#855) (Geethub #861, #838, #831, #830, #809, #855, #902, #879)
 - **Status:** review
