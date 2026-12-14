@@ -4913,10 +4913,6 @@ body.desktop-fs #milkLayer.milk-inline .milk-bar{bottom:calc(236px + var(--safe-
 .artwork-wrap[data-mode="art"][data-art-style="default"]:has(> #milkLayer.milk-inline) .art{z-index:1;pointer-events:none}
 .artwork-wrap[data-mode="art"][data-art-style="default"]:has(> #milkLayer.milk-inline) .art.is-active{opacity:.4}
 #milkCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-/* #861: fLUX Rainbow. A tall-wide rainbow strip blended as color over the canvas; only its transform moves (set from the fLUX frame loop, so it idles when fLUX is hidden). */
-.milk-rainbow{position:absolute;inset:0;overflow:hidden;pointer-events:none;mix-blend-mode:color;opacity:.7}
-.milk-rainbow[hidden]{display:none}
-.milk-rainbow>div{position:absolute;top:0;bottom:0;left:0;width:300%;background:repeating-linear-gradient(90deg,hsl(0,90%,60%) 0,hsl(60,90%,55%) 8.333%,hsl(120,80%,50%) 16.667%,hsl(180,90%,55%) 25%,hsl(240,90%,65%) 33.333%,hsl(300,90%,60%) 41.667%,hsl(360,90%,60%) 50%);background-size:33.3333% 100%}
 .milk-ui{position:absolute;inset:0;pointer-events:none;opacity:1;visibility:visible;transition:opacity var(--dur-surface,.25s) var(--ease-in-out,ease-in-out),visibility 0s}
 #milkLayer.milk-idle .milk-ui{opacity:0;visibility:hidden;transition:opacity .4s var(--ease-in-out,ease-in-out),visibility 0s .4s}
 .milk-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 14px;pointer-events:none}
@@ -6659,7 +6655,6 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
   <!-- LIGHT SHOW: MilkDrop presets via butterchurn, see the LIGHT SHOW script section -->
   <div id="milkLayer" role="dialog" aria-label="fLUX, Generative Visual Universe" aria-hidden="true">
     <canvas id="milkCanvas"></canvas>
-    <div class="milk-rainbow" id="milkRainbow" hidden><div></div></div>
     <div class="milk-taste" id="milkTaste" role="status" hidden></div>
     <div class="milk-card" id="milkCard" aria-hidden="true"><div class="milk-card-title" id="milkCardTitle"></div><div class="milk-card-artist" id="milkCardArtist"></div></div>
     <div class="milk-ui">
@@ -27407,7 +27402,7 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 const WHATS_NEW = [
   { version: 593, date: '2026-12-14', items: [
     'fLUX: closing it no longer leaves the default song art darker. The art now goes straight back to full brightness every way you leave fLUX.',
-    'fLUX: Rotate and Rainbow buttons, same as cymatics. They share cymatics\' on/off state and speed, and are remembered.',
+    'fLUX: Rotate and Rainbow buttons, same as cymatics. Rotate turns the picture steadily (about one turn in 45 seconds at 1x). Rainbow shifts the colors of the whole view around the color wheel. Both share cymatics\' on/off state and speed, and are remembered.',
   ] },
   { version: 592, date: '2026-12-13', items: [
     'Home pages: a strip of chips at the top of Add songs, Genre, Region, Vibe, Radio, Import and Music map jumps to any of the others in one tap. Back still returns to Home. Back on Import also closes it now instead of leaving it over the player.',
@@ -36672,24 +36667,27 @@ function milkFrame(now){
   if ((milk.beatsSinceCut >= beatsDue && (beat === 2 || (beat && milkSig.kind !== 'beat'))) || timeDue) milkNext();
 }
 /* #861: Rotate and Rainbow share cymatics' state (vizRotateOn / vizRainbowOn, same saved settings). Both only move a transform. */
-let milkAngle = 0;
+let milkAngle = 0, milkHue = -1;
+const MILK_ROTATE_MS_PER_TURN = 45000, MILK_RAINBOW_MS_PER_CYCLE = 30000;   // at 1x; both scale with the speed button
 function milkApplyLook(){
   try {   // also runs at page load, before the fLUX variables below exist
-    const rb = $('milkRainbow'); if (rb) rb.hidden = !vizRainbowOn;
-    if (!vizRotateOn){ milkAngle = 0; milkCanvas.style.transform = milkCanvas.style.transition = ''; }
+    if (!vizRotateOn){ milkAngle = 0; milkCanvas.style.removeProperty('transform'); milkCanvas.style.removeProperty('transition'); }
+    milkHue = -1;
+    if (!vizRainbowOn) milkCanvas.style.removeProperty('filter');
   } catch (e){}
 }
 function milkLookFrame(dt, now){
   if (vizRotateOn){
-    milkAngle = (milkAngle + dt * vizSpeed / VIZ_ROTATE_MS_PER_TURN * Math.PI * 2) % (Math.PI * 2);
-    const w = milkCanvas.clientWidth || 1, h = milkCanvas.clientHeight || 1, c = Math.abs(Math.cos(milkAngle)), sn = Math.abs(Math.sin(milkAngle));
-    const k = Math.max((w * c + h * sn) / w, (w * sn + h * c) / h);   // just enough zoom that the corners stay covered
-    milkCanvas.style.transition = 'none';
-    milkCanvas.style.transform = 'rotate(' + milkAngle + 'rad) scale(' + k.toFixed(4) + ')';
+    milkAngle += Math.min(dt, 100) * vizSpeed / MILK_ROTATE_MS_PER_TURN * Math.PI * 2;   // keeps counting up, and a long frame gap (hidden tab, hitch) never turns into one big spin
+    const a = milkAngle % (Math.PI * 2), w = milkCanvas.clientWidth || 1, h = milkCanvas.clientHeight || 1, c = Math.abs(Math.cos(a)), sn = Math.abs(Math.sin(a));
+    const k = Math.max((w * c + h * sn) / w, (w * sn + h * c) / h) * 1.01;   // just enough zoom that the corners stay covered
+    milkCanvas.style.setProperty('transition', 'none', 'important');         // beats the open-zoom transition
+    milkCanvas.style.setProperty('transform', 'rotate(' + a.toFixed(4) + 'rad) scale(' + k.toFixed(4) + ')', 'important');
   }
   if (vizRainbowOn){
-    const inner = $('milkRainbow').firstElementChild;
-    inner.style.transform = 'translate3d(' + (-((now / 60000 * vizSpeed) % 1) * 33.3333).toFixed(3) + '%,0,0)';   // one full color cycle per minute at 1x
+    // Whole-picture hue shift on the one fLUX canvas. Only re-set when the 4-degree step changes, and only while fLUX is drawing.
+    const deg = Math.floor((now * vizSpeed / MILK_RAINBOW_MS_PER_CYCLE * 360) % 360 / 4) * 4;
+    if (deg !== milkHue){ milkHue = deg; milkCanvas.style.filter = 'saturate(1.5) hue-rotate(' + deg + 'deg)'; }
   }
 }
 function milkStartLoop(){
