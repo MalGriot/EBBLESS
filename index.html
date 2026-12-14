@@ -1598,8 +1598,8 @@ body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#r
 .rs-back svg{width:22px;height:22px}
 .rs-back:focus-visible,.rs-bigplay:focus-visible,.rs-row :focus-visible,.rs-near button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .rs-cover{position:relative;height:clamp(250px,40vh,340px);border-radius:0 0 50% 50% / 0 0 38px 38px;overflow:hidden;display:flex;align-items:flex-start;justify-content:center;padding-top:calc(54px + var(--safe-t));box-sizing:border-box;background:linear-gradient(165deg,hsl(var(--rs-h,220),45%,34%),hsl(var(--rs-h,220),40%,12%))}
-.rs-cover::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.2),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 45%,rgba(0,0,0,.72))}
-.rs-cover img{position:relative;z-index:1;width:124px;height:124px;border-radius:26px;object-fit:cover;box-shadow:0 8px 24px rgba(0,0,0,.4);background:rgba(255,255,255,.08)}
+.rs-cover::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.2),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 45%,rgba(0,0,0,.72))}
+.rs-cover img{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;background:rgba(255,255,255,.08)}
 .rs-heroText{position:absolute;z-index:2;left:20px;right:104px;bottom:26px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 .rs-meta{font-size:12px;opacity:.88}
 .rs-heroText h2{margin:4px 0 0;font-size:28px;font-weight:800;line-height:1.1;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -27353,6 +27353,7 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
   { version: 594, date: '2026-12-14', items: [
+    'Radio: a station page now shows its art across the whole top section instead of a small square.',
     'Radio map: a dice button plays a random station from anywhere, and a Near me button finds stations around you (it only asks for your location when you tap it).',
   ] },
   { version: 593, date: '2026-12-14', items: [
