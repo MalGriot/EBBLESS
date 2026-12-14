@@ -12952,51 +12952,6 @@ function rsPlace(st){
   rsGeo.set(k, p);
   return p;
 }
-// #819: "Play songs from here" makes a real playlist from the station's region (country store search, a few songs per artist),
-// saves it to the Library and starts it as soon as its first song has a match; the rest are matched in the background.
-// Cost: up to 6 iTunes searches, then one YouTube match per song (about 30), the same as importing a 30-song playlist.
-let rmRegionBusy = false;
-async function rmPlayRegion(st, btn){
-  if (rmRegionBusy) return;
-  rmRegionBusy = true; const label = btn && btn.textContent; if (btn){ btn.disabled = true; btn.textContent = 'Making your playlist\u2026'; }
-  try {
-    const cc = /^[A-Za-z]{2}$/.test(st.cc || '') ? st.cc.toUpperCase() : '';
-    const find = (store) => Promise.all(rmSongsTerms(st).map(tm => fetch('https://itunes.apple.com/search?' + new URLSearchParams(Object.assign({ term: tm, entity: 'song', limit: '60' }, store ? { country: store } : {})), { credentials: 'omit' }).then(r => r.ok ? r.json() : null).catch(() => null)));
-    let got = await find(cc);
-    if (cc && !got.some(b => b && b.results && b.results.length)) got = await find('');   // many countries have no music store of their own (#850)
-    const seen = new Set(), perArtist = new Map(), songs = [];
-    for (let i = 0, any = true; any && songs.length < 30; i++){
-      any = false;
-      got.forEach(b => {
-        const x = b && b.results && b.results[i]; if (!x) return; any = true;
-        const title = String(x.trackName || '').slice(0, 120), artist = String(x.artistName || '').slice(0, 120), k = (title + '|' + artist).toLowerCase();
-        if (!title || !artist || seen.has(k) || (perArtist.get(artist) || 0) >= 2 || songs.length >= 30) return;
-        seen.add(k); perArtist.set(artist, (perArtist.get(artist) || 0) + 1);
-        songs.push({ title, artist, art: x.artworkUrl100 ? x.artworkUrl100.replace(/\/\d+x\d+bb\./, '/300x300bb.') : null });
-      });
-    }
-    if (!songs.length){ showToast('No songs found for ' + (st.state || st.country || 'this place') + '.'); return; }
-    const place = st.state || st.country || st.name;
-    const pl = { id: 'custom-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), type: 'custom', name: ('Songs from ' + place).slice(0, 60), image: null, tracks: [], ts: Date.now(), rematchUnmatched: true };
-    const matchOne = async (t) => {
-      const m = await searchYouTubeCached(t.title, t.artist).catch(() => null);
-      pl.tracks.push({ title: t.title, artist: t.artist, videoId: (m && m.videoId) || null, matchedTitle: (m && m.title) || '', channel: (m && m.channel) || '', plays: 0, art: t.art, duration: (m && m.duration) || 0 });
-    };
-    let i = 0;
-    while (i < songs.length && !pl.tracks.some(t => t.videoId)) await matchOne(songs[i++]);
-    if (!pl.tracks.some(t => t.videoId)){ showToast('Could not match songs for ' + place + '. Try again.'); return; }
-    persistPlaylistObj(pl); saveToLibrary(pl.id); renderLibrary();
-    rsClose();
-    playPlaylistNow(pl.id);
-    for (; i < songs.length; i++){
-      await matchOne(songs[i]); pl.ts = Date.now(); persistPlaylistObj(pl);
-      if (state.playlist && state.playlist.id === pl.id) state.playlist = pl;
-      await sleep(350);
-    }
-    renderLibrary();
-  } catch(e){ showToast('Could not make that playlist. Check your connection and try again.'); }
-  finally { rmRegionBusy = false; if (btn){ btn.disabled = false; btn.textContent = label; } }
-}
 function rsPlayIcon(){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>'; }
 function rsStopIcon(){ return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>'; }
 var rsNearBusy = '', rsNearDone = '';
@@ -13018,9 +12973,6 @@ function rsRender(st){
   const go = bpMk('button', '', 'Songs from here'); go.type = 'button';
   go.addEventListener('click', () => { bpLastEl = go; fmOpenResults(rmSongsTerms(st), st.state || st.country || st.name, null, null, st.cc, st.cc ? 'cc-' + st.cc.toLowerCase() : ''); });
   row.appendChild(go);
-  const pp = bpMk('button', '', 'Play songs from here'); pp.type = 'button';
-  pp.addEventListener('click', () => { rmPlayRegion(st, pp); });
-  row.appendChild(pp);
   if (st.lat != null){
     const mp = bpMk('button', '', 'Show on map'); mp.type = 'button';
     mp.addEventListener('click', () => {
@@ -13101,7 +13053,7 @@ function rmSheetSync(){
   const mine = !!liveSt && liveSt.id === rmSel.id, mode = mine ? liveMode : 'idle', on = mode === 'playing' || mode === 'loading';
   b.innerHTML = on ? rsStopIcon() : rsPlayIcon();
   b.setAttribute('aria-label', (on ? 'Stop ' : 'Tune in to ') + rmSel.name + (on ? ' live' : ' live'));
-  n.textContent = mode === 'playing' ? 'Live now.' : mode === 'loading' ? 'Connecting to the station\u2026' : mode === 'error' ? 'Could not reach this station. Tap to tune in again, or play songs from here.' : 'Tap to tune in live.';
+  n.textContent = mode === 'playing' ? 'Live now.' : mode === 'loading' ? 'Connecting to the station\u2026' : mode === 'error' ? 'Could not reach this station. Tap to tune in again, or open songs from here.' : 'Tap to tune in live.';
 }
 function rmTeardownMap(){
   clearTimeout(rmMoveT); clearTimeout(rmPushT);
@@ -27400,6 +27352,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 594, date: '2026-12-14', items: [
+    'Radio map: a dice button plays a random station from anywhere, and a Near me button finds stations around you (it only asks for your location when you tap it).',
+  ] },
   { version: 593, date: '2026-12-14', items: [
     'fLUX: closing it no longer leaves the default song art darker. The art now goes straight back to full brightness every way you leave fLUX.',
     'fLUX: Rotate and Rainbow buttons, same as cymatics. Rotate turns the picture steadily (about one turn in 45 seconds at 1x). Rainbow shifts the colors of the whole view around the color wheel. Both share cymatics\' on/off state and speed, and are remembered.',
@@ -27437,7 +27392,6 @@ const WHATS_NEW = [
   { version: 585, date: '2026-12-11', items: [
     'DJ markers: press D (or turn it on in Settings), then 1 to 9 drops a marker on the progress bar or jumps to it. Shift+1 to 9 clears one. The DJ button no longer sits in the player.',
     '8D audio: turn it on in Settings and songs you uploaded circle around your head. Use headphones. YouTube and SoundCloud songs play in their own players, so they can\'t be changed and sound as usual.',
-    'Radio: a station page now has Play songs from here, which makes a playlist from that place and starts it.',
     'Radio map: a country in the search results shows its flag.',
     'Search now has tabs: All, SoundCloud, Live and Remixes, so an artist\'s songs from each place stay apart instead of mixing together.',
     'Remixes: open a song\'s menu and tap Remixes to see remixes of it from SoundCloud and YouTube. Tap one to play it.',
