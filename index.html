@@ -36671,7 +36671,7 @@ let milkAngle = 0, milkHue = -1;
 const MILK_ROTATE_MS_PER_TURN = 45000, MILK_RAINBOW_MS_PER_CYCLE = 30000;   // at 1x; both scale with the speed button
 function milkApplyLook(){
   try {   // also runs at page load, before the fLUX variables below exist
-    if (!vizRotateOn){ milkAngle = 0; milkCanvas.style.removeProperty('transform'); milkCanvas.style.removeProperty('transition'); }
+    // Rotate off just stops: the canvas keeps its last transform (clearing it spun the picture back to 0 and showed the corners)
     milkHue = -1;
     if (!vizRainbowOn) milkCanvas.style.removeProperty('filter');
   } catch (e){}
