@@ -1,15 +1,15 @@
 // Branded share page (GET /s): per-song Open Graph tags, and nothing unsafe gets through.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSharePage, cleanLink, cleanArt, cleanTrack, cleanText, escapeHtml, appTarget, APP_URL, DEFAULT_IMAGE } from '../src/sharepage.js';
+import { previewText, formatLong, formatClock, buildSharePage, cleanLink, cleanArt, cleanTrack, cleanText, escapeHtml, appTarget, APP_URL, DEFAULT_IMAGE } from '../src/sharepage.js';
 
 const P = (o) => new URLSearchParams(o);
 const LINK = 'https://open.spotify.com/playlist/5qMMDwZ1Wo8q0lpDOmsXnZ';
 const ART = 'https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02d3';
 
 test('a good share gets per-song tags, the art, and a redirect into the app', () => {
-  const r = buildSharePage(P({ import: LINK, track: '7', t: 'IS IT LOVE', a: 'Tyla', i: ART }));
-  assert.ok(r.html.includes('<meta property="og:title" content="IS IT LOVE · Tyla">'));
+  const r = buildSharePage(P({ import: LINK, track: '7', k: 'song', t: 'IS IT LOVE', a: 'Tyla', i: ART }));
+  assert.ok(r.html.includes('<meta property="og:title" content="IS IT LOVE by Tyla">'));
   assert.ok(r.html.includes('<meta property="og:site_name" content="EBBLESS">'));
   assert.ok(r.html.includes('<meta property="og:image" content="' + ART + '">'));
   assert.ok(r.html.includes('http-equiv="refresh"'));
@@ -55,4 +55,27 @@ test('art hosts: the app\'s own image CDNs only', () => {
   assert.ok(cleanArt('https://i.ytimg.com/vi/abc/mqdefault.jpg'));
   assert.equal(cleanArt('https://scdn.co.evil.example/x'), '');
   assert.equal(escapeHtml(`<&>"'`), '&lt;&amp;&gt;&quot;&#39;');
+});
+
+test('song preview follows the template, with the Patreon and site lines', () => {
+  const r = buildSharePage(P({ import: LINK + '/x', k: 'song', t: 'IS IT LOVE', a: 'Tyla' }));
+  assert.ok(r.html.includes('content="Listen to this song on EBBLESS 🌊\nJoin the Patreon for exclusive features 🌬️\n🔗 ebbless.space"'));
+});
+test('playlist and episode previews carry the duration; the rest follow the same template', () => {
+  assert.equal(previewText('playlist', { title: 'Late night', count: 34, dur: 7500 }).desc.split('\n')[0], 'Playlist ◦ 34 songs ◦ 2 hr 5 min');
+  const ep = previewText('episode', { title: 'The reset', artist: 'Sunday Show', num: 12, dur: 2520 });
+  assert.equal(ep.head, 'Sunday Show');
+  assert.equal(ep.desc.split('\n')[0], 'The reset ◦ Episode #12 ◦ 42 min');
+  assert.ok(ep.desc.includes('Listen to this episode on EBBLESS 🌊'));
+  assert.equal(previewText('video', { title: 'V', artist: 'Chan', dur: 222 }).desc.split('\n')[0], 'Video ◦ 3:42');
+  for (const k of ['show', 'album', 'playlist', 'artist', 'video', 'station', 'mix', 'region', 'song', 'episode'])
+    assert.ok(previewText(k, { title: 'x' }).desc.endsWith('🔗 ebbless.space'), k);
+  assert.equal(formatLong(30), '1 min'); assert.equal(formatLong(3600), '1 hr'); assert.equal(formatClock(65), '1:05');
+});
+test('kind is guessed from the source link when the app does not send one; radio, mix and region need no link', () => {
+  assert.ok(buildSharePage(P({ import: 'https://open.spotify.com/episode/abc', t: 'E', a: 'S' })).html.includes('Listen to this episode'));
+  assert.ok(buildSharePage(P({ import: 'https://open.spotify.com/album/abc', t: 'A' })).html.includes('Listen to this album'));
+  assert.ok(buildSharePage(P({ k: 'station', t: 'FIP', a: 'Paris, France' })).html.includes('Live radio ◦ Paris, France'));
+  assert.deepEqual(buildSharePage(P({ k: 'song', t: 'x' })), { redirect: APP_URL });
+  assert.ok(!buildSharePage(P({ import: LINK, k: 'song', t: 'x', d: '-5', c: 'abc' })).html.includes('NaN'));
 });

@@ -12509,20 +12509,20 @@ Add entries in this shape:
 - **Notes:** Merged v507: cursor canvas now clears only its dirty box per frame (was full 2x viewport). Audit found the cursor, liquid-waves and ambient loops already idle/pause per GPU budget; no backdrop-filter over moving content. Not changed: ambient drift + veil still composite full screen while playing. Synced from Geethub #756. Related to mobile-moves-really-slow (in-progress, #635) and desktop-liquid-waves-698 and custom-cursor (the likely suspects). Check against the GPU budget rules in CLAUDE.md.
 
 ### link-arrival-branding-746: A music link that opens in EBBLESS arrives with EBBLESS branding (follow-up to #746)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** medium
 - **Description:** When a Spotify, Apple Music or YouTube Music link opens in EBBLESS (tap or Share sheet), show a short EBBLESS-branded moment instead of dropping the user into a foreign link: logo and a line like "Playing from Apple Music in EBBLESS" while the song is matched, then the normal player. Android app only; no new animation beyond what the GPU budget allows (transform and opacity only, paused when hidden).
 - **Touches:** index.html (link arrival handler near the NATIVE-LINK block), no worker change.
 - **Branch:**
-- **Notes:** Owner asked 2026-11-11 after seeing the one-tap link prompt. Queue behind `link-spotify-746` (same area of index.html and same 2.19.0 Android build); claim its lane once that one is merged. Cannot change how Apple's or YouTube's own links look in other apps (Android gives no way, and faking them would be impersonation); this only brands the moment the link lands in EBBLESS.
+- **Notes:** Built v586: showLinkArrival in index.html (after applyNativeLink). window.__ebbOpenLink shows a full-screen EBBLESS wordmark plus "Playing from <source> in EBBLESS" (opacity only, visibility:hidden when off, 2.6s auto-hide or tap) while the link is imported. Checked in the browser pane; the Android build itself not tested on the TECNO. Owner asked 2026-11-11 after seeing the one-tap link prompt. Queue behind `link-spotify-746` (same area of index.html and same 2.19.0 Android build); claim its lane once that one is merged. Cannot change how Apple's or YouTube's own links look in other apps (Android gives no way, and faking them would be impersonation); this only brands the moment the link lands in EBBLESS.
 
 ### branded-share-links: Songs shared from EBBLESS get their own link preview (EBBLESS logo, song art, title)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** medium
 - **Description:** Today `buildShareUrl` makes an EBBLESS link but every link shows the same generic preview image (`og-image.png`). Add a small worker route that serves a page with per-song Open Graph tags (EBBLESS logo over the song's art, the title and artist) and then redirects into the app or site, so a link dropped in a chat looks like EBBLESS and not Apple Music or YouTube.
 - **Touches:** worker/ (new public route, additive), index.html (`buildShareUrl`, share paths), brand assets for the preview image.
 - **Branch:**
-- **Notes:** **Built 2026-11-17 on the worker address** (owner chose to build it now rather than wait for a domain): `GET /s` in worker/src/sharepage.js + index.js, `buildBrandedShareUrl` in index.html for song shares (playlist/album shares still use the plain site link). Preview image is the song's art (allowlisted CDNs) with the EBBLESS site name and title; a rendered logo-over-art image is not done (needs image generation). Needs the worker deployed BEFORE the app, or song shares point at a route that does not exist yet. Swap the base URL when a domain exists. Original note: Owner said 2026-11-11: activate this and the domain item once the domain exists. Needs the security checklist when built: size caps and a per-IP throttle on the new anonymous route, escape every title and artist in the HTML, allowlist the art host, no storing anything, generic errors. Design with the domain in mind so the same links can open straight in the app. 2026-11-30: domain now exists (release 579 moved the app to ebbless.space), so this is unblocked.
+- **Notes:** v586: worker /s already existed; this lane moved its app target from the old github.io address to https://ebbless.space/ (APP_URL in worker/src/sharepage.js). Still not done: logo composited over the art in the preview image (needs image rendering). Owner to activate: deploy the worker BEFORE the app; later a custom worker route on the ebbless.space domain makes links look branded (swap BACKEND in buildBrandedShareUrl). **Built 2026-11-17 on the worker address** (owner chose to build it now rather than wait for a domain): `GET /s` in worker/src/sharepage.js + index.js, `buildBrandedShareUrl` in index.html for song shares (playlist/album shares still use the plain site link). Preview image is the song's art (allowlisted CDNs) with the EBBLESS site name and title; a rendered logo-over-art image is not done (needs image generation). Needs the worker deployed BEFORE the app, or song shares point at a route that does not exist yet. Swap the base URL when a domain exists. Original note: Owner said 2026-11-11: activate this and the domain item once the domain exists. Needs the security checklist when built: size caps and a per-IP throttle on the new anonymous route, escape every title and artist in the HTML, allowlist the art host, no storing anything, generic errors. Design with the domain in mind so the same links can open straight in the app. 2026-11-30: domain now exists (release 579 moved the app to ebbless.space), so this is unblocked. v588: no free way to lay the logo on the art, so the preview names EBBLESS in the text instead: one template for every type (bold title, detail line with count and playlist/episode length, "Listen to this ... on EBBLESS", Patreon line, ebbless.space). Station, mix and region previews are supported by the worker but the app does not send them yet.
 
 ### own-domain-app-links: Own domain with verified app links, so EBBLESS links open in the app with no Settings step
 - **Status:** ready
@@ -12702,13 +12702,13 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #780.
 
 ### when-video-is-selected-offer-to-watc-781: When video is selected, offer to watch the official video (only if there is an official video) (Geethub #781)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** medium
 - **Description:** Idea, Geethub issue #781. See the issue for references.
 - **Touches:** index.html (UI)
-- **Branch:**
+- **Branch:** `agent/video-lane` (docs only, nothing new to merge for the code)
 - **Notes:** Synced from Geethub #781.
-
+ Review 2026-12-11: already built and in main (commit aa6fc6c): the Video tab switches to the official video when one is found (toast with Undo), opens it when the link already is one, and searches for one when none is found yet. scripts/test-official-video.js passes (10 checks). Not verified: playback by ear, and no fresh browser pass this round. Nothing new built; this can be marked merged on the owner's say.
 ### on-mobile-the-top-nav-is-so-high-it-782: On mobile: the top nav is so high, it's blocked by the phone's clock and top icons (Geethub #782)
 - **Status:** merged
 - **Priority:** high
@@ -12894,12 +12894,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #804. Already in main before this lane: the thumbs-down button (v525-v528) and the hover look of the art buttons. Changed here (v530): (a)-(c) the close, 3 dots, heart, thumbs-down and fullscreen buttons now flank the player controls in desktop fullscreen, all 32px, and 3 dots and thumbs-down fade out with the rest of the UI (they were missing from the fade list); (d) progress bar, player buttons and top nav turn the app color on hover in fullscreen; (e) the up-next strip zig-zags, shows as many songs as fit under the top nav, and shows the artist under each song. Checked by computed layout in the preview (real fullscreen needs a playing song); the 3 dots and fade need one look with a song playing. No gpu-watchdog warnings.
 
 ### different-audio-crossfade-options-warp-s-805: Different audio crossfade options: warp, spikes, glitch (idk what i mean just see what you come up with) (Geethub #805)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** medium
 - **Description:** Geethub issue #805. See the issue for the full text.
 - **Touches:** index.html (UI)
-- **Branch:**
-- **Notes:** Synced from Geethub #805.
+- **Branch:** `claude/festive-morse-66f140` (v584, not merged, not deployed)
+- **Notes:** Nothing new built: Blend style (Smooth default, Warp, Spikes, Glitch) already shipped in commit 4583fa7 and is on main. It works on every source (YouTube, SoundCloud, podcasts, uploads) because it only moves each player's volume, no Web Audio. Not heard by ear. Suggest marking merged after a listen.
 
 ### flux-left-and-right-change-the-song-good-806: FLux: left and right change the song (good) but up and down should change the pattern (Geethub #806)
 - **Status:** merged
@@ -12967,7 +12967,7 @@ Add entries in this shape:
 - **Notes:** Built on agent/browse-pages (merged in); only calls openBrowsePage, openBring, openMusicMap and the existing upload button. No network calls, one-shot transform/opacity entrance only. "Returning" means songs played or listening history, because every profile is seeded with starter playlists. No Surprise me or This is playlists exist, so none added. Cache v540.
 
 ### station-page: radio station page, saved stations, player branding, place search
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** Owner: clicking a radio station should open its own page with robust info and a play-instantly button; stations should show (with their branding) in the player and footer player and be savable to the library; the map search should also find locations. Station page laid out like the artist page (rounded tinted cover with the logo or a drawn initials tile, name over it, round play button on its edge; footer stays visible), then Save, Songs from here, Show on map, and sections: Place (street-level through a reverse lookup, else state and country), Genres (specific: generic tags dropped, tags folded into longer ones), Language, Website, stations nearby. No votes, listens, audio or stream-check rows. Saved stations show as a Radio row at the top of Library. Live radio now shows the station logo in the player, flow view, footer player and lock screen, and the footer player appears while a station plays. Search finds places from the map's own index (countries and regions built from the station snapshot) and, on Enter or "Find on the map", any place through OpenStreetMap Nominatim.
 - **Touches:** index.html (region map, Library, player), sw.js
@@ -12975,6 +12975,7 @@ Add entries in this shape:
 - **Notes:** Test: node --test tools/region-map.test.js. Saved stations are in localStorage only (ebbless:radio:saved), not in the cloud profile sync, so they do not follow a signed-in user to another device yet. Nominatim is called only on an explicit search (never while typing) and once when a station's page opens (reverse lookup of its map position for a street-level place, kept for the session), no key; its public policy limits heavy use, and the query text goes to OpenStreetMap, so it is credited in Settings. The places index is built from the 2,500-station snapshot plus loaded stations, so small regions can show few stations until the map loads that area. Not run on a phone or in the native apps; stream playback was seen working in the desktop preview only.
 
 - **Notes (later):** Region search is one box: regions from the map's own index, towns and zip codes from Open-Meteo Geocoding (GeoNames, steady, CORS) and Photon (OpenStreetMap, broad but sometimes slow or down), Nominatim only on Enter when Photon fails; stations by name from Radio Browser. Each source paints as it answers. Pin: person button, right-click or P; draggable; lists the 30 nearest known stations and asks the directory in widening rings (25, 100, 400 km). Station rows everywhere share one builder (name opens the page, waves button tunes in, plus saves). Clicking title, artist or picture in the player, flow view or footer player opens the live station's page. Query text goes to Open-Meteo and Photon, credited in Settings; saved stations are still local only.
+- **Notes (fixes, v589):** Radio tile on Home (`#homeRadioBtn`, section `radio` in homeSectionOrder: second for returning users after Recently played, first for new users) opens the region map. Saved stations now sync in the cloud profile as `rs` (per-station stamp map, union plus tombstones, capped at 300; same merge block in index.html and worker/src/index.js, additive, PROFILE_SCHEMA unchanged; local stamps in `ebbless:radio:savedmeta`). Tests: worker/test/radio-saved-sync.test.mjs (runs both real merge blocks). Station page asks Radio Browser once for stations within 60 km when fewer than 4 are loaded, with a "Looking for stations near here" line; map status now says "Looking for stations here". Place search: typing sends nothing (only the on-device region index); Enter sends Open-Meteo, Photon and the Radio Browser name search (Nominatim only if Photon fails); Settings credits reworded to match. CSS: `.rs-near`/`.rm-found` row rules were overriding `.rs-li` (stacked buttons and one-letter-wide text at phone width) and list grids now use minmax(0,1fr) so rows fit at 375 px. Not verified: real phone and native apps, a second signed-in device (merge proven by tests only, not a live two-device sync), the Worker is not deployed so cloud sync is inert until it is (older Worker drops `rs` safely).
 
 ### home-search-merge: Search and Home are one page, ordered for Spotify users
 - **Status:** merged
@@ -13009,20 +13010,20 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #869, #857, #856, #807 on 2026-11-16. Also synced 2026-11-30: #898: album page should carry the same info as the song page (year, credits, trivia); #897: library-album page and non-library album page differ; use the library format for all; #896: play/shuffle on album page waits a long time; load the first song at once and fade in; #895: clicking the album art opens the album window.
 
 ### official-video-and-video-section: Official video option on video select (dup of #781, already ready) plus a Videos section/tab (next to podcasts, saved from YouTube/Vimeo) (Geethub #870, #868, #814, #889, #888)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** low
 - **Description:** #870: when you select video it should give an option to watch the official video | #868: there should be a video section next to podcasts | #814: videos tab in the library that you can save videos and playlists to from youtube, vimeo and any other free video source
 - **Touches:** index.html
-- **Branch:**
+- **Branch:** `agent/video-lane` (docs only, nothing new to merge for the code)
 - **Notes:** Synced from Geethub #870, #868, #814 on 2026-11-16. Also synced 2026-11-30: #889: video mode: Live Performance (dropdown next to official music video); #888: video miniplayer mode.
-
+ Review 2026-12-11: official-video offer (#870) and the Library Videos section next to Podcasts (#868, filter button plus section, pasted YouTube link saved there at once) are already in main (aa6fc6c, bbd2eed). NOT built, still open: #814 Vimeo and other free video sources, #889 Live Performance dropdown, #888 video miniplayer mode. Those need the owner to confirm scope (Vimeo needs its own player). Not verified in a browser this round.
 ### english-default-language: English is the only language on by default; others opt-in (Geethub #871)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #871: english should be the only default language active. let them turn on other languages on they're own
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #871 on 2026-11-16.
+- **Branch:** `claude/jovial-wilson-85a905` (lane motion-lang-cassette, not merged)
+- **Notes:** Synced from Geethub #871 on 2026-11-16. Review 2026-12-11: music languages already defaulted to English; now the UI language also stays English instead of following the phone (uiLangFromDevice removed). India keeps the one-tap Hindi button. Verified on localhost with a Hindi-IN device: English UI, no language keys written.
 
 ### link-menu-paste: Link menu: let people paste a link (note: conflicts with the no-paste-fields rule, decide) (Geethub #864)
 - **Status:** ready
@@ -13033,36 +13034,37 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #864 on 2026-11-16.
 
 ### home-player-keys: Home/player switching: H, Esc, button swap, Z to previous mode, fullscreen home (Geethub #862, #847, #833, #815, #829, #878, #874)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #862: h should take you to player from any place. when on player, it should take you to home page | #847: when in player mode, home button should be as it is. when in home mode, the button should switch to player with a player symbol | #833: hitting esc key on home page should bring you to player view | #815: z should take you back to previous visual mode | #829: you should be able to fullscreen the home page
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #862, #847, #833, #815, #829 on 2026-11-16. Also synced 2026-11-30: #878: pressing 1 shows CD for a moment then flashes to LP; #874: pressing 4 from cinema sometimes goes to LP, not lyrics.
+- **Branch:** agent/keys-flux
+- **Notes:** Synced from Geethub #862, #847, #833, #815, #829 on 2026-11-16. Also synced 2026-11-30: #878: pressing 1 shows CD for a moment then flashes to LP; #874: pressing 4 from cinema sometimes goes to LP, not lyrics. Review 2026-12-11 (cache v583): #862, #833, #847, #815 and #829 were already live from v582 (H, Esc, Home/Player swap, Z, F on Home), left as is. New: #874 fixed (4 with the video card up over Lyrics showed the record instead of Lyrics; kbToggleVisual now sets the look when video is up). NOT fixed or verified: #878 (1 flashing CD to LP) could not be reproduced in a desktop preview: the CD state held for 5s; #874 fix is by code reading, not tested with a real YouTube video (502s locally). 2026-12-13: accepted by owner; v590 adds 5, H and Esc closing the Video tab's link list back to the player. Z (#815) was reported not working but ebbless.space was stuck at v579 (see the deploy note); retest. #878 stays open: unverified, and a phone has no 1 key. 2026-12-13: owner removed the Z key entirely (v591); #815 is withdrawn. The back-one-window Z lane (z-back-nav) was discarded unmerged.
 
 ### flux-fixes: fLUX: same controls as cymatics, closes other modes, melts in, no title, works from fullscreen, tester freeze (#855) (Geethub #861, #838, #831, #830, #809, #855, #902, #879)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #861: flux should have the same controls as cymatics plus their own. | #838: activating fLUX should close all other modes. currently if you select while video or some other style is active, it either doesn't appear or it does and both are active | #831: fLUX should slowly melt in over the current art style rather than just switching over | #830: fLUX doesn't need to display the song name and artist when activated | #809: if you're in another full full screen mode and switch to fLUX, it doesn't come up. you have to hit f again. it should fade to fLUX when you hit 3 or tap the fLUX button | #855: tester report. look into it.
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #861, #838, #831, #830, #809, #855 on 2026-11-16. Also synced 2026-11-30: #902: turning fLUX off leaves the default art permanently darkened; #879: fLUX over default art drops back to plain art tinted darker after a few seconds.
+- **Branch:** agent/keys-flux
+- **Notes:** Synced from Geethub #861, #838, #831, #830, #809, #855 on 2026-11-16. Also synced 2026-11-30: #902: turning fLUX off leaves the default art permanently darkened; #879: fLUX over default art drops back to plain art tinted darker after a few seconds. Review 2026-12-11 (cache v583): #830, #838, #809, #831 (1.6s melt-in) were already in the code from earlier lanes, not re-verified in fullscreen. New: #861 partly: fLUX now has Hold (I key and button) and the shared cymatics speed button; Rotate and Rainbow are NOT added. Hold and speed verified in a desktop preview with a real song, no console errors. NOT done: #855 (tester freeze, no repro or detail to go on), #902 and #879 (darkened default art; not reproduced, the faded cover over fLUX is the #838 design), fullscreen fLUX not tested. Update 2026-12-14 (cache v593, lane flux-fixes2): #902/#879 root cause: closeMilkNow never moved #milkLayer back out of .artwork-wrap, so the `.artwork-wrap:has(> #milkLayer.milk-inline) .art.is-active{opacity:.4}` rule (#838) kept the default cover at 40% permanently; fixed by calling milkSetInline(false) on close (all exits go through closeMilkNow), regression test scripts/test-flux-close.js. #861 done: Rotate and Rainbow buttons in fLUX share cymatics' state, settings and speed (canvas transform rotate with cover-scale; rainbow is a blended strip, transform only). Verified in the browser pane with a real song, no console errors. #855 still unreproduced and open.
 
 ### mood-simplify: Mood search: max 7 simple moods first, big list in a dropdown, no emojis, emotion mode as alternative (Geethub #859, #854, #852, #851)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #859: search by mood should be more mood based, not granular emotions. reference the list of music moods that already exists . use the current emotional spectrum as an alternative mode (e.g. emotion mode) | #854: simplify mood selection at first then make the big list a dropdown | #852: limit number of moods to 7 | #851: remove emojis from mood chart
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #859, #854, #852, #851 on 2026-11-16.
+- **Branch:** `claude/serene-mclaren-87f726` (v583, not merged, not deployed)
+- **Notes:** Synced from Geethub #859, #854, #852, #851 on 2026-11-16. Most of this already shipped in v568 (seven moods first, Emotions as the second mode). This lane finishes it: the big 12-mood list and its tempo now sit in a closed 'More moods' dropdown, and the last emojis (picks list, heart) are gone. Verified on localhost: dropdown present, picks list has no emoji, no gpu-watchdog warnings. Not verified: phone-width layout, screen reader, other languages (the new words are English only).
 
 ### radio-map-and-radio-upgrades: Radio and map: station thumbs/flags/markers, play region as playlist, Shazam for radio, static fade between stations, stays playing on zoom, Ethiopia artists, colorful map, Radio Garden comparison, browse pages inside the middle section (Geethub #850, #849, #823, #820, #819, #818, #817, #835, #828, #858, #825, #821)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #850: when i look up artists in ethiopia, it doesn't show anyone. is it because it's trying to pull from the station itself and not the region? | #849: when you zoom out on the globe map, the radio station stops and the next song on the queue starts | #823: the world map is too black and grey - it should have more color from the ui | #820: when the map zooms to country level, it should show the flag on the button | #819: play songs from here should make a playlist from that region | #818: radio map: when you zoom in to station level, the station's image should be visible on the marker and when you click it | #817: shazam functionality for a radio station that displays the current song or show playing on the radio that's active | #835: radio stations should fade into static sound and the static should fade into the next station when you change stations | #828: radio stations list should show a small thumb of the station art with the name | #858: analyze radio garden and see what's working and what's missing from them and add those features to ebbless' radio function | #825: browse by region, artist, mood should be within the middle player section so the library and queue are still visible. no more separate pages on this app. everything that currently takes you out of the main hud should be in the middle section | #821: when browsing by region, genre or mood, when you click the footer player, the footer just disappears and doesn't take you to the player
 - **Touches:** index.html
 - **Branch:**
-- **Notes:** Synced from Geethub #850, #849, #823, #820, #819, #818, #817, #835, #828, #858, #825, #821 on 2026-11-16.
+- **Notes:** Synced from Geethub #850, #849, #823, #820, #819, #818, #817, #835, #828, #858, #825, #821 on 2026-11-16. 2026-12-11 audit: already live before this lane: #850 (Artists from country), #849 (map keys), #823 (tint), #818 (logo markers), #828 (thumbs), #835 (static fade). Built now: #820 country search rows and Artists from X show the flag (emoji from the two-letter code; Windows draws the letters, no flag image); #819 station page has Play songs from here, which builds a "Songs from <place>" playlist (iTunes search, 2 songs per artist, 30 max, falls back to no country store when the country has none, e.g. Ethiopia), saves it to the Library, plays at the first match and matches the rest in the background (cost: up to 6 iTunes searches + one YouTube match per song). Verified on localhost (Ethiopia -> station -> Play songs from here made a 12+ song playlist and started it; no [gpu-watchdog] warnings). Not verified: Android, Windows flags, playlist when YouTube matching is rate limited. NOT done, left for later: #817 (what is playing on a radio station: browsers cannot read a stream's ICY title because of CORS, so it needs a new worker route that reads the stream metadata, with SSRF checks, size caps, per-IP throttle; or the Shazam path from shazam-876), #858 (Radio Garden comparison, a research task, not started), #825 and #821 (move Browse pages into the middle section and fix the footer player on them: touches the whole page system, collides with live lanes, needs its own lane). Status stays ready until those are decided. 2026-12-12 radio-upgrades lane (#858 gap list vs Radio Garden): added a dice button on the map (random station anywhere: flies there, tunes in, opens its page) and a Near me target button (asks the device location only on press, then drops the pin; stations list and nearest-station widening already existed). Cache v586. Everything else in the entry was already live (see audit). Left out on purpose: #817 and Shazam (parked), #825 and #821 (page system, collides with live lanes). Verified: scripts/check.sh passes. NOT verified in the browser (could not start a local server in this session): the two new buttons, geolocation prompt, [gpu-watchdog] console. Radio Garden features still not built: recent stations history, share a station link, next/previous station within a region.
+  2026-12-14 radio-land (v594): the v584/v586 radio work was already on main. Shipped: #820 (flags on country search rows and Artists from X) and #858 dice + Near me buttons (verified on localhost: flags show, dice flies to a station and opens its page, Near me asks for location only on press, no console errors or gpu-watchdog warnings). #819 (Play songs from here playlist builder) REJECTED by the owner and removed completely (rmPlayRegion, its button, its release-note line); the older Songs from here search button stays. Still open and not built: #817 (what is playing on a station), #825 and #821 (browse pages in the middle section, footer player). Radio Garden features still not built: recent stations history, share a station link, next/previous station within a region.
 
 ### top-artists-photos: Top artists show the artist's photo, not album covers (Geethub #848)
 - **Status:** in-progress
@@ -13081,12 +13083,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #846 on 2026-11-16.
 
 ### dj-markers: DJ mode: markers on the progress bar to jump and sample clips (see #244) (Geethub #844, #886)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** low
 - **Description:** #844: dj mode where you can set markers on the progress bar and jump there instantly to sample clips
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #844 on 2026-11-16. Also synced 2026-11-30: #886: remove DJ mode from the player window until it is developed (conflicts with building markers now; decide).
+- **Branch:** lane `dj-markers` (agent/dj-markers), v585
+- **Notes:** Synced from Geethub #844 on 2026-11-16. Also synced 2026-11-30: #886: remove DJ mode from the player window until it is developed (conflicts with building markers now; decide). Owner decision 2026-11-30: build the markers. Do not hide DJ mode; move its entry point off the player so it takes no player UI space for now (resolves the #886 conflict).
 
 ### home-page-polish: Home page: top-song spacing, artist-name centering, drop All/Playlist buttons, hover clipping, playlist list alphabetical (Geethub #843, #842, #841, #840, #839, #875)
 - **Status:** in-progress
@@ -13105,28 +13107,28 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #836, #827, #826, #824, #822 on 2026-11-16.
 
 ### cassette-splash-polish: Cassette and splash: remove star, peel hint, reel hover grow, subtitle pops after EBBLESS (Geethub #813, #812, #811, #810, #894)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** low
 - **Description:** #813: when you hover of the spinning wheels of the cassette they should grow to show they're clickable | #812: put a subtle little indication that you can peel the sticker from the cassette | #811: remove the star from the cassette | #810: splash page: the subtitle/tier name beneath ebbless should pop up after ebbless. right now it's there on:load
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #813, #812, #811, #810 on 2026-11-16. Also synced 2026-11-30: #894: remove the star from the cassette miniplayer.
+- **Branch:** `claude/jovial-wilson-85a905` (lane motion-lang-cassette, not merged)
+- **Notes:** Synced from Geethub #813, #812, #811, #810 on 2026-11-16. Also synced 2026-11-30: #894: remove the star from the cassette miniplayer. Review 2026-12-11: reel hover grow (#813) and the peel-corner hint (#812) were already in; removed the red star pen mark from the cassette and the mini player clone (#811 #894); the splash tier name now starts after the wordmark finishes (2700ms web, 1050ms Android) (#810). Verified: no csPenStar, plan delay 2.7s, no console errors.
 
 ### reduced-motion-cursor: Reduced motion: simple cursor and auto-activate GUI saving settings (Geethub #816)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #816: reduced motion should make cursor simple and auto activate gui saving settings
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #816 on 2026-11-16.
+- **Branch:** `claude/jovial-wilson-85a905` (lane motion-lang-cassette, not merged)
+- **Notes:** Synced from Geethub #816 on 2026-11-16. Review 2026-12-11: the auto Motion: Reduced + Cursor: Native already ran at boot. Fixed the gap: the cursor module no longer exits under reduced motion, so the Cursor row shows in Settings and any pick is kept (stored explicitly, 'drop' included). Verified with reduced motion forced on: ebbless:advanced = motion reduced + cursor native, no cursor canvas.
 
 ### lyrics-scroll-wait: Lyrics wait after manual scroll before snapping back to the current line (Geethub #808)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #808: lyrics scroll to the current lyric too fast. it should wait some time after i scroll manually to snap to the current lyric
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #808 on 2026-11-16.
+- **Branch:** claude/vigorous-faraday-a8ef41 (not merged)
+- **Notes:** Synced from Geethub #808 on 2026-11-16. The 4 second hold after a manual scroll already shipped on 2026-11-16 (commit 533248b) for synced lyrics. This lane adds the same hold to untimed lyrics auto-scroll (index.html lyricsAutoScrollTick). Checked in the preview with simulated lines; not tested with a real unsynced song.
 
 ### song-page-duration: Song page: duration and plays laid out better (Geethub #832)
 - **Status:** in-progress
@@ -13137,44 +13139,44 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #832 on 2026-11-16.
 
 ### desktop-fullscreen-queue-lyrics: Desktop fullscreen: Q queue replaces the right-side line queue; lyrics sit on the left with no grey background (Geethub #901, #900)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #901: in fullscreen, Q pulls the queue over the line queue on the right; it should replace it, since it does more. #900: fullscreen lyrics should have no grey background and sit on the left over everything.
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #901, #900 on 2026-11-30.
+- **Branch:** claude/vigorous-faraday-a8ef41 (not merged)
+- **Notes:** Synced from Geethub #901, #900 on 2026-11-30. Q drawer now hides the right-side up-next line (.fs-timeline). Fullscreen lyrics: transparent card, left column that ends before the centered controls, above the art. Checked in the preview at 1440x900 with simulated state (class toggles + fake lines), console clean; not checked with a real playing song or at 1150px.
 
 ### autoposter-facebook-893: Add the new Facebook page and profile to the auto poster and bring it up to date (Geethub #893)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #893: add Facebook pages to the auto poster (content engine) and get it current. Page and profile links are in the issue.
 - **Touches:** content engine
-- **Branch:**
-- **Notes:** Synced from Geethub #893 on 2026-11-30.
+- **Branch:** merged into EBBLESS-CONTENT main 2026-12-15 (6b54628), local only, off by default
+- **Notes:** Synced from Geethub #893 on 2026-11-30. The poster is NOT in this repo: it is the separate EBBLESS-CONTENT repo (src/publish for the Mac, cloud/ for the ebbless-posting Cloudflare worker). Built: Facebook Page adapter (unpublished upload, ready check, one publish, unclear result looked up), wired into the Mac queue and the cloud queue, `publish set-token facebook`, `publish check`, setup steps, tests (publish 29 pass, cloud 42 pass). Off by default (platforms.facebook.enabled false). Page token and Page ID go only in the macOS Keychain and the worker's sealed token store. Personal profile: no app can post to a personal Facebook profile through the Graph API, so the profile stays manual and is not built. Not verified: any live Facebook call (all mocked), the cloud worker deploy, app permissions for the Page. Pre-existing failures on main of EBBLESS-CONTENT: 2 meme tests (not touched). Owner steps are in section 'Facebook Page' of `node src/cli.mjs publish setup`: make or open a Meta app, give it pages_show_list, pages_read_engagement, pages_manage_posts, generate a Page token in Graph API Explorer for the EBBLESS Page (https://www.facebook.com/ebblesssssss/), run `publish set-token facebook`, then `publish check`, enable the platform in data/config.json, and re-run `publish cloud-setup`/`push-tokens` so the worker gets it, then deploy the worker. Nothing was posted. 2026-12-15: merged; waiting only on the owner's Facebook Page token (`publish set-token facebook`), then `publish check`, enable in data/config.json, `publish cloud-setup`/`push-tokens`.
 
 ### brand-messaging-892: Brand messaging and positioning: one source of truth for EBBLESS communications (Geethub #892)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #892: audit existing docs and the content engine, reconcile with the new positioning in the issue, and keep one messaging source of truth. Long brief is in the issue; read it there.
 - **Touches:** content engine
-- **Branch:**
-- **Notes:** Synced from Geethub #892 on 2026-11-30.
+- **Branch:** `agent/brand-autopost` (worktree ../ebbless-worktrees/brand-autopost), not merged
+- **Notes:** Synced from Geethub #892 on 2026-11-30. Built: `docs/BRAND-MESSAGING.md`, one doc, every line tagged repo, owner or question, with a never-claim list, conflict table against the older docs, and 8 questions for the owner. Not built: INVESTOR_POSITIONING (needs facts we cannot source), wiring into the content engine (section 10 of the doc lists the steps; separate lane in EBBLESS-CONTENT), editing brand/BRAND.md or the welcome page. No app code changed, so no cache bump.
 
 ### unified-search-891: Unified search: one artist search shows official discography, SoundCloud uploads and YouTube live sessions in separate tabs (Geethub #891)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #891: searching an artist shows official releases, indie SoundCloud uploads and YouTube live sessions in clean separate tabs instead of mixed duplicate results.
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #891 on 2026-11-30.
+- **Branch:** `agent/search-remix` (worktree ../ebbless-worktrees/search-remix)
+- **Notes:** Search results now show tabs: All, SoundCloud, Live, Remixes (index.html, SEARCH-SOURCE-TABS block). No new worker route: reuses /search (non-raw reaches live videos) and /sctracksearch. Tabs load on first tap, so a plain search costs the same; each tapped tab is 1 worker call (Remixes 2), once per search. 'Official' is the All tab (artist row opens the existing artist page with the discography); no separate Official tab. Verified on localhost with real results for 'Kendrick Lamar' (all four tabs), console clean, no gpu-watchdog warnings. Not verified: Android/TECNO, tab behaviour with a slow network or a search replaced mid-load, other artists. Synced from Geethub on 2026-11-30.
 
 ### remix-mode-890: Remix mode: show all remixes of a song from SoundCloud and YouTube (Geethub #890)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #890: a mode listing remixes of the current song from SoundCloud and YouTube.
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #890 on 2026-11-30.
+- **Branch:** `agent/search-remix` (worktree ../ebbless-worktrees/search-remix)
+- **Notes:** Song menu now has Remixes (one tap), listing SoundCloud then YouTube remixes of that song; tap a row to play it with Undo. Search also has a Remixes tab. Same routes as unified-search-891, no new worker code. Verified on localhost from the player's More menu. Not verified: Android; obscure songs can return loose matches (title match is a plain contains check), e.g. a short title like '.deep' matched unrelated remixes. Synced from Geethub on 2026-11-30.
 
 ### desktop-mouse-freeze-887: Desktop: the mouse freezes often (Geethub #887)
 - **Status:** in-progress
@@ -13185,12 +13187,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #887 on 2026-11-30.
 
 ### mobile-queue-slide-885: Mobile: queue slides in from the side like other windows, not up from the bottom (Geethub #885)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #885: when you swipe to the queue it still rises from the bottom; it should come in from the side like the other windows.
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #885 on 2026-11-30.
+- **Branch:** `claude/xenodochial-napier-53b7a9` (not merged, not deployed)
+- **Notes:** Synced from Geethub #885 on 2026-11-30. Done: on phones `#queue-panel` uses `translateX(100%)` to `0` (same size, still above the bottom nav) instead of rising from the bottom; swipe-to-dismiss is now a swipe right from the handle or header (rows keep their own sideways swipes). Checked at 375px: open transition animates translateX, scrim tap and swipe right both close. History and library sheets unchanged (not asked). sw.js v582 plus WHATS_NEW 582.
 
 ### unliked-playlist-hidden-884: No "unliked" playlist until the person has thumbed down a song (Geethub #884)
 - **Status:** in-progress
@@ -13201,12 +13203,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #884 on 2026-11-30.
 
 ### splash-resume-881: Splash page gets a Resume button that opens the app and plays at once (Geethub #881)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #881: a resume button on the splash that opens the app and starts playing immediately.
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #881 on 2026-11-30.
+- **Branch:** `claude/xenodochial-napier-53b7a9` (not merged, not deployed)
+- **Notes:** Synced from Geethub #881 on 2026-11-30. Already shipped in v578 (T-0010): splash shows Resume instead of Enter when a saved queue exists, and `splashResume()` enters the app and calls `resumePlayback()` in the same tap. No code change; re-checked at 375px that the Resume button shows and Enter hides with `can-resume`, and `scripts/test-first-play.js` passes. Real playback from the tap not re-tested here (needs a saved queue on a real device). Owner to confirm this matches what #881 wanted, or say what is still missing.
 
 ### youtube-playlist-add-880: Adding a YouTube playlist link asks "Add playlist" (saves to library), not "Add to playlist" (Geethub #880)
 - **Status:** in-progress
@@ -13217,25 +13219,33 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #880 on 2026-11-30.
 
 ### mobile-title-marquee-877: Mobile: title marquee spans the full width, as wide as the duration numbers (Geethub #877)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #877: the title marquee should stretch the full width of the duration bar numbers.
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #877 on 2026-11-30.
+- **Branch:** `claude/xenodochial-napier-53b7a9` (not merged, not deployed)
+- **Notes:** Synced from Geethub #877 on 2026-11-30. Done in index.html (phone block): `.track-meta` is now `width:100%;max-width:480px`, matching `.transport-full`, so the title block equals the time row (339px at 375px wide, was the art's 315px). Checked at 375px. sw.js v582 plus WHATS_NEW 582.
 
 ### shazam-876: Shazam feature: identify a song playing around you (Geethub #876)
-- **Status:** ready
+- **Status:** parked
 - **Priority:** medium
 - **Description:** #876: song recognition. Related: radio-map-and-radio-upgrades already lists Shazam for radio.
 - **Touches:** index.html
 - **Branch:**
-- **Notes:** Synced from Geethub #876 on 2026-11-30.
+- **Notes:** Synced from Geethub #876 on 2026-11-30. STOPPED 2026-12-11 before any code: it needs a paid or keyed service, a new secret, a new worker route and a privacy wording decision. Findings (from memory, prices and terms NOT re-checked online, confirm before choosing): (1) Shazam has no public API; the RapidAPI "Shazam" wrappers are unofficial and against Shazam's terms, do not use. (2) Apple ShazamKit is the official one (Android SDK, JS and iOS); it needs an Apple Developer Program account (about $99/year) and a signed developer token, free to call within Apple's limits. Fits Android best; web support is thinner. (3) ACRCloud: legit, microphone and live-stream recognition, free trial then paid plans, needs an access key and secret. (4) AudD: legit, simple HTTP upload, small free trial then pay per request, needs an API token. (5) AcoustID/Chromaprint is free but matches clean recordings, not noisy room audio, so it is the wrong tool. Privacy: with every real option, a 5 to 12 second microphone clip (or a fingerprint of it, ACRCloud and ShazamKit can send only the fingerprint, which is better) leaves the device and goes to a third party; privacy.html must say that, name the provider, say nothing is stored by EBBLESS, and the mic must only open after a tap. Design: the browser records, the worker route (e.g. POST /identify) checks the signed-in user, caps body size (about 500 KB) and clip length, throttles per IP (anonymous routes that cost money), holds the key as a Worker secret, returns generic errors; the client then plays the match through the normal search. Owner decisions needed: which provider (recommend ACRCloud or ShazamKit with fingerprint only), whether to pay, who gets it (a plan tier, since it costs per request), and the privacy wording. Also pairs with #817 for radio. PARKED by owner 2026-12-12: no free unlimited provider; revisit only if the owner accepts a per-use cost.
 
 ### 8d-audio-873: 8D audio mode (Geethub #873)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #873: a spatial 8D audio mode.
 - **Touches:** index.html
-- **Branch:**
-- **Notes:** Synced from Geethub #873 on 2026-11-30.
+- **Branch:** `claude/festive-morse-66f140` (v584, not merged, not deployed)
+- **Notes:** Settings > 8D audio switch (off by default, synced like other settings). Routes the song through a Web Audio HRTF panner circling the head, one lap per 8 s. Works ONLY on songs the person uploaded (own <audio> element, same-origin blob). CANNOT work on YouTube or SoundCloud (cross-origin iframe players) and is deliberately not applied to podcasts or Audius (cross-origin audio would go silent once routed); the switch says so and a toast appears when on with another source playing. An element that was routed is swapped for a fresh one before it loads a non-upload. Only taps when the AudioContext is running, so a blocked autoplay never mutes a song. Verified in a browser on an isolated copy of the engine with a generated tone: tapped, context running, audio passes (peak 0.27), left/right level ratio swings 0.74 to 1.37 over a lap; app loads with no new console errors or gpu-watchdog warnings (only the existing splash video one), switch toggles and persists. check.sh passes. NOT verified: heard by ear on headphones, playing a real upload end to end in the app (deck element swap path, crossfade between two uploads), Android WebView/native app, Mac Safari (positionX params), battery cost. No animations or rAF added (audio-thread oscillators only).
+
+### export-playlists-903: Export a playlist as a text list, CSV file or M3U file to import into another app (Geethub #903)
+- **Status:** merged
+- **Priority:** medium
+- **Description:** #903: let people export a playlist as a plain text list, a CSV file, or an M3U file so they can bring it into another streaming app.
+- **Touches:** index.html (playlist menu)
+- **Branch:** `claude/serene-mclaren-87f726` (v583, not merged, not deployed)
+- **Notes:** Synced from Geethub #903 on 2026-12-11. Issue has no extra details. Pairs with the import side (Import your music). Playlist menu now has Export songs: Copy as text, Save as CSV file, Save as M3U file. CSV quotes every field and defuses formulas, M3U strips line breaks and only adds a YouTube link for real 11-character ids; formatting test is scripts/test-playlist-export.js (in check.sh). Verified on localhost: menu and CSV download (blob content checked). Not verified: Copy as text with real clipboard, M3U file opened in another app, Android WebView download, Liked Songs menu. Only user playlists and Liked Songs get the item.
