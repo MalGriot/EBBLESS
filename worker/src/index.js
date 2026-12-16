@@ -4916,7 +4916,7 @@ function profStampMap(src) {
 // profile. Pre-v2 data has no stamps at all, so it comes in at `at` 0 (a
 // playlist falls back to its own resolve `ts`) - any real change wins over it.
 function normalizeProfile(p) {
-  const out = { v: PROFILE_SCHEMA, lib: { order: [], at: 0, m: {} }, pin: { order: [], at: 0, m: {} }, pl: {}, set: {}, now: {} };
+  const out = { v: PROFILE_SCHEMA, lib: { order: [], at: 0, m: {} }, pin: { order: [], at: 0, m: {} }, pl: {}, set: {}, rs: {}, now: {} };
   if (!p || typeof p !== 'object') return out;
   if (p.v !== PROFILE_SCHEMA) {
     const legacy = { lib: { order: p.lib }, pin: { order: p.pinned }, pl: {} };
@@ -4950,11 +4950,34 @@ function normalizeProfile(p) {
     if (!e || typeof e !== 'object') return;
     out.set[k] = e.del ? { at: profStamp(e), del: 1 } : { at: profStamp(e), val: e.val === undefined ? null : e.val };
   });
+  out.rs = normalizeRadioSaved(p.rs);
   Object.entries(profObj(p.now)).forEach(([d, e]) => {
     const s = normalizeNowSession(e);
     if (d && s) out.now[d] = s;
   });
   return out;
+}
+
+// Saved radio stations: a per-station stamp map { id: { at, d: row } | { at, del } }.
+// Union by id, newest stamp wins per station (an unsave is a tombstone that
+// expires like the others), capped so a runaway client can't grow the profile.
+const PROFILE_RS_MAX = 300;
+function normalizeRadioSaved(src) {
+  const out = {};
+  Object.entries(profObj(src)).forEach(([id, e]) => {
+    if (!e || typeof e !== 'object' || !/^[\w-]{1,64}$/.test(id)) return;
+    if (e.del) { out[id] = { at: profStamp(e), del: 1 }; return; }
+    if (!Array.isArray(e.d) || e.d.length < 11 || e.d.length > 16 || profStable(e.d).length > 4096) return;
+    out[id] = { at: profStamp(e), d: e.d };
+  });
+  return out;
+}
+function mergeRadioSaved(x, y, cutoff) {
+  const m = mergeStampMaps(x, y, cutoff);
+  Object.keys(m).filter(id => !m[id].del)
+    .sort((p, q) => (profStamp(m[q]) - profStamp(m[p])) || (p < q ? -1 : p > q ? 1 : 0))
+    .slice(PROFILE_RS_MAX).forEach(id => { m[id] = { at: profStamp(m[id]), del: 1 }; });
+  return m;
 }
 
 // A device's now-playing session: { at, n: device name, q: [queue refs],
@@ -5058,7 +5081,8 @@ function mergeProfiles(a, b, now) {
     pl[id] = e;
   });
   const set = mergeStampMaps(a.set, b.set, cutoff);
-  return { v: PROFILE_SCHEMA, lib, pin, pl, set, now: mergeNowPlaying(a.now, b.now) };
+  const rs = mergeRadioSaved(a.rs, b.rs, cutoff);
+  return { v: PROFILE_SCHEMA, lib, pin, pl, set, rs, now: mergeNowPlaying(a.now, b.now) };
 }
 // ---- end profile merge ----
 

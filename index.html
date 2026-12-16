@@ -234,7 +234,7 @@ html.ebb-android{background:#000}
 /* faster reveal in the app: black fades to the video in 0.7s (web: 2.6s), then logo, then buttons */
 html.ebb-android #splash.is-active .splash-black{animation-duration:700ms}
 html.ebb-android #splash.is-active img{animation:splash-logo-in 700ms var(--ease-out) 350ms forwards}
-html.ebb-android #splash.is-active .splash-plan{animation:splash-logo-in 500ms var(--ease-out) 900ms forwards}
+html.ebb-android #splash.is-active .splash-plan{animation:splash-logo-in 500ms var(--ease-out) 1050ms forwards}
 html.ebb-android #splash.is-choice .splash-choice{transition-delay:1000ms}
 html.ebb-android #splash.is-choice.is-return .splash-choice{transition-delay:250ms}
 /* the splash opens on the plain accent and eases into its final (lighter) colour over 3s */
@@ -573,6 +573,12 @@ video.lib-bg-video.is-playing{opacity:1}
 #view-home .hm-map svg{flex:none;width:34px;height:34px}
 #view-home .hm-map b{display:block;font-size:17px}
 #view-home .hm-map span{font-size:12.5px;opacity:.85}
+/* Radio tile on Home: opens the radio map and stations (static, no animation) */
+#view-home .hm-radio{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border-radius:16px;color:#fff;text-align:left;cursor:pointer;background:linear-gradient(120deg,rgba(194,87,31,.66),rgba(107,29,63,.84)),url(brand/assets/liquid/liquid-1.jpg) center/cover,linear-gradient(120deg,#c2571f,#6b1d3f);border:0;font:inherit}
+#view-home .hm-radio svg{flex:none;width:34px;height:34px}
+#view-home .hm-radio b{display:block;font-size:19px}
+#view-home .hm-radio span{font-size:12.5px;opacity:.9}
+#view-home .hm-radio:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* home-vibe: the vibe box on Home (static, no animation) */
 #view-home .hm-vibe{padding:20px 20px 18px;border-radius:20px;background:linear-gradient(135deg,rgba(190,70,120,.30),rgba(60,90,170,.26));border:1px solid rgba(255,255,255,.08)}
 #view-home .hm-vibe{position:relative}
@@ -1298,16 +1304,22 @@ html.reduce-motion .lib-grid:not(.is-list) .lib-card .info .name{display:block;w
 #browsePage{position:fixed;inset:0;z-index:54;background:var(--bg);display:flex;flex-direction:column}
 #browsePage[hidden]{display:none}
 /* the footer nav and the footer player stay visible and tappable: these pages and the artists window stop above them (like #503) */
-body:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#rsPage,#findMusic){bottom:57px}
-body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#rsPage,#findMusic){bottom:55px}
+body:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#rsPage,#findMusic,#bringMusic,#musicMap){bottom:57px}
+body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#rsPage,#findMusic,#bringMusic,#musicMap){bottom:55px}
 @media (max-width:859.98px){
-  body:not(.split-desktop) :is(#browsePage,#addSongsPage,#rsPage,#findMusic){bottom:calc(var(--nav-h) + var(--safe-b))}
-  body:not(.split-desktop):has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#rsPage,#findMusic){bottom:calc(57px + var(--nav-h) + var(--safe-b))}
+  body:not(.split-desktop) :is(#browsePage,#addSongsPage,#rsPage,#findMusic,#bringMusic,#musicMap){bottom:calc(var(--nav-h) + var(--safe-b))}
+  body:not(.split-desktop):has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#rsPage,#findMusic,#bringMusic,#musicMap){bottom:calc(57px + var(--nav-h) + var(--safe-b))}
   body:not(.split-desktop) :is(.bp-scroll,.fm-scroll){padding-bottom:20px}
 }
 .bp-head{flex:none;display:flex;align-items:center;gap:8px;padding:10px 14px;padding-top:calc(10px + var(--safe-t))}
 .bp-title{font-size:26px;font-weight:800;letter-spacing:-.4px;margin:0;color:var(--text);min-width:0;overflow-wrap:anywhere}
 .bp-title:focus{outline:none}
+.hub-nav{flex:none;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 14px 10px;-webkit-overflow-scrolling:touch}
+.hub-nav::-webkit-scrollbar{display:none}
+.hub-chip{font:inherit;font-size:13.5px;font-weight:600;flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;min-height:36px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border);color:var(--text);cursor:pointer;white-space:nowrap}
+.hub-chip:hover{background:var(--panel-3)}
+.hub-chip[aria-current="page"]{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+@media (min-width:900px){.hub-nav{width:100%;max-width:900px;margin:0 auto;box-sizing:border-box;padding:0 16px 10px}}
 .bp-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:4px 16px calc(28px + var(--safe-b))}
 .bp-inner{max-width:900px;margin:0 auto}
 .bp-lead{margin:0 2px 14px;font-size:14px;line-height:1.45;color:var(--faint)}
@@ -1318,6 +1330,8 @@ body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#r
 .bp-field input:focus{outline:none;border-color:var(--accent)}
 .bp-sec{margin:0 0 24px}
 .bp-sec h2{font-size:18px;font-weight:700;margin:0 0 12px;color:var(--text)}
+.bp-more{margin:0 0 24px}
+.bp-more>summary{cursor:pointer;font-size:16px;font-weight:700;color:var(--text);padding:10px 0;list-style-position:inside}
 .bp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,136px),1fr));gap:12px}
 .bp-card{position:relative;overflow:hidden;min-height:96px;padding:14px;border-radius:16px;border:0;text-align:left;color:#fff;font:inherit;font-size:17px;font-weight:800;line-height:1.15;letter-spacing:-.2px;overflow-wrap:anywhere;hyphens:auto;
   text-shadow:0 1px 6px rgba(0,0,0,.35);background:linear-gradient(135deg,var(--c1,#6b4fbb),var(--c2,#2a1d5c));display:flex;align-items:flex-start;cursor:pointer}
@@ -1335,12 +1349,14 @@ body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#r
 .bp-card .bp-art{position:absolute;right:-8px;bottom:-10px;width:56px;height:56px;border-radius:10px;object-fit:cover;transform:rotate(18deg);box-shadow:0 6px 14px rgba(0,0,0,.45);pointer-events:none}
 .bp-card.is-wide .bp-art{width:64px;height:64px;right:10px;bottom:-12px}
 .bp-subs{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px;padding:0 0 6px}
-.bp-sub,.bp-tempo{min-height:40px;padding:8px 14px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border);color:var(--text);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
+.bp-subs-head{flex-basis:100%;margin:8px 0 0;font-size:13px;color:var(--faint)}
+.bp-sub-all{font-weight:700}
+.bp-sub,.bp-tempo{min-height:40px;padding:8px 14px;border-radius:999px;background:linear-gradient(color-mix(in srgb,var(--panel-2) 86%,transparent),color-mix(in srgb,var(--panel-2) 86%,transparent)),url(brand/assets/liquid/liquid-4.jpg) center/cover,var(--panel-2);border:1px solid var(--border);color:var(--text);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
 .bp-tempos{display:flex;flex-wrap:wrap;gap:8px}
 .bp-tempo[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#151107)}
-.bp-vibe{padding:18px;border-radius:20px;background:linear-gradient(135deg,rgba(190,70,120,.30),rgba(60,90,170,.26));border:1px solid rgba(255,255,255,.08);margin:0 0 24px}
+.bp-vibe{padding:18px;border-radius:20px;background:linear-gradient(135deg,rgba(110,35,75,.82),rgba(30,45,105,.86)),url(brand/assets/liquid/liquid-5.jpg) center/cover,linear-gradient(135deg,rgba(190,70,120,.30),rgba(60,90,170,.26));border:1px solid rgba(255,255,255,.08);margin:0 0 24px}
 .bp-vibe h2{font-size:20px;font-weight:800;margin:0 0 4px;color:var(--text)}
-.bp-vibe p{margin:0 0 12px;font-size:13.5px;color:var(--faint)}
+.bp-vibe p{margin:0 0 12px;font-size:13.5px;color:rgba(255,255,255,.82)}
 .bp-vibe form{display:flex;gap:8px}
 .bp-vibe input{flex:1;min-width:0;font:inherit;font-size:16px;padding:12px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.32);color:var(--text);outline:none}
 .bp-vibe input:focus{border-color:var(--accent)}
@@ -1445,7 +1461,7 @@ body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#r
 .bp-seg button{min-height:36px;padding:0 20px;border-radius:999px;border:0;background:transparent;color:var(--faint);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 .bp-seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent,#151107)}
 .bp-seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.gm-wrap{position:relative;height:clamp(420px,calc(100vh - 300px),860px);height:clamp(420px,calc(100dvh - 300px),860px);border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--panel-2) 55%,transparent);border:1px solid var(--border)}
+.gm-wrap{position:relative;height:clamp(420px,calc(100vh - 300px),860px);height:clamp(420px,calc(100dvh - 300px),860px);border-radius:20px;overflow:hidden;background:linear-gradient(color-mix(in srgb,var(--bg) 80%,transparent),color-mix(in srgb,var(--bg) 80%,transparent)),url(brand/assets/liquid/liquid-3.jpg) center/cover,color-mix(in srgb,var(--panel-2) 55%,transparent);border:1px solid var(--border)}
 .gm-stage{position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;cursor:grab}
 .gm-stage:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
 .gm-note{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:14px;pointer-events:none}
@@ -1543,6 +1559,10 @@ body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#r
 .rm-status button{font:inherit;font-size:12.5px;font-weight:700;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
 .rm-off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--faint);font-size:14px;line-height:1.5}
 .rm-find{margin:0 0 12px}
+.rm-banner{display:flex;align-items:center;gap:14px;margin:0 0 12px;padding:14px 16px;border-radius:14px;background:linear-gradient(100deg,#b4582c,#6b2440);color:#fff}
+.rm-banner svg{width:34px;height:34px;flex:none}
+.rm-banner b{display:block;font-size:18px;font-weight:800}
+.rm-banner span{display:block;font-size:14px;opacity:.92}
 .rs-li{display:flex;align-items:stretch;gap:6px}
 .rs-li-open{flex:1;min-width:0;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:14.5px;cursor:pointer;overflow-wrap:anywhere}
 .rs-li-open small{display:block;color:var(--faint);font-size:12.5px;margin-top:2px}
@@ -1578,8 +1598,8 @@ body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#r
 .rs-back svg{width:22px;height:22px}
 .rs-back:focus-visible,.rs-bigplay:focus-visible,.rs-row :focus-visible,.rs-near button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .rs-cover{position:relative;height:clamp(250px,40vh,340px);border-radius:0 0 50% 50% / 0 0 38px 38px;overflow:hidden;display:flex;align-items:flex-start;justify-content:center;padding-top:calc(54px + var(--safe-t));box-sizing:border-box;background:linear-gradient(165deg,hsl(var(--rs-h,220),45%,34%),hsl(var(--rs-h,220),40%,12%))}
-.rs-cover::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.2),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 45%,rgba(0,0,0,.72))}
-.rs-cover img{position:relative;z-index:1;width:124px;height:124px;border-radius:26px;object-fit:cover;box-shadow:0 8px 24px rgba(0,0,0,.4);background:rgba(255,255,255,.08)}
+.rs-cover::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.2),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 45%,rgba(0,0,0,.72))}
+.rs-cover img{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;background:rgba(255,255,255,.08)}
 .rs-heroText{position:absolute;z-index:2;left:20px;right:104px;bottom:26px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 .rs-meta{font-size:12px;opacity:.88}
 .rs-heroText h2{margin:4px 0 0;font-size:28px;font-weight:800;line-height:1.1;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -1598,8 +1618,8 @@ body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#r
 .rs-sec a{color:var(--accent)}
 .rs-tags{display:flex;flex-wrap:wrap;gap:8px}
 .rs-tags span{padding:6px 14px;border-radius:999px;background:var(--panel-3);color:var(--text);font-size:13.5px}
-.rs-near ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.rs-near li>button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:14.5px;cursor:pointer;overflow-wrap:anywhere}
+.rs-near ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.rs-near li:not(.rs-li)>button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:14.5px;cursor:pointer;overflow-wrap:anywhere}
 .rs-near small{display:block;color:var(--faint);font-size:12.5px;margin-top:2px}
 .lib-radio{margin:6px 0 14px}
 .lib-radio h3{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--text)}
@@ -1617,15 +1637,15 @@ body.split-desktop:has(#mini-bar:not([hidden])) :is(#browsePage,#addSongsPage,#r
 .rm-q:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .rm-found-msg{margin:8px 4px 0;font-size:13px;color:var(--faint)}
 .rm-found-msg:empty{display:none}
-.rm-found{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;max-height:min(46vh,360px);overflow:auto}
+.rm-found{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-height:min(46vh,360px);overflow:auto}
 .rm-found:empty{display:none}
-.rm-found li>button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:14.5px;cursor:pointer}
+.rm-found li:not(.rs-li)>button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:14.5px;cursor:pointer}
 .rm-found li button small{display:block;color:var(--faint);font-size:12.5px;margin-top:2px}
 .rm-found li button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .rm-here{margin:0 0 22px}
 .rm-here h2{font-size:18px;font-weight:700;margin:0 0 10px;color:var(--text)}
-.rm-here ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.rm-here li>button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:14.5px;cursor:pointer;overflow-wrap:anywhere}
+.rm-here ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.rm-here li:not(.rs-li)>button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:14.5px;cursor:pointer;overflow-wrap:anywhere}
 .rm-here li button small{display:block;color:var(--faint);font-size:12.5px;margin-top:2px}
 .rm-here li button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .rm-wrap .maplibregl-ctrl-attrib,.rm-wrap .maplibregl-ctrl-attrib.maplibregl-compact{background:rgba(24,24,24,.94)!important;color:#c9c9c9!important}
@@ -1659,6 +1679,14 @@ body.is-live-radio .seek-row>.live-tag{display:block;flex:1;text-align:center;fo
 .as-l{font-size:13px;line-height:1.35;opacity:.9;overflow-wrap:anywhere}
 .as-c1{--c1:#d9622b;--c2:#7a1f3d}.as-c2{--c1:#2e8f8a;--c2:#12365a}.as-c3{--c1:#7b4fd1;--c2:#2a1d5c}
 .as-c4{--c1:#c9a227;--c2:#7a4a12}.as-c5{--c1:#c2417a;--c2:#4e1536}.as-c6{--c1:#3a8f4f;--c2:#15432c}
+/* the big colourful tiles: liquid marbling art (Pexels, brand/assets/liquid) under each tile's own colour. Static background, no animation. */
+.as-c1,.bp-grid>.bp-card:nth-of-type(6n+1),.bp-card.c1{--art:url(brand/assets/liquid/liquid-1.jpg)}
+.as-c2,.bp-grid>.bp-card:nth-of-type(6n+2),.bp-card.c2{--art:url(brand/assets/liquid/liquid-2.jpg)}
+.as-c3,.bp-grid>.bp-card:nth-of-type(6n+3),.bp-card.c3{--art:url(brand/assets/liquid/liquid-3.jpg)}
+.as-c4,.bp-grid>.bp-card:nth-of-type(6n+4),.bp-card.c4{--art:url(brand/assets/liquid/liquid-4.jpg)}
+.as-c5,.bp-grid>.bp-card:nth-of-type(6n+5),.bp-card.c5{--art:url(brand/assets/liquid/liquid-5.jpg)}
+.as-c6,.bp-grid>.bp-card:nth-of-type(6n),.bp-card.c6{--art:url(brand/assets/liquid/liquid-6.jpg)}
+.as-card,.bp-card,.bp-card.is-wide{background:linear-gradient(130deg,color-mix(in srgb,var(--c1,#6b4fbb) 66%,transparent),color-mix(in srgb,var(--c2,#2a1d5c) 84%,transparent)),var(--art,none) center/cover,linear-gradient(130deg,var(--c1,#6b4fbb),var(--c2,#2a1d5c))}
 .as-hero{flex-wrap:wrap;min-height:128px;padding:20px 18px;margin-top:12px}
 .as-grid .as-hero{margin-top:0;grid-column:1/-1}
 .as-hero .as-ic{width:34px;height:34px;padding:11px}
@@ -1724,10 +1752,9 @@ body.is-live-radio .seek-row>.live-tag{display:block;flex:1;text-align:center;fo
 .mm-center-more svg{width:16px;height:16px}
 .mm-menu{min-width:220px}
 .mm-menu-head{padding:8px 12px 6px;font-size:12.5px;font-weight:700;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
-/* the player bar stays on top of the map, at the very bottom (the nav is covered) */
-body:has(#musicMap:not([hidden])) #mini-bar{z-index:56;bottom:0}
+/* the map stops above the footer player and the nav, like the other Home pages (see the #browsePage rules) */
 body.split-desktop:has(#musicMap:not([hidden])) #mini-bar:not([hidden]){display:flex!important}   /* the map covers the desktop player column */
-body:has(#musicMap:not([hidden])) #match-status{z-index:56;bottom:0}   /* song-matching progress from the map's actions stays visible */
+body:has(#musicMap:not([hidden])) #match-status{z-index:56}   /* song-matching progress from the map's actions stays visible */
 body:has(#musicMap:not([hidden])):has(#mini-bar:not([hidden])) .mm-foot{padding-bottom:calc(64px + var(--safe-b))}
 @media (prefers-reduced-motion:reduce){.mm-node,.mm-center{transition:none}}
 @media (orientation:landscape) and (max-height:480px){.fm-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.fm-artist-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -1752,6 +1779,8 @@ body:has(#musicMap:not([hidden])):has(#mini-bar:not([hidden])) .mm-foot{padding-
 .import-stage:has(.search-results) .search-results{flex:1 1 auto;min-height:0;max-height:none}
 .import-stage:has(.search-results) .step{padding:0 30px}
 #import-overlay:has(.pick-x) .close{display:none}
+/* the link list the Video tab opens: liquid art, very faint behind the page colour */
+#import-overlay:has(.pick-x){background:linear-gradient(color-mix(in srgb,var(--bg) 93%,transparent),color-mix(in srgb,var(--bg) 93%,transparent)),url(brand/assets/liquid/liquid-2.jpg) center/cover,var(--bg)}
 .pick-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:0;background:none;color:var(--faint);display:flex;align-items:center;justify-content:center;z-index:2}
 .pick-x svg{width:18px;height:18px}
 .vibe-share{position:absolute;top:8px;left:8px;width:32px;height:32px;border-radius:50%;border:0;background:none;color:var(--faint);display:flex;align-items:center;justify-content:center;z-index:2}
@@ -1824,6 +1853,10 @@ body:has(#musicMap:not([hidden])):has(#mini-bar:not([hidden])) .mm-foot{padding-
    returned by /playlistsearch, tapped to import through the same resolve
    pipeline a pasted link uses */
 .search-results{width:100%;max-height:340px;overflow-y:auto;margin-bottom:12px}
+.src-tabs{display:flex;gap:8px;margin:0 0 10px;overflow-x:auto;flex:none}
+.src-tab{padding:7px 13px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border);color:var(--faint);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.src-tab:hover{color:var(--text)}
+.src-tab.is-active{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 .search-pick{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:8px;margin-bottom:6px}
 .search-pick img{width:44px;height:44px;border-radius:6px;object-fit:cover;background:var(--panel-2);flex:none}
 .search-pick.artist img{border-radius:50%}
@@ -2522,13 +2555,9 @@ body.split-desktop .ads-report-btn{margin-bottom:20px}
 .seek-row{display:flex;align-items:center;gap:10px}
 .seek-row .t{font-size:11px;color:var(--faint-2);width:34px;flex:none;text-align:center}
 /* DJ markers (#844): numbered flags on the progress bar */
-.dj-btn{flex:none;margin-left:6px;padding:3px 7px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--faint);font-family:inherit;font-size:10px;font-weight:700;line-height:1;letter-spacing:.06em;cursor:pointer}
-.dj-btn:hover{color:var(--text)}
-.dj-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#151107)}
 .dj-mark{position:absolute;bottom:100%;margin-bottom:3px;min-width:16px;height:16px;padding:0 3px;transform:translateX(-50%);border:0;border-radius:4px;background:var(--accent);color:var(--on-accent,#151107);font-family:inherit;font-size:10px;font-weight:700;line-height:16px;text-align:center;cursor:pointer;z-index:3}
 .dj-mark::after{content:'';position:absolute;left:50%;top:100%;width:2px;height:9px;margin-left:-1px;background:var(--accent);border-radius:1px}
 .dj-mark:hover{transform:translateX(-50%) scale(1.15)}
-body.is-live-radio .seek-row>.dj-btn{display:none}
 .seek-track{flex:1;height:14px;display:flex;align-items:center;cursor:pointer;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
 .seek-track .rail{width:100%;height:3px;border-radius:2px;background:var(--border);position:relative;overflow:hidden}
 .seek-track .fill{position:absolute;left:0;top:0;bottom:0;width:0%;background:var(--player-accent);border-radius:2px}
@@ -3107,6 +3136,9 @@ body:has(#artworkWrap.is-playing) #libpl-panel.is-open .np-bars i{animation-play
     max-height:calc(92vh - var(--nav-h) - var(--safe-b));border-radius:18px 18px 0 0;
     transform:translateY(calc(100% + var(--nav-h) + var(--safe-b)));transition:transform var(--dur-surface) var(--ease-in-out)}
   #queue-panel.is-open,#libpl-panel.is-open{transform:translateY(0)}
+  /* #885: the queue comes in from the right like the other windows (same size, still above the bottom nav), not up from the bottom */
+  #queue-panel{transform:translateX(100%)}
+  #queue-panel.is-open{transform:translateX(0)}
   #queue-scrim,#libpl-scrim{bottom:calc(var(--nav-h) + var(--safe-b))}
   .queue-drag-handle{display:block;width:36px;height:4px;border-radius:3px;background:var(--border-2);margin:10px auto 0;position:relative}
   /* the visible bar is 4px tall - give the finger a real target to grab */
@@ -3745,14 +3777,15 @@ body.split-desktop .install-banner{padding-left:24px;padding-right:12px}
   #bottom-nav{display:flex}
   #mini-bar,#match-status{bottom:calc(var(--nav-h) + var(--safe-b))}
   #mini-bar[data-shown]{display:flex}
-  /* one width for the art and the title block under it, so the title runs the full width of the art (#611) */
+  /* one width for the art and its empty-state rows (the title block now matches the time row, #877; first seen #611) */
   .player-stage{--art-w:min(340px,84vw,max(72px,calc(100dvh - var(--topbar-h) - var(--nav-h) - var(--safe-b) - var(--safe-t) - 332px)))}
   /* nothing playing: the Find music button takes a row, so the art gives that room back */
   body:not(.onb-active) .player-stage:has(.track-meta.is-empty){--art-w:min(340px,84vw,max(72px,calc(100dvh - var(--topbar-h) - var(--nav-h) - var(--safe-b) - var(--safe-t) - 392px)))}
   /* the shelf of recent things takes a row too */
   body:not(.onb-active) .player-stage:has(.track-meta.is-empty .home-shelf:not([hidden])){--art-w:min(340px,84vw,max(72px,calc(100dvh - var(--topbar-h) - var(--nav-h) - var(--safe-b) - var(--safe-t) - 478px)))}
   .artwork-wrap{width:var(--art-w)}
-  .track-meta{width:var(--art-w)}
+  /* #877: the title block is as wide as the time numbers row (.transport-full), so a long title marquee gets the full width, not just the art's */
+  .track-meta{width:100%;max-width:480px}
   /* heart and options sit in the controls row on phones (playerControlsPlace), so the title row only keeps the opt-in extras */
   .track-meta .title-row::before{display:none}
   .track-meta .title-row:has(.player-decline-btn:not([hidden]))::before{display:block;width:22px}
@@ -4153,6 +4186,16 @@ body.split-desktop .install-banner{padding-left:24px;padding-right:12px}
     background:var(--accent);color:var(--on-accent,#151107);
   }
   body.split-desktop.desktop-fs:not(.view-settings-active) .seek-track:hover :is(.fill,.knob){background:var(--accent)}
+  /* #901: the queue drawer replaces the up-next line on the right; it does more, so both never show together */
+  body.split-desktop.desktop-fs.desktop-fs-queue-open:not(.view-settings-active) .fs-timeline{display:none}
+  /* #900: fullscreen lyrics have no grey card; they sit in a column on the left, over everything, and leave the
+     middle controls free (column ends where the centered controls begin). Static layout only, nothing animates. */
+  body.split-desktop.desktop-fs:not(.view-settings-active) .artwork-wrap.mode-lyrics{background:transparent;overflow:visible;box-shadow:none}
+  body.split-desktop.desktop-fs:not(.view-settings-active) .artwork-wrap.mode-lyrics .lyrics-wrap{
+    inset:auto;left:calc(50% - 50vw);top:calc(50% - 50dvh + var(--topbar-h) + 8px);bottom:calc(50% - 50dvh + 24px);
+    width:clamp(260px,calc(50vw - 250px),560px);z-index:6;
+  }
+  body.split-desktop.desktop-fs:not(.view-settings-active) .artwork-wrap.mode-lyrics .lyrics-scroller{padding:40% 24px 40% 48px}
   /* drawer overlays: only reachable while deskFsOpen, so it's fine for
      these to reuse the library/queue panes' own fixed positioning rather
      than the grid - they sit above the fixed fullscreen player (z-index 44)
@@ -4256,7 +4299,7 @@ body.split-desktop .install-banner{padding-left:24px;padding-right:12px}
 #splash .splash-plan[hidden]{display:none}
 /* #810: the plan name arrives after the wordmark (which fades in over 900ms to 2.7s) instead of sitting there from the first frame */
 #splash .splash-plan{opacity:0}
-#splash.is-active .splash-plan{animation:splash-logo-in 900ms var(--ease-out) 2400ms forwards}
+#splash.is-active .splash-plan{animation:splash-logo-in 700ms var(--ease-out) 2700ms forwards}
 #splash .splash-install-label{opacity:0;font-size:13px;letter-spacing:.4px;color:var(--text);background:rgba(255,255,255,.12);padding:9px 20px;border-radius:20px;transition:opacity 600ms var(--ease-out)}
 #splash.is-install #splashLogoBtn{cursor:pointer}
 #splash.is-install .splash-install-label{opacity:1}
@@ -4961,6 +5004,12 @@ body[data-look=b] #view-player .view-scroll,body[data-look=b] .view-scroll{paddi
 body[data-look=c] .player-stage{--art-w:min(340px,88vw)}
 body[data-look=c] .track-meta .title-row{justify-content:flex-start}
 body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-align:left}
+.link-arrival{position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0b0d;color:#f3f3f3;text-align:center;padding:24px;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s;pointer-events:none}
+.link-arrival.on{opacity:1;visibility:visible;transition:opacity .25s ease;pointer-events:auto}
+.link-arrival img{width:min(120px,34vw);height:auto;transform:scale(.94);transition:transform .4s ease}
+.link-arrival.on img{transform:scale(1)}
+.link-arrival .la-line{font-size:15px;letter-spacing:.02em;opacity:.85}
+@media (prefers-reduced-motion:reduce){.link-arrival,.link-arrival img{transition:none}}
 </style>
 </head>
 <body>
@@ -5652,8 +5701,7 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
                 <path class="cs-label-recess" d="M40,18 H360 L378,36 V184 L366,196 H34 L22,184 V36 Z"/>
                 <path class="cs-label-lip" d="M34,196.8 H366 L378.8,184"/>
                 <path class="cs-peel-hint" d="M378,184 L366,196 L368.5,186.5 Z"/>
-                <!-- pen marks, drawn by long-pressing the label: a star for liked, "repeat" for repeat-one -->
-                <g id="csPenStar" class="cs-pen"><g transform="translate(338 50) scale(.62) translate(-200 -88)" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M200,70 l7,16 17,2 -13,11 4,17 -15,-9 -15,9 4,-17 -13,-11 17,-2 z" stroke="#fff" stroke-opacity=".7" stroke-width="7"/><path d="M200,70 l7,16 17,2 -13,11 4,17 -15,-9 -15,9 4,-17 -13,-11 17,-2 z" stroke="#d6453a" stroke-width="3.2"/></g></g>
+                <!-- pen mark, drawn by long-pressing the label: "repeat" for repeat-one (#811 #894: no star) -->
                 <text id="csPenLoop" class="cs-pen" x="200" y="174" text-anchor="middle" transform="rotate(-2 200 174)">&#8734; repeat</text>
               </g>
               <g id="csFold" display="none">
@@ -5797,7 +5845,6 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
             <span class="live-tag" aria-hidden="true">Live radio</span>
             <div class="seek-track" id="seekTrack"><div class="rail"><div class="fill" id="seekFill"></div></div><div class="knob" id="seekKnob"></div></div>
             <span class="t tnum" id="timeDur">0:00</span>
-            <button type="button" class="dj-btn" id="djBtn" aria-pressed="false" title="DJ markers" aria-label="DJ markers">DJ</button>
           </div>
           <div class="controls-row">
             <button class="ctl-btn small" id="shuffleBtn" title="Shuffle" aria-label="Shuffle" aria-pressed="false">
@@ -5967,6 +6014,20 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
         </div>
         <div class="settings-row">
           <div>
+            <div class="label">DJ markers</div>
+            <div class="desc">Drop numbered markers on the progress bar and jump to any of them to sample parts of a song. Press D, then 1 to 9 to set a marker or jump to it, Shift+1 to 9 to clear one, 0 to restart. Markers are kept for each song.</div>
+          </div>
+          <button type="button" class="switch" id="djBtn" role="switch" aria-checked="false" aria-label="DJ markers"><span class="switch-knob"></span></button>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="label">8D audio</div>
+            <div class="desc">Makes a song circle around your head. Use headphones. Works on songs you uploaded. YouTube and SoundCloud songs play inside their own players, which can't be changed, so they sound normal.</div>
+          </div>
+          <button type="button" class="switch" id="fx8dBtn" role="switch" aria-checked="false" aria-label="8D audio"><span class="switch-knob"></span></button>
+        </div>
+        <div class="settings-row">
+          <div>
             <div class="label">Break my bubble</div>
             <div class="desc">Mixes in songs outside your usual taste that still sound like what you like.</div>
           </div>
@@ -6098,7 +6159,6 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
           <li><span><kbd>3</kbd></span>fLUX (inside it: <kbd>&uarr;</kbd> <kbd>&darr;</kbd> change the look, other keys work as usual)</li>
           <li><span><kbd>4</kbd></span>Lyrics</li>
           <li><span><kbd>5</kbd></span>Video</li>
-          <li><span><kbd>Z</kbd></span>Back to the previous look (Art, Cymatics, fLUX, Lyrics or Video)</li>
           <li><span><kbd>D</kbd></span>DJ markers on the progress bar. While on: 1 to 9 set a marker, or jump to it if it is set; Shift+1 to 9 clear it; 0 restarts the song</li>
           <li><span><kbd>T</kbd></span>With the video showing: cinema mode (dim the rest; the Video button does the same)</li>
           <li><span><kbd>I</kbd></span>Cymatics: hold pattern on / off</li>
@@ -6330,10 +6390,10 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
         <li><a href="https://soundcloud.com" target="_blank" rel="noopener">SoundCloud</a><span>Playback and SoundCloud links</span></li>
         <li><a href="https://open.spotify.com" target="_blank" rel="noopener" id="creditsSpotifyLink">Spotify</a><span id="creditsSpotifyDesc">Playlist, album and song links, cover art</span></li>
         <li><a href="https://music.apple.com" target="_blank" rel="noopener">Apple Music</a><span>Playlist, album and song links, cover art</span></li>
-        <li><a href="https://open-meteo.com/en/docs/geocoding-api" target="_blank" rel="noopener">Open-Meteo Geocoding</a><span>Town and zip code suggestions on the region map (GeoNames data)</span></li>
-        <li><a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a><span>Town, street and zip code suggestions on the region map, from OpenStreetMap data</span></li>
+        <li><a href="https://open-meteo.com/en/docs/geocoding-api" target="_blank" rel="noopener">Open-Meteo Geocoding</a><span>Town and zip code results on the region map (GeoNames data), only when you press Enter to search</span></li>
+        <li><a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a><span>Town, street and zip code results on the region map, from OpenStreetMap data, only when you press Enter to search</span></li>
         <li><a href="https://nominatim.openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap Nominatim</a><span>Place search on the region map and a station's street-level place, only when you ask for it or open a station</span></li>
-        <li><a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a><span>Community radio station directory for the region map</span></li>
+        <li><a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a><span>Community radio station directory for the region map: stations load for the map area you view, and a name search is sent only when you press Enter</span></li>
         <li><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a><span>Map tiles for the region map, with data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></span></li>
         <li><a href="https://maplibre.org" target="_blank" rel="noopener">MapLibre</a><span>Open source map renderer</span></li>
       </ul>
@@ -6610,6 +6670,14 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
         <button type="button" class="milk-mood-btn" id="milkMoodBtn" aria-expanded="false" aria-controls="milkPanel">Mood <small id="milkMoodCount"></small></button>
         <button type="button" class="milk-btn" id="milkFavBtn" title="Favorite this look" aria-label="Favorite this look" aria-pressed="false">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.3l-1.3-1.2C5.9 14.7 3 12.1 3 8.9 3 6.3 5 4.3 7.6 4.3c1.5 0 2.9.7 3.8 1.8h1.2c.9-1.1 2.3-1.8 3.8-1.8C19 4.3 21 6.3 21 8.9c0 3.2-2.9 5.8-7.7 10.2z"/></svg>
+        </button>
+        <button type="button" class="milk-btn" id="milkHoldBtn" title="Hold this look (I)" aria-label="Toggle holding the current look" aria-pressed="false">∞</button>
+        <button type="button" class="milk-btn" id="milkSpeedBtn" title="fLUX speed" aria-label="Change fLUX speed">1x</button>
+        <button type="button" class="milk-btn" id="milkRotateBtn" title="Slowly rotate" aria-label="Toggle slow fLUX rotation" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v5h-5"/></svg>
+        </button>
+        <button type="button" class="milk-btn" id="milkRainbowBtn" title="Rainbow colors" aria-label="Toggle fLUX rainbow mode" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 18a9 9 0 0 1 18 0"/><path d="M7 18a5 5 0 0 1 10 0"/></svg>
         </button>
         <button type="button" class="milk-btn" id="milkNextBtn" title="Next look (Down arrow, N or mouse wheel)" aria-label="Next look">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.6 16.6L10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg>
@@ -8016,6 +8084,58 @@ function blendGains(p, style, elapsedMs, durationMs){
   }
   return [1 - p, p];
 }
+
+// #873: 8D audio. Only for songs played through our own <audio> element from an uploaded file (blob: URL, same origin).
+// YouTube/SoundCloud play in cross-origin iframes the page cannot route through Web Audio, and a cross-origin <audio>
+// (podcasts, Audius) goes silent once routed, so those are never tapped. A tapped element is retired before it loads
+// anything else (see createAudioDeckPlayer). The graph: element -> HRTF panner circling the head -> speakers; off = straight through.
+const LS_FX8D = 'ebbless:fx8d';
+let fx8dOn = lsGet(LS_FX8D, false) === true;
+const fx8d = { ctx: null, lfo: null, tapped: new Set() };
+function fx8dCtx(){
+  if (fx8d.ctx) return fx8d.ctx;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+  const ctx = new AC(), r = 2.5, period = 8;   // one lap every 8 seconds
+  if (!ctx.createPanner || !ctx.createConstantSource) return null;
+  const sin = ctx.createOscillator(), cos = ctx.createOscillator(), gx = ctx.createGain(), gz = ctx.createGain();
+  sin.frequency.value = cos.frequency.value = 1 / period;
+  cos.setPeriodicWave(ctx.createPeriodicWave(new Float32Array([0, 1]), new Float32Array([0, 0])));
+  gx.gain.value = gz.gain.value = r;
+  sin.connect(gx); cos.connect(gz); sin.start(); cos.start();
+  fx8d.lfo = { gx, gz };
+  ctx.onstatechange = () => { if (ctx.state === 'interrupted' || ctx.state === 'suspended') ctx.resume().catch(() => {}); };
+  return fx8d.ctx = ctx;
+}
+function fx8dRoute(t){
+  try { t.src.disconnect(); t.pan.disconnect(); } catch(e){}
+  if (fx8dOn){ t.src.connect(t.pan); t.pan.connect(fx8d.ctx.destination); } else t.src.connect(fx8d.ctx.destination);
+}
+// Tap an uploaded song's element. Never taps unless the audio context is actually running: a tapped element on a
+// suspended context would be silent. Returns a promise that settles once it is tapped or given up on.
+function fx8dTap(el){
+  if (!fx8dOn || !el || el._fx8) return Promise.resolve();
+  const ctx = fx8dCtx(); if (!ctx) return Promise.resolve();
+  const go = () => {
+    if (ctx.state !== 'running' || el._fx8) return;
+    try {
+      const pan = ctx.createPanner();
+      pan.panningModel = 'HRTF'; pan.distanceModel = 'inverse'; pan.refDistance = 2.5; pan.rolloffFactor = 0.3;
+      pan.positionX.value = 0; pan.positionY.value = 0; pan.positionZ.value = 0;
+      fx8d.lfo.gx.connect(pan.positionX); fx8d.lfo.gz.connect(pan.positionZ);
+      const t = el._fx8 = { src: ctx.createMediaElementSource(el), pan };
+      fx8d.tapped.add(el); fx8dRoute(t);
+    } catch(e){ el._fx8 = null; }
+  };
+  if (ctx.state === 'running'){ go(); return Promise.resolve(); }
+  return ctx.resume().then(go, () => {});
+}
+function fx8dApply(){
+  fx8d.tapped.forEach(el => { if (el._fx8) fx8dRoute(el._fx8); });
+  if (fx8dOn){
+    const ad = typeof activeDeck === 'function' ? activeDeck() : null;
+    if (ad && ad.kind === 'au' && ad.audioEl && isLocalVideoId(ad.videoId)) fx8dTap(ad.audioEl);
+  }
+}
 function lsDel(key){
   const synced = isProfileSyncedKey(key) && localStorage.getItem(key) !== null && noteProfileWrite(key, undefined);
   try { localStorage.removeItem(key); } catch(e){}
@@ -8069,7 +8189,7 @@ const LS_SYNC_META = 'ebbless:syncMeta'; // { k: { lsKey: at }, lib/pin: { id: {
 // Durable preferences worth following a person between devices. String
 // literals, not the LS_* constants, where the constant is declared further
 // down the file (lsSet can run before those lines have).
-const PROFILE_SETTING_KEYS = [LS_CROSSFADE, LS_LEVEL, LS_VIZ, LS_VIZ_HOLD, LS_VIZ_SPEED, LS_VIZ_ROTATE, LS_VIZ_RAINBOW, 'ebbless:artstyle', LS_LIB_VIEW, LS_LIB_SORT, LS_LIB_FILTER, 'ebbless:likeStreak', 'ebbless:declined', 'ebbless:playLog', 'ebbless:personalize', LS_BUBBLE];
+const PROFILE_SETTING_KEYS = [LS_CROSSFADE, LS_LEVEL, LS_FX8D, LS_VIZ, LS_VIZ_HOLD, LS_VIZ_SPEED, LS_VIZ_ROTATE, LS_VIZ_RAINBOW, 'ebbless:artstyle', LS_LIB_VIEW, LS_LIB_SORT, LS_LIB_FILTER, 'ebbless:likeStreak', 'ebbless:declined', 'ebbless:playLog', 'ebbless:personalize', LS_BUBBLE];
 const LS_PLAY_LOG = 'ebbless:playLog';   // see PLAY LOG
 const PROFILE_SETTING_PREFIXES = ['ebbless:discover:'];   // per-playlist, only for ids in the library
 const PROFILE_PUSH_DEBOUNCE_MS = 20000;  // bursts of edits (a playlist resolving) become one push - KV's free tier caps daily writes
@@ -8156,7 +8276,7 @@ function profStampMap(src) {
 // profile. Pre-v2 data has no stamps at all, so it comes in at `at` 0 (a
 // playlist falls back to its own resolve `ts`) - any real change wins over it.
 function normalizeProfile(p) {
-  const out = { v: PROFILE_SCHEMA, lib: { order: [], at: 0, m: {} }, pin: { order: [], at: 0, m: {} }, pl: {}, set: {}, now: {} };
+  const out = { v: PROFILE_SCHEMA, lib: { order: [], at: 0, m: {} }, pin: { order: [], at: 0, m: {} }, pl: {}, set: {}, rs: {}, now: {} };
   if (!p || typeof p !== 'object') return out;
   if (p.v !== PROFILE_SCHEMA) {
     const legacy = { lib: { order: p.lib }, pin: { order: p.pinned }, pl: {} };
@@ -8190,11 +8310,34 @@ function normalizeProfile(p) {
     if (!e || typeof e !== 'object') return;
     out.set[k] = e.del ? { at: profStamp(e), del: 1 } : { at: profStamp(e), val: e.val === undefined ? null : e.val };
   });
+  out.rs = normalizeRadioSaved(p.rs);
   Object.entries(profObj(p.now)).forEach(([d, e]) => {
     const s = normalizeNowSession(e);
     if (d && s) out.now[d] = s;
   });
   return out;
+}
+
+// Saved radio stations: a per-station stamp map { id: { at, d: row } | { at, del } }.
+// Union by id, newest stamp wins per station (an unsave is a tombstone that
+// expires like the others), capped so a runaway client can't grow the profile.
+const PROFILE_RS_MAX = 300;
+function normalizeRadioSaved(src) {
+  const out = {};
+  Object.entries(profObj(src)).forEach(([id, e]) => {
+    if (!e || typeof e !== 'object' || !/^[\w-]{1,64}$/.test(id)) return;
+    if (e.del) { out[id] = { at: profStamp(e), del: 1 }; return; }
+    if (!Array.isArray(e.d) || e.d.length < 11 || e.d.length > 16 || profStable(e.d).length > 4096) return;
+    out[id] = { at: profStamp(e), d: e.d };
+  });
+  return out;
+}
+function mergeRadioSaved(x, y, cutoff) {
+  const m = mergeStampMaps(x, y, cutoff);
+  Object.keys(m).filter(id => !m[id].del)
+    .sort((p, q) => (profStamp(m[q]) - profStamp(m[p])) || (p < q ? -1 : p > q ? 1 : 0))
+    .slice(PROFILE_RS_MAX).forEach(id => { m[id] = { at: profStamp(m[id]), del: 1 }; });
+  return m;
 }
 
 // A device's now-playing session: { at, n: device name, q: [queue refs],
@@ -8298,7 +8441,8 @@ function mergeProfiles(a, b, now) {
     pl[id] = e;
   });
   const set = mergeStampMaps(a.set, b.set, cutoff);
-  return { v: PROFILE_SCHEMA, lib, pin, pl, set, now: mergeNowPlaying(a.now, b.now) };
+  const rs = mergeRadioSaved(a.rs, b.rs, cutoff);
+  return { v: PROFILE_SCHEMA, lib, pin, pl, set, rs, now: mergeNowPlaying(a.now, b.now) };
 }
 // ---- end profile merge ----
 
@@ -8384,7 +8528,7 @@ function localProfileForSync(){
     Object.entries(m).forEach(([id, e]) => { if (e && e.del && !out.m[id]) out.m[id] = e; });
     return out;
   };
-  const prof = { v: PROFILE_SCHEMA, lib: orderedSide(lib, meta.lib, LS_LIB), pin: orderedSide(getPinnedLibrary(), meta.pin, LS_PINNED), pl: {}, set: {} };
+  const prof = { v: PROFILE_SCHEMA, lib: orderedSide(lib, meta.lib, LS_LIB), pin: orderedSide(getPinnedLibrary(), meta.pin, LS_PINNED), pl: {}, set: {}, rs: rsForSync() };
   const knownIds = new Set([...lib, ...Object.keys(meta.lib)]);
   knownIds.forEach(id => {
     const key = LS_PL(id), data = libSet.has(id) ? getCachedPlaylist(id) : null;
@@ -8507,7 +8651,7 @@ function applyMergedProfile(M){
   if (keepAt !== -1){ M.lib.order = M.lib.order.slice(); M.lib.order.splice(Math.min(keepAt, M.lib.order.length), 0, UPLOADS_ID); }
   const meta = profileMeta();
   const changedPl = [];
-  let libChanged = false, setChanged = false;
+  let libChanged = false, setChanged = false, radioChanged = false;
   const oldPls = {};
   applyingRemoteProfile = true;
   try{
@@ -8549,6 +8693,7 @@ function applyMergedProfile(M){
       }
     });
     saveProfileMeta();
+    if (rsApplyMerged(M.rs)) radioChanged = true;
     if (setChanged) refreshSyncedSettings();
   } finally { applyingRemoteProfile = false; }
   playLogStampIfMerged();
@@ -8559,6 +8704,7 @@ function applyMergedProfile(M){
       if (fresh) state.playlist = fresh;
     }
   });
+  if (radioChanged){ try { renderLibraryRadio(); rmSheetSync(); rsRowSync(); } catch(e){} }
   if (libChanged || changedPl.length){ renderLibrary(); renderQueuePanel(); }
   return libChanged || setChanged || changedPl.length > 0;
 }
@@ -10523,6 +10669,40 @@ const FM_REGIONS = {
 };
 // iTunes store to search for each region card: songs sold in that country's store, so a word in a title ("Indian", "music") can't pull in unrelated artists
 const FM_REGION_CC = { 'West Africa': 'NG', 'South Africa': 'ZA', 'East Africa': 'KE', 'Caribbean': 'JM', 'Latin America': 'MX', 'Brazil': 'BR', 'India': 'IN', 'Korea': 'KR', 'Japan': 'JP', 'UK': 'GB', 'France': 'FR', 'Middle East': 'AE' };
+// Browse by region is two levels: a continent, then the countries (and the curated sub-regions above) inside it.
+// [label, search term, iTunes store or ''] - curated sub-regions point at FM_REGIONS and FM_REGION_TERMS; a country is searched in its own store.
+const FM_REGION_TREE = {
+  'Africa': ['West Africa', 'East Africa', 'South Africa', ['Nigeria', 'Nigerian music', 'NG'], ['Ghana', 'Ghanaian music', 'GH'], ['Kenya', 'Kenyan music', 'KE'], ['Ethiopia', 'Ethiopian music', ''], ['Tanzania', 'Tanzanian music', 'TZ'], ['Senegal', 'Senegalese music', 'SN'], ['Egypt', 'Egyptian music', 'EG'], ['Morocco', 'Moroccan music', 'MA']],
+  'North America': [['United States', 'American music', 'US'], ['Canada', 'Canadian music', 'CA'], ['Mexico', 'Mexican music', 'MX']],
+  'Latin America & Caribbean': ['Latin America', 'Caribbean', 'Brazil', ['Jamaica', 'Jamaican music', 'JM'], ['Colombia', 'Colombian music', 'CO'], ['Argentina', 'Argentine music', 'AR'], ['Cuba', 'Cuban music', ''], ['Chile', 'Chilean music', 'CL'], ['Peru', 'Peruvian music', 'PE'], ['Dominican Republic', 'Dominican music', 'DO']],
+  'Asia': ['India', 'Korea', 'Japan', ['China', 'Chinese music', 'CN'], ['Philippines', 'Filipino music', 'PH'], ['Thailand', 'Thai music', 'TH'], ['Vietnam', 'Vietnamese music', 'VN'], ['Indonesia', 'Indonesian music', 'ID'], ['Pakistan', 'Pakistani music', 'PK']],
+  'Europe': ['UK', 'France', ['Germany', 'German music', 'DE'], ['Italy', 'Italian music', 'IT'], ['Spain', 'Spanish music', 'ES'], ['Portugal', 'Portuguese music', 'PT'], ['Netherlands', 'Dutch music', 'NL'], ['Sweden', 'Swedish music', 'SE'], ['Ireland', 'Irish music', 'IE'], ['Poland', 'Polish music', 'PL'], ['Greece', 'Greek music', 'GR'], ['Ukraine', 'Ukrainian music', '']],
+  'Middle East': ['Middle East', ['Turkey', 'Turkish music', 'TR'], ['Israel', 'Israeli music', 'IL'], ['Saudi Arabia', 'Saudi music', 'SA'], ['United Arab Emirates', 'Emirati music', 'AE'], ['Lebanon', 'Lebanese music', ''], ['Iran', 'Persian music', '']],
+  'Oceania': [['Australia', 'Australian music', 'AU'], ['New Zealand', 'New Zealand music', 'NZ']]
+};
+// Scenes are a shortcut, never a gate: every country above stays in the list, and each part of the world has an "All of ..." button, so
+// nobody is left out for not being in a scene. A scene searches the city broadly (its name plus a few styles), not one genre only.
+const FM_REGION_SCENES = {
+  'Africa': [['Lagos', ['Lagos music', 'Lagos Afrobeats', 'Lagos Afro pop', 'Lagos hip hop'], 'NG'], ['Johannesburg', ['Johannesburg music', 'Johannesburg amapiano', 'Johannesburg hip hop', 'Johannesburg house'], 'ZA'], ['Accra', ['Accra music', 'Accra highlife', 'Accra hip hop', 'Accra Afrobeats'], 'GH'], ['Nairobi', ['Nairobi music', 'Nairobi gengetone', 'Nairobi hip hop', 'Nairobi Afro pop'], 'KE']],
+  'North America': [['New York', ['New York music', 'New York hip hop', 'New York R&B', 'New York soul', 'New York house'], 'US'], ['Los Angeles', ['Los Angeles music', 'Los Angeles hip hop', 'Los Angeles R&B', 'Los Angeles soul'], 'US'], ['Atlanta', ['Atlanta music', 'Atlanta hip hop', 'Atlanta R&B', 'Atlanta soul'], 'US'], ['Houston', ['Houston music', 'Houston hip hop', 'Houston R&B', 'Houston soul'], 'US'], ['Chicago', ['Chicago music', 'Chicago house', 'Chicago hip hop', 'Chicago soul'], 'US'], ['Detroit', ['Detroit music', 'Detroit techno', 'Detroit hip hop', 'Detroit soul'], 'US'], ['Memphis', ['Memphis music', 'Memphis soul', 'Memphis blues', 'Memphis hip hop'], 'US'], ['New Orleans', ['New Orleans music', 'New Orleans jazz', 'New Orleans funk', 'New Orleans bounce'], 'US'], ['Toronto', ['Toronto music', 'Toronto R&B', 'Toronto hip hop', 'Toronto indie'], 'CA'], ['Mexico City', ['Mexico City music', 'Mexico City indie', 'Mexico City hip hop', 'Mexico City pop'], 'MX']],
+  'Latin America & Caribbean': [['Kingston', ['Kingston music', 'Kingston reggae', 'Kingston dancehall', 'Kingston soul'], 'JM'], ['Rio de Janeiro', ['Rio de Janeiro music', 'Rio de Janeiro samba', 'Rio de Janeiro funk', 'Rio de Janeiro hip hop'], 'BR'], ['Sao Paulo', ['Sao Paulo music', 'Sao Paulo hip hop', 'Sao Paulo MPB', 'Sao Paulo indie'], 'BR'], ['Havana', ['Havana music', 'Havana salsa', 'Havana son', 'Havana hip hop'], ''], ['Bogota', ['Bogota music', 'Bogota cumbia', 'Bogota hip hop', 'Bogota pop'], 'CO']],
+  'Asia': [['Mumbai', ['Mumbai music', 'Mumbai Bollywood', 'Mumbai hip hop', 'Mumbai indie'], 'IN'], ['Delhi', ['Delhi music', 'Delhi Punjabi', 'Delhi hip hop', 'Delhi indie'], 'IN'], ['Kolkata', ['Kolkata music', 'Kolkata Bengali', 'Kolkata folk', 'Kolkata indie'], 'IN'], ['Seoul', ['Seoul music', 'Seoul K-pop', 'Seoul K-R&B', 'Seoul hip hop'], 'KR'], ['Tokyo', ['Tokyo music', 'Tokyo J-pop', 'Tokyo city pop', 'Tokyo hip hop'], 'JP']],
+  'Europe': [['London', ['London music', 'London grime', 'London soul', 'London garage', 'London R&B'], 'GB'], ['Manchester', ['Manchester music', 'Manchester indie', 'Manchester rock', 'Manchester electronic'], 'GB'], ['Paris', ['Paris music', 'Paris rap', 'Paris chanson', 'Paris house'], 'FR'], ['Berlin', ['Berlin music', 'Berlin techno', 'Berlin house', 'Berlin hip hop'], 'DE'], ['Stockholm', ['Stockholm music', 'Stockholm pop', 'Stockholm indie', 'Stockholm hip hop'], 'SE']],
+  'Middle East': [['Istanbul', ['Istanbul music', 'Istanbul pop', 'Istanbul hip hop', 'Istanbul folk'], 'TR'], ['Beirut', ['Beirut music', 'Beirut Arabic pop', 'Beirut indie', 'Beirut hip hop'], ''], ['Tel Aviv', ['Tel Aviv music', 'Tel Aviv pop', 'Tel Aviv hip hop', 'Tel Aviv electronic'], 'IL']],
+  'Oceania': [['Sydney', ['Sydney music', 'Sydney indie', 'Sydney hip hop', 'Sydney electronic'], 'AU'], ['Melbourne', ['Melbourne music', 'Melbourne indie', 'Melbourne hip hop', 'Melbourne soul'], 'AU'], ['Auckland', ['Auckland music', 'Auckland Polynesian', 'Auckland hip hop', 'Auckland indie'], 'NZ']]
+};
+// "All of Africa": the first search term of every place in it, so the whole part of the world is one tap
+function fmRegionAll(c){
+  const terms = [];
+  FM_REGION_TREE[c].forEach(e => { const t = fmRegionEntry(e).term; terms.push(Array.isArray(t) ? t[0] : t); });
+  return ['All of ' + c, terms, undefined];
+}
+// one entry as { label, term, cc, snap }
+function fmRegionEntry(e){
+  const label = Array.isArray(e) ? e[0] : e;
+  return { label, term: Array.isArray(e) ? e[1] : (FM_REGION_TERMS[label] || FM_REGIONS[label]), cc: Array.isArray(e) ? (e[2] || undefined) : FM_REGION_CC[label],
+    snap: 'region-' + label.toLowerCase().replace(/[^a-z0-9]+/g, '-') };
+}
 // each region is searched by several languages and styles at once, so the list is long and mixed
 const FM_REGION_TERMS = {
   'India': ['Indian music Bollywood indie', 'Hindi', 'Tamil', 'Telugu', 'Punjabi', 'Bengali', 'Malayalam', 'Kannada', 'Marathi', 'Indian hip hop'],
@@ -10824,10 +11004,11 @@ function bpFilterKeys(keys, q){
 /* BROWSE-PAGES:END */
 const BP_KINDS = {
   genre: { title: 'Browse by genre', lead: 'Pick a genre, then a style, to meet artists you can add.', filter: 'Find a genre or style' },
-  region: { title: 'Browse by region', lead: 'Pick a place to meet artists from there.', filter: 'Find a region' },
+  region: { title: 'Browse by region', lead: 'Pick a part of the world, then a country, to meet artists from there.', filter: 'Find a country or region' },
+  radio: { title: 'Radio', lead: 'Live radio stations from around the world.' },
   vibe: { title: 'Browse by vibe', lead: 'Describe a mood, or pick one, and we find songs and artists for it.' }
 };
-let bpEl = null, bpKind = '', bpFilter = '', bpOpenGenre = null, bpLastEl = null, bpOpener = null, bpFilterEl = null;
+let bpEl = null, bpKind = '', bpFilter = '', bpOpenRegion = null, bpOpenGenre = null, bpLastEl = null, bpOpener = null, bpFilterEl = null;
 const bpScroll = {};
 function bpBuild(){
   bpEl = document.createElement('div');
@@ -10837,7 +11018,7 @@ function bpBuild(){
   bpEl.setAttribute('aria-modal', 'true');
   bpEl.setAttribute('aria-labelledby', 'bpTitle');
   bpEl.innerHTML =
-    '<div class="bp-head"><button type="button" class="fm-back" id="bpBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><h1 class="bp-title" id="bpTitle" tabindex="-1"></h1></div>' +
+    '<div class="bp-head"><button type="button" class="fm-back" id="bpBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><h1 class="bp-title" id="bpTitle" tabindex="-1"></h1></div>' + hubNav('') +
     '<div class="bp-scroll" id="bpScroll"><div class="bp-inner"><p class="bp-lead" id="bpLead"></p><div id="bpTop"></div><div id="bpList"></div></div></div>';
   document.body.appendChild(bpEl);
   $('bpBack').addEventListener('click', closeBrowsePage);
@@ -10892,7 +11073,7 @@ function bpRenderTop(){
     top.appendChild(box);
     return;
   }
-  if (bpKind === 'region'){ rmMount(top); return; }   // one search box, on the map: towns, zip codes, regions and stations
+  if (bpKind === 'radio'){ rmMount(top); return; }   // Radio is its own page: the map with one search box for towns, zip codes, regions and stations
   const f = bpMk('label', 'bp-field');
   f.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>';
   const input = bpMk('input'); input.type = 'search'; input.maxLength = 60; input.placeholder = BP_KINDS[bpKind].filter;
@@ -10907,6 +11088,7 @@ function bpRender(){
   bpEl.classList.toggle('bp-wide', bpKind === 'vibe');
   if (vcHeart) vcHeart.hidden = bpKind !== 'vibe';
   if (bpKind !== 'vibe') vcCloseSheet(true);
+  if (bpKind === 'radio') return;   // the map and its station list are in the top block
   if (bpKind === 'genre'){
     if (gmViewIsMap() && gmMount(list)) return;
     if (gmFailed) list.appendChild(bpMk('p', 'bp-lead', 'The genre map could not load, so here is the list.'));
@@ -10933,10 +11115,34 @@ function bpRender(){
     return;
   }
   if (bpKind === 'region'){
-    const keys = bpFilterKeys(Object.keys(FM_REGIONS), bpFilter);
-    if (!keys.length){ bpEmpty(list, 'regions'); return; }
-    const grid = bpMk('div', 'bp-grid'); grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', 'Regions');
-    keys.forEach(k => grid.appendChild(bpCard(k, FM_REGIONS[k], (b) => bpPick(FM_REGION_TERMS[k] || FM_REGIONS[k], k, null, null, b, FM_REGION_CC[k], 'region-' + k.toLowerCase().replace(/[^a-z0-9]+/g, '-')))));
+    const pick = (e, btn) => { const r = fmRegionEntry(e); bpPick(r.term, r.label, null, null, btn, r.cc, r.snap); };
+    const q = String(bpFilter || '').trim().toLowerCase();
+    if (q){
+      // searching: every continent and country that matches, flat
+      const hits = [];
+      Object.keys(FM_REGION_TREE).forEach(c => FM_REGION_TREE[c].concat(FM_REGION_SCENES[c] || []).forEach(e => { const l = fmRegionEntry(e).label; if (l.toLowerCase().includes(q) || c.toLowerCase().includes(q)) hits.push(e); }));
+      if (!hits.length){ bpEmpty(list, 'places'); return; }
+      const grid = bpMk('div', 'bp-grid'); grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', 'Places');
+      hits.forEach(e => { const r = fmRegionEntry(e); grid.appendChild(bpCard(r.label, r.term, (btn) => pick(e, btn))); });
+      list.appendChild(grid);
+      return;
+    }
+    const grid = bpMk('div', 'bp-grid'); grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', 'Parts of the world');
+    Object.keys(FM_REGION_TREE).forEach((c, i) => {
+      const open = bpOpenRegion === c;
+      const card = bpCard(c, fmRegionEntry(FM_REGION_TREE[c][0]).term, () => { bpOpenRegion = open ? null : c; const y = $('bpScroll').scrollTop; bpRender(); $('bpScroll').scrollTop = y; });
+      card.setAttribute('aria-expanded', String(open)); card.setAttribute('aria-controls', 'bpRegSubs' + i);
+      grid.appendChild(card);
+      if (open){
+        const box = bpMk('div', 'bp-subs'); box.id = 'bpRegSubs' + i; box.setAttribute('role', 'group'); box.setAttribute('aria-label', c + ' places');
+        const addBtn = (e, extra) => { const bt = bpMk('button', 'bp-sub' + (extra ? ' ' + extra : ''), fmRegionEntry(e).label); bt.type = 'button'; bt.addEventListener('click', () => pick(e, bt)); box.appendChild(bt); };
+        addBtn(fmRegionAll(c), 'bp-sub-all');
+        FM_REGION_TREE[c].forEach(e => addBtn(e));
+        const sc = FM_REGION_SCENES[c] || [];
+        if (sc.length){ box.appendChild(bpMk('p', 'bp-subs-head', 'Scenes: cities with a sound of their own (everyone else is in the countries above)')); sc.forEach(e => addBtn(e)); }
+        grid.appendChild(box);
+      }
+    });
     list.appendChild(grid);
     return;
   }
@@ -10950,6 +11156,8 @@ function bpRender(){
     picks.forEach((p, i) => grid.appendChild(bpCard(p.q, '', () => bpStartVibe(p.q), 'is-wide c' + (i % 6 + 1))));
     sec.appendChild(grid); list.appendChild(sec);
   }
+  // #854: the big list of moods (with its tempo) sits in a closed dropdown under the seven simple moods
+  const more = bpMk('details', 'bp-more'); more.appendChild(bpMk('summary', '', 'More moods'));
   const ts = bpMk('section', 'bp-sec'); ts.appendChild(bpMk('h2', '', 'Tempo'));
   const tg = bpMk('div', 'bp-tempos'); tg.setAttribute('role', 'group'); tg.setAttribute('aria-label', 'Tempo for the moods below');
   FM_TEMPOS.forEach(([k, l, r]) => {
@@ -10958,11 +11166,11 @@ function bpRender(){
     b.addEventListener('click', () => { fmTempo = k; tg.querySelectorAll('.bp-tempo').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
     tg.appendChild(b);
   });
-  ts.appendChild(tg); list.appendChild(ts);
+  ts.appendChild(tg); more.appendChild(ts);
   const ms = bpMk('section', 'bp-sec'); ms.appendChild(bpMk('h2', '', 'Moods'));
   const grid = bpMk('div', 'bp-grid');
   Object.keys(FM_VIBES).forEach(k => grid.appendChild(bpCard(k, FM_VIBES[k], (b) => bpPick(FM_VIBES[k], k, null, (FM_TEMPOS.find(x => x[0] === fmTempo) || [])[2] || null, b))));
-  ms.appendChild(grid); list.appendChild(ms);
+  ms.appendChild(grid); more.appendChild(ms); list.appendChild(more);
 }
 function openBrowsePage(kind, genre){
   if (!BP_KINDS[kind]) kind = 'genre';
@@ -10970,7 +11178,7 @@ function openBrowsePage(kind, genre){
   if (!bpEl.hidden && bpKind) bpScroll[bpKind] = $('bpScroll').scrollTop;
   else bpOpener = document.activeElement;
   const changed = bpKind !== kind;
-  bpKind = kind; bpFilter = '';
+  bpKind = kind; bpFilter = ''; if (changed) bpOpenRegion = null;
   bpOpenGenre = kind === 'genre' && genre && FM_GENRES[genre] ? genre : null;
   $('bpTitle').textContent = BP_KINDS[kind].title;
   $('bpLead').textContent = BP_KINDS[kind].lead;
@@ -10979,6 +11187,7 @@ function openBrowsePage(kind, genre){
   bpEl.hidden = false;
   $('bpScroll').scrollTop = bpOpenGenre ? 0 : (bpScroll[kind] || 0);
   if (bpOpenGenre){ const c = $('bpList').querySelector('.bp-card[aria-expanded="true"]'); if (c) c.scrollIntoView({ block: 'start' }); }
+  hubSync(bpEl.querySelector('.hub-nav'), kind);
   $('bpTitle').focus({ preventScroll: true });
   statsFeature('browse_' + kind);
 }
@@ -11144,7 +11353,6 @@ function vcPickList(ol){
   vcSel.forEach((id, i) => {
     const li = bpMk('li', 'vc-pick');
     li.appendChild(bpMk('span', 'vc-pn', String(i + 1)));
-    const pe = bpMk('span', 'vc-pe', VC_BY_ID[id].emoji); pe.setAttribute('aria-hidden', 'true'); li.appendChild(pe);
     li.appendChild(bpMk('span', 'vc-pl', VC_BY_ID[id].label));
     const x = bpMk('button', 'vc-rm', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + VC_BY_ID[id].label);
     x.addEventListener('click', () => vcSet(id));
@@ -11157,8 +11365,7 @@ function vcSyncHeart(pop){
   const n = vcSel.length, f = vcFill(n), off = String(Math.round(f * 100)) + '%';
   vcHeart.querySelectorAll('stop').forEach(s => s.setAttribute('offset', off));
   const sm = n >= VC_MAX ? vcSummary(vcSel) : null, hc = vcHeart.querySelector('.vc-hcount');
-  hc.textContent = sm ? sm.emoji : String(n);
-  hc.classList.toggle('is-emoji', !!sm);
+  hc.textContent = String(n);   // #851: a number, no emoji
   vcHeart.setAttribute('aria-label', n ? 'Your picks: ' + n + ' of ' + VC_MAX + (sm ? ', a ' + sm.name + ' mix' : '') + '. Open the list' : 'Your picks: none yet');
   const w = vcHeart.querySelector('.vc-hwrap'), ms = vcBeatMs(n);
   vcHeart.style.setProperty('--g', String(vcGrow(n)));
@@ -12206,10 +12413,10 @@ function rmBuildPlaces(list){
   };
   list.forEach(s => {
     if (!s || s.lat == null || !s.country) return;
-    add('c|' + (s.cc || s.country), { name: s.country, kind: 'country', sub: '' }, s);
+    add('c|' + (s.cc || s.country), { name: s.country, kind: 'country', sub: '', cc: s.cc || '' }, s);
     if (s.state && rmFold(s.state) !== rmFold(s.country)) add('r|' + (s.cc || s.country) + '|' + rmFold(s.state), { name: s.state, kind: 'region', sub: s.country }, s);
   });
-  return [...by.values()].map(p => ({ name: p.name, kind: p.kind, sub: p.sub, n: p.n, lat: +(p.la / p.n).toFixed(3), lng: +(p.lo / p.n).toFixed(3), box: [p.w, p.s, p.e, p.nn] }));
+  return [...by.values()].map(p => ({ name: p.name, kind: p.kind, sub: p.sub, cc: p.cc || '', n: p.n, lat: +(p.la / p.n).toFixed(3), lng: +(p.lo / p.n).toFixed(3), box: [p.w, p.s, p.e, p.nn] }));
 }
 function rmPlaceSearch(places, q, max){
   q = rmFold(q);
@@ -12376,7 +12583,7 @@ function rmSettle(){
   if (!rmWrap) return;
   if (rmArmed) rmStatus('Tap the map to drop the pin. Tap the pin button again to drop it at the centre.');
   else if (rmPin && rmPin.loading) rmStatus('Finding stations near your pin\u2026');
-  else if (rmBusy || rmQueue.length) rmStatus('Loading stations…');
+  else if (rmBusy || rmQueue.length) rmStatus('Looking for stations here\u2026');
   else if (rmFail) rmStatus('Could not reach the radio directory.', true);
   else if (!rmListNow().length) rmStatus('No stations here yet. Zoom out or try another area.');
   else rmStatus('');
@@ -12404,10 +12611,10 @@ function rmListRender(){
   let rows;
   if (rmPin){
     rows = rmNearest([...rmSt.values()], rmPin.lat, rmPin.lng, 30);
-    head.textContent = 'Near your pin'; clear.hidden = false;
+    head.textContent = 'Radio stations near your pin'; clear.hidden = false;
   } else {
     rows = rmListNow().map(s => ({ s, d: null }));
-    head.textContent = 'Stations in view'; clear.hidden = true;
+    head.textContent = 'Radio stations in view'; clear.hidden = true;
   }
   box.hidden = !rows.length && !rmPin;
   rows.forEach(({ s, d }) => ul.appendChild(rsRow(s, (d != null ? rmKm(d) + ' away \u00b7 ' : '') + [s.state, s.country].filter(Boolean).join(', ') + (s.tags.length ? ' \u00b7 ' + s.tags.slice(0, 3).join(', ') : ''))));
@@ -12471,6 +12678,29 @@ async function rmPinLoad(pin){
     if (far > 60000){ try { rmMap.easeTo({ center: [pin.lng, pin.lat], zoom: far > 250000 ? 5 : 7, duration: 500 }); } catch(e){} }   // nothing close: pull back to where the nearest ones are
   }
 }
+// Radio Garden's dice: tune to a random station anywhere, fly the map to it and open its page (one tap)
+function rmRandomStation(){
+  const all = [...rmSt.values()].filter(st => st.lat != null && rmHttps(st.url));
+  if (!all.length){ showToast('Stations are still loading. Try again in a moment.'); return; }
+  let st = all[Math.floor(Math.random() * all.length)];
+  if (liveSt && all.length > 1 && st.id === liveSt.id) st = all[(all.indexOf(st) + 1) % all.length];
+  try { if (rmMap) rmMap.easeTo({ center: [st.lng, st.lat], zoom: 6, duration: 700 }); } catch(e){}
+  statsFeature('region_map_random');
+  liveStart(st);
+  rsOpen(st, document.activeElement);
+}
+// the person asks for their location by pressing the button; it is used only to drop the pin on this device, never stored or sent anywhere but the station directory's distance search
+function rmNearMe(btn){
+  if (!navigator.geolocation){ showToast('This device cannot share its location. Drop a pin on the map instead.'); return; }
+  if (btn) btn.disabled = true;
+  navigator.geolocation.getCurrentPosition((pos) => {
+    if (btn) btn.disabled = false;
+    if (rmMap) rmDropPin({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+  }, () => {
+    if (btn) btn.disabled = false;
+    showToast('Could not get your location. Drop a pin on the map instead.');
+  }, { timeout: 10000, maximumAge: 600000 });
+}
 let rmPlacesAt = -1, rmPlacesList = [];
 function rmPlaces(){
   if (rmSt.size !== rmPlacesAt){ rmPlacesAt = rmSt.size; rmPlacesList = rmBuildPlaces([...rmSt.values()]); }
@@ -12488,14 +12718,16 @@ function rmGoPlace(p){
   const mp = rmWrap.querySelector('.rm-wrap'); if (mp) mp.scrollIntoView({ block: 'nearest' });
   statsFeature('region_map_place');
 }
+// #820: a country's button shows its flag (the emoji for its two-letter code; Windows draws the letters instead)
+function rmFlag(cc){ return /^[A-Za-z]{2}$/.test(cc || '') ? String.fromCodePoint(...cc.toUpperCase().split('').map(c => 127397 + c.charCodeAt(0))) : ''; }
 function rmPlaceRow(p){
-  const li = document.createElement('li'), b = bpMk('button', 'rm-pl', p.name); b.type = 'button';
+  const li = document.createElement('li'), b = bpMk('button', 'rm-pl', (p.kind === 'country' && rmFlag(p.cc) ? rmFlag(p.cc) + ' ' : '') + p.name); b.type = 'button';
   b.appendChild(bpMk('small', '', (p.kind === 'country' ? 'Country' : p.kind === 'region' ? 'Region' : 'Place') + (p.sub ? ' · ' + p.sub : '') + (p.n ? ' · ' + p.n + ' stations' : '')));
   b.addEventListener('click', () => rmGoPlace(p));
   li.appendChild(b);
   // #850: a country is also a place people want artists from, not only stations (Ethiopia found nobody before)
   if (p.kind === 'country'){
-    const a = bpMk('button', 'rm-pl rm-pl-art', 'Artists from ' + p.name); a.type = 'button';
+    const a = bpMk('button', 'rm-pl rm-pl-art', (rmFlag(p.cc) ? rmFlag(p.cc) + ' ' : '') + 'Artists from ' + p.name); a.type = 'button';
     a.addEventListener('click', () => {
       bpLastEl = a;
       const terms = [p.name + ' music', p.name + ' pop', p.name + ' hip hop', p.name + ' traditional'];
@@ -12505,7 +12737,8 @@ function rmPlaceRow(p){
   }
   return li;
 }
-// search as you type: the map's own index of regions, then any town, street or zip code in the world (Photon, OpenStreetMap data), then stations by name.
+// While you type, only the map's own index of regions answers (nothing leaves the device). On Enter or the search button it also asks, once,
+// for any town, street or zip code in the world (Open-Meteo, Photon, OpenStreetMap data) and for stations by name.
 // Each source paints as soon as it answers, so a slow one never holds up the others.
 function rmSearchRun(q, ask){
   const box = rmWrap && rmWrap.querySelector('.rm-find');
@@ -12515,7 +12748,7 @@ function rmSearchRun(q, ask){
   ul.textContent = '';
   if (q.length < 2){ msg.textContent = ''; return; }
   const places = rmPlaceSearch(rmPlaces(), q, 3);
-  const st = { geo: undefined, om: undefined, rows: undefined };   // undefined = still waiting, null = failed
+  const st = ask ? { geo: undefined, om: undefined, rows: undefined } : { geo: { features: [] }, om: { results: [] }, rows: [] };   // undefined = still waiting, null = failed; typing alone asks nobody
   const paint = () => {
     if (seq !== rmQSeq || !rmWrap) return;
     ul.textContent = '';
@@ -12530,9 +12763,10 @@ function rmSearchRun(q, ask){
     (Array.isArray(st.rows) ? st.rows : []).forEach(r => { const x = rmNormalize(r, true); if (x && !seen.has(x.id)){ seen.add(x.id); list.push(x); } });
     list.forEach(x => ul.appendChild(rsRow(x, [x.state, x.country].filter(Boolean).join(', ') + (x.tags.length ? ' · ' + x.tags.slice(0, 3).join(', ') : ''))));
     const waiting = st.geo === undefined || st.om === undefined || st.rows === undefined;
-    msg.textContent = waiting ? (shown.length || list.length ? '' : 'Searching…') : shown.length || list.length ? '' : st.rows === null && st.geo === null && st.om === null ? 'Could not reach the search services. Try again.' : 'Nothing found for that. Try a town, a zip code or a station name.';
+    msg.textContent = waiting ? (shown.length || list.length ? '' : 'Searching…') : shown.length || list.length ? '' : st.rows === null && st.geo === null && st.om === null ? 'Could not reach the search services. Try again.' : (ask ? 'Nothing found for that. Try a town, a zip code or a station name.' : 'Press Enter to search towns, zip codes and stations.');
   };
   paint();
+  if (!ask) return;
   const ctl = new AbortController(), tmo = setTimeout(() => ctl.abort(), 6000), ctl2 = new AbortController(), tmo2 = setTimeout(() => ctl2.abort(), 5000);
   fetch('https://geocoding-api.open-meteo.com/v1/search?' + new URLSearchParams({ name: q, count: '6', language: 'en' }), { credentials: 'omit', signal: ctl2.signal }).then(r => r.ok ? r.json() : null).catch(() => null).then(d => { clearTimeout(tmo2); st.om = d || (d === null ? null : { results: [] }); paint(); });
   const photon = q.length >= 3 ? fetch('https://photon.komoot.io/api/?' + new URLSearchParams({ q, limit: '6' }), { credentials: 'omit', signal: ctl.signal }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve({ features: [] });
@@ -12590,11 +12824,44 @@ function rsSavedList(){
   }
   return rsSaved;
 }
+// Cloud sync of the saved list: a stamp per station (when it was saved or unsaved),
+// kept beside the list. The profile merge (mergeRadioSaved) does the union.
+var RS_META_KEY = 'ebbless:radio:savedmeta';
+function rsMeta(){ try { return profObj(JSON.parse(localStorage.getItem(RS_META_KEY) || '{}')); } catch(e){ return {}; } }
+function rsMetaSave(m){ try { localStorage.setItem(RS_META_KEY, JSON.stringify(m)); } catch(e){} }
+function rsForSync(){
+  const meta = rsMeta(), out = {};
+  rsSavedList().forEach(st => { const e = meta[st.id]; out[st.id] = { at: e && !e.del ? profStamp(e) : 0, d: rmToRow(st, true) }; });
+  Object.keys(meta).forEach(id => { if (meta[id] && meta[id].del && !out[id]) out[id] = { at: profStamp(meta[id]), del: 1 }; });
+  return out;
+}
+// writes the merged saved list into this device; returns true when the list on screen changed
+function rsApplyMerged(rs){
+  rs = profObj(rs);
+  const cur = rsSavedList(), meta = {}, byId = new Map(cur.map(x => [x.id, x]));
+  const live = [];
+  Object.keys(rs).forEach(id => {
+    const e = rs[id];
+    meta[id] = e.del ? { at: profStamp(e), del: 1 } : { at: profStamp(e) };
+    if (e.del) return;
+    const st = byId.get(id) || rmFromRow(e.d);
+    if (st) live.push({ st, at: profStamp(e), i: cur.indexOf(st) });
+  });
+  live.sort((a, b) => (b.at - a.at) || ((a.i < 0 ? 1e9 : a.i) - (b.i < 0 ? 1e9 : b.i)));
+  const next = live.map(x => x.st).slice(0, 300);
+  rsMetaSave(meta);
+  if (profStable(next.map(x => x.id)) === profStable(cur.map(x => x.id))) return false;
+  rsSaved = next;
+  try { localStorage.setItem(RS_KEY, JSON.stringify(next.map(x => rmToRow(x, true)))); } catch(e){}
+  return true;
+}
 function rsIsSaved(id){ return rsSavedList().some(x => x.id === id); }
 function rsToggleSave(st){
   const list = rsSavedList(), i = list.findIndex(x => x.id === st.id);
   if (i >= 0) list.splice(i, 1); else list.unshift(Object.assign({}, st));
   try { localStorage.setItem(RS_KEY, JSON.stringify(list.map(x => rmToRow(x, true)))); } catch(e){ showToast('Could not save here: browser storage is full or blocked.'); }
+  { const meta = rsMeta(); meta[st.id] = i >= 0 ? { at: Date.now(), del: 1 } : { at: Date.now() }; rsMetaSave(meta); }
+  try { scheduleProfileSync(); } catch(e){}
   showToast(i >= 0 ? 'Removed from your library.' : 'Saved to your library, under Radio.');
   renderLibraryRadio(); rmSheetSync(); rsRowSync();
 }
@@ -12683,6 +12950,7 @@ function rsPlace(st){
 }
 function rsPlayIcon(){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>'; }
 function rsStopIcon(){ return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>'; }
+var rsNearBusy = '', rsNearDone = '';
 function rsRender(st){
   const body = $('rsBody'), seq = ++rsSeq;
   body.textContent = '';
@@ -12706,7 +12974,7 @@ function rsRender(st){
     mp.addEventListener('click', () => {
       rsClose();
       if (rmMap){ try { rmMap.easeTo({ center: [st.lng, st.lat], zoom: Math.max(rmMap.getZoom(), 9), duration: 500 }); } catch(e){} }
-      else { rmView = { c: [st.lng, st.lat], z: 9 }; openBrowsePage('region'); }
+      else { rmView = { c: [st.lng, st.lat], z: 9 }; openBrowsePage('radio'); }
     });
     row.appendChild(mp);
   }
@@ -12731,8 +12999,21 @@ function rsRender(st){
     near.textContent = '';
     if (st.lat != null){
       const list = [...rmSt.values()].filter(x => x.id !== st.id).map(x => ({ x, d: rmDistM(st.lat, st.lng, x.lat, x.lng) })).sort((a, b) => a.d - b.d).slice(0, 6);
+      // a small place often has nothing loaded yet: ask the directory about this area once, and say so while it looks
+      const needLoad = list.filter(x => x.d <= 60000).length < 4 && rsNearDone !== st.id;
+      if (needLoad){
+        if (rsNearBusy !== st.id){
+          rsNearBusy = st.id;
+          const myseq = seq;
+          rmGet('/json/stations/search?has_geo_info=true&hidebroken=true&is_https=true&order=votes&reverse=true&limit=40&geo_lat=' + st.lat + '&geo_long=' + st.lng + '&geo_distance=60000')
+            .then(rows => { (Array.isArray(rows) ? rows : []).forEach(r => { const n = rmNormalize(r); if (n && !rmSt.has(n.id)) rmSt.set(n.id, n); }); })
+            .catch(() => {})
+            .then(() => { if (rsNearBusy === st.id) rsNearBusy = ''; rsNearDone = st.id; if (myseq === rsSeq) fill(); });
+        }
+      }
+      if (list.length || needLoad) near.appendChild(bpMk('h3', '', 'More stations nearby'));
+      if (needLoad){ const lk = bpMk('p', 'rs-note', 'Looking for stations near here\u2026'); lk.setAttribute('role', 'status'); near.appendChild(lk); }
       if (list.length){
-        near.appendChild(bpMk('h3', '', 'More stations nearby'));
         const ul = document.createElement('ul');
         list.forEach(({ x, d }) => ul.appendChild(rsRow(x, [x.state, x.country].filter(Boolean).join(', ') + ' \u00b7 ' + rmKm(d) + ' away', true)));
         near.appendChild(ul);
@@ -12768,7 +13049,7 @@ function rmSheetSync(){
   const mine = !!liveSt && liveSt.id === rmSel.id, mode = mine ? liveMode : 'idle', on = mode === 'playing' || mode === 'loading';
   b.innerHTML = on ? rsStopIcon() : rsPlayIcon();
   b.setAttribute('aria-label', (on ? 'Stop ' : 'Tune in to ') + rmSel.name + (on ? ' live' : ' live'));
-  n.textContent = mode === 'playing' ? 'Live now.' : mode === 'loading' ? 'Connecting to the station\u2026' : mode === 'error' ? 'Could not reach this station. Tap to tune in again, or play songs from here.' : 'Tap to tune in live.';
+  n.textContent = mode === 'playing' ? 'Live now.' : mode === 'loading' ? 'Connecting to the station\u2026' : mode === 'error' ? 'Could not reach this station. Tap to tune in again, or open songs from here.' : 'Tap to tune in live.';
 }
 function rmTeardownMap(){
   clearTimeout(rmMoveT); clearTimeout(rmPushT);
@@ -12792,17 +13073,20 @@ function rmOff(msg){
 function rmMount(top){
   const wrap = rmWrap = bpMk('section', '');
   wrap.setAttribute('aria-label', 'World map of radio stations');
-  wrap.innerHTML = '<form class="rm-find" role="search" aria-label="Search radio stations"><input type="search" name="q" class="rm-q" placeholder="Search a town, zip code or station" aria-label="Search a town, zip code, region or radio station" maxlength="60" autocomplete="off" enterkeyhint="search" spellcheck="false"><div class="rm-found-msg" role="status" aria-live="polite"></div><ul class="rm-found"></ul></form>' +
+  wrap.innerHTML = '<div class="rm-banner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M7 8l10-5"/><circle cx="16" cy="14" r="2.6"/><path d="M6.5 12.5h4M6.5 15.5h4"/></svg><div><b>Live radio</b><span>Every dot is a real radio station. Tap a place, then tune in.</span></div></div>' +
+    '<form class="rm-find" role="search" aria-label="Search radio stations"><input type="search" name="q" class="rm-q" placeholder="Search a town, zip code or radio station" aria-label="Search a town, zip code, region or radio station" maxlength="60" autocomplete="off" enterkeyhint="search" spellcheck="false"><div class="rm-found-msg" role="status" aria-live="polite"></div><ul class="rm-found"></ul></form>' +
     '<div class="rm-wrap"><div class="rm-map" tabindex="0" aria-label="Map. Arrow keys move, plus and minus zoom. The list below the map has the same stations."></div>' +
-    '<div class="rm-ctl" role="group" aria-label="Map zoom"><button type="button" data-rm="in" aria-label="Zoom in">+</button><button type="button" data-rm="out" aria-label="Zoom out">−</button><button type="button" data-rm="reset" aria-label="Show whole world">◎</button><button type="button" data-rm="pin" aria-label="Drop a pin: then tap the map, or tap again to drop it at the centre" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.5" r="3.2"/><path d="M12 10c-3.2 0-5.2 1.7-5.2 3.8V16h2v6h6.4v-6h2v-2.2C17.2 11.7 15.2 10 12 10z"/></svg></button></div>' +
+    '<div class="rm-ctl" role="group" aria-label="Map zoom"><button type="button" data-rm="in" aria-label="Zoom in">+</button><button type="button" data-rm="out" aria-label="Zoom out">−</button><button type="button" data-rm="reset" aria-label="Show whole world">◎</button><button type="button" data-rm="random" aria-label="Play a random station"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="9" cy="15" r="1" fill="currentColor"/></svg></button><button type="button" data-rm="near" aria-label="Stations near me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="8"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg></button><button type="button" data-rm="pin" aria-label="Drop a pin: then tap the map, or tap again to drop it at the centre" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.5" r="3.2"/><path d="M12 10c-3.2 0-5.2 1.7-5.2 3.8V16h2v6h6.4v-6h2v-2.2C17.2 11.7 15.2 10 12 10z"/></svg></button></div>' +
     '<div class="rm-status" role="status" aria-live="polite" hidden></div></div>' +
-    '<div class="rm-here" hidden><div class="rm-here-head"><h2>Stations in view</h2><button type="button" class="rm-clear" hidden>Clear pin</button></div><ul></ul></div>';
+    '<div class="rm-here" hidden><div class="rm-here-head"><h2>Radio stations in view</h2><button type="button" class="rm-clear" hidden>Clear pin</button></div><ul></ul></div>';
   top.appendChild(wrap);
   wrap.addEventListener('click', (e) => {
     const b = e.target.closest('[data-rm]'); if (!b || !rmMap) return;
     if (b.dataset.rm === 'in') rmMap.zoomIn({ duration: 250 });
     else if (b.dataset.rm === 'out') rmMap.zoomOut({ duration: 250 });
     else if (b.dataset.rm === 'pin') rmPinButton();
+    else if (b.dataset.rm === 'random') rmRandomStation();
+    else if (b.dataset.rm === 'near') rmNearMe(b);
     else rmMap.easeTo({ center: [10, 25], zoom: rmWorldZoom(), duration: 400 });
   });
   wrap.addEventListener('click', (e) => { if (e.target.closest('.rm-clear')) rmClearPin(); });
@@ -13140,13 +13424,97 @@ function renderAddSongsBlock(body, mk, hasLibrary){
   sec.appendChild(more);
   body.appendChild(sec);
 }
+/* =========================================================================
+   HUB MINI-NAV: one chip strip on every Home subpage (Add songs, the browse
+   pages, Import, Music map). A chip swaps the current page for the target, so
+   Back and Esc still return to Home in one step. Solid fills, no animation.
+   ========================================================================= */
+const HUB_ITEMS = [['add', 'Add songs'], ['genre', 'Genre'], ['region', 'Region'], ['vibe', 'Vibe'], ['radio', 'Radio'], ['import', 'Import'], ['map', 'Music map']];
+const HUB_IC = Object.assign({
+  add: '<path d="M12 5v14M5 12h14"/>',
+  radio: '<rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M7 8l10-5"/><circle cx="16" cy="14" r="2.6"/><path d="M6.5 12.5h4M6.5 15.5h4"/>'
+}, AS_IC);
+let hubOpener = null, hubSwapping = false;
+function hubNav(cur){
+  return '<nav class="hub-nav" aria-label="Pages">' + HUB_ITEMS.map(([k, t]) =>
+    '<button type="button" class="hub-chip" data-hub="' + k + '"' + (k === cur ? ' aria-current="page"' : '') + '>' +
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + HUB_IC[k] + '</svg>' + t + '</button>').join('') + '</nav>';
+}
+function hubSync(nav, cur){
+  if (!nav) return;
+  nav.querySelectorAll('.hub-chip').forEach(c => { if (c.dataset.hub === cur) c.setAttribute('aria-current', 'page'); else c.removeAttribute('aria-current'); });
+  const c = nav.querySelector('.hub-chip[aria-current="page"]');
+  if (c && c.scrollIntoView) try { c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch(e){}
+}
+// which hub page is showing now ('' when none)
+function hubCurrent(){
+  if (musicMapOpen()) return 'map';
+  if (bringEl && !bringEl.hidden) return 'import';
+  if (bpEl && !bpEl.hidden) return bpKind;
+  if (asEl && !asEl.hidden) return 'add';
+  return '';
+}
+// the last hub page closed: focus goes back to the Home tile that started the trip
+function hubRestore(){
+  if (hubSwapping || hubCurrent()) return;
+  const o = hubOpener; hubOpener = null;
+  if (o && o.isConnected) try { o.focus({ preventScroll: true }); } catch(e){}
+}
+function hubPageOpen(){ return !!hubCurrent() || rsOpenNow() || !!(fmEl && !fmEl.hidden); }
+// close every Home page silently (focus stays where the tap was); true if any was open
+function closeHubPages(){
+  if (!hubPageOpen()) return false;
+  asOpener = null; bpOpener = null; hubOpener = null;
+  hubSwapping = true;
+  try {
+    if (rsOpenNow()) rsClose();
+    if (fmEl && !fmEl.hidden) closeFindMusic();
+    if (asEl && !asEl.hidden) closeAddSongsPage();
+    if (bringEl && !bringEl.hidden) closeBring();
+    if (musicMapOpen()) closeMusicMap();
+    if (bpEl && !bpEl.hidden) closeBrowsePage(true);
+  } finally { hubSwapping = false; }
+  return true;
+}
+function hubGo(key){
+  const cur = hubCurrent();
+  if (key === cur) return;
+  const op = (asEl && !asEl.hidden && asOpener) || (bpEl && !bpEl.hidden && bpOpener) || hubOpener || null;
+  asOpener = null; bpOpener = null; hubOpener = null;
+  hubSwapping = true;
+  try {
+    if (asEl && !asEl.hidden) closeAddSongsPage();
+    if (bringEl && !bringEl.hidden) closeBring();
+    if (musicMapOpen()) closeMusicMap();
+    if (rsOpenNow()) rsClose();
+    if (fmEl && !fmEl.hidden) closeFindMusic();
+    const toBrowse = !!BP_KINDS[key];
+    if (bpEl && !bpEl.hidden && !toBrowse) closeBrowsePage(true);
+    if (key === 'add') openAddSongsPage();
+    else if (toBrowse) openBrowsePage(key);
+    else if (key === 'import') openBring();
+    else if (key === 'map') AS_TILES.map.go();
+  } finally { hubSwapping = false; }
+  hubOpener = op;
+  if (asEl && !asEl.hidden) asOpener = op;
+  if (bpEl && !bpEl.hidden) bpOpener = op;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('.hub-chip');
+  if (b) hubGo(b.dataset.hub);
+});
+document.addEventListener('keydown', (e) => {
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || !e.target.classList || !e.target.classList.contains('hub-chip')) return;
+  const chips = Array.from(e.target.parentNode.children), i = chips.indexOf(e.target) + (e.key === 'ArrowRight' ? 1 : -1);
+  if (chips[i]){ e.preventDefault(); chips[i].focus(); }
+});
 let asEl = null, asOpener = null, asLastEl = null;
 function asBuild(){
   asEl = document.createElement('div');
   asEl.id = 'addSongsPage'; asEl.hidden = true;
   asEl.setAttribute('role', 'dialog'); asEl.setAttribute('aria-modal', 'true'); asEl.setAttribute('aria-labelledby', 'asTitle');
   asEl.innerHTML =
-    '<div class="bp-head"><button type="button" class="fm-back" id="asBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><h1 class="bp-title" id="asTitle" tabindex="-1">Add songs</h1></div>' +
+    '<div class="bp-head"><button type="button" class="fm-back" id="asBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><h1 class="bp-title" id="asTitle" tabindex="-1">Add songs</h1></div>' + hubNav('add') +
     '<div class="bp-scroll" id="asScroll"><div class="bp-inner"><p class="bp-lead">Every way to get songs into EBBLESS, in one place.</p><div id="asList"></div></div></div>';
   document.body.appendChild(asEl);
   $('asBack').addEventListener('click', closeAddSongsPage);
@@ -13171,6 +13539,7 @@ function openAddSongsPage(){
   asEl.hidden = false;
   asEl.classList.remove('as-in'); void asEl.offsetWidth; asEl.classList.add('as-in');
   $('asScroll').scrollTop = 0;
+  hubSync(asEl.querySelector('.hub-nav'), 'add');
   $('asTitle').focus({ preventScroll: true });
   statsFeature('add_songs_page');
 }
@@ -13208,7 +13577,7 @@ function bringBuild(){
   bringEl.hidden = true;
   bringEl.setAttribute('role', 'dialog');
   bringEl.setAttribute('aria-label', 'Import your music');
-  bringEl.innerHTML = '<div class="fm-head"><button type="button" class="fm-back" id="bmBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><div class="fm-title" id="bmTitle">Import your music</div></div><div class="bm-scroll" id="bmScroll"></div>';
+  bringEl.innerHTML = '<div class="fm-head"><button type="button" class="fm-back" id="bmBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><div class="fm-title" id="bmTitle">Import your music</div></div>' + hubNav('import') + '<div class="bm-scroll" id="bmScroll"></div>';
   document.body.appendChild(bringEl);
   $('bmBack').addEventListener('click', () => { if (bringView !== 'home'){ bringView = 'home'; bringRender(); } else closeBring(); });
   bringEl.addEventListener('click', (e) => {
@@ -13224,6 +13593,10 @@ function bringBuild(){
     else if (k === 'spfile'){ const f = $('bmFile'); if (f) f.click(); }
     else if (k === 'sptester'){ closeBring(); fmOpenForPicker(); Promise.resolve(spotifyLoadMusic()).then(() => { if (!fmPicker && fmFromBring && fmEl && !fmEl.hidden){ closeFindMusic(); openBring('spotify'); } }); }
     else if (k === 'remind'){ try { localStorage.removeItem('ebbless:bringMute'); } catch(e){} showToast('We will remind you now and then'); bringRender(); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || bringEl.hidden || (fmEl && !fmEl.hidden) || importOverlay.classList.contains('is-open')) return;
+    e.preventDefault(); closeBring();
   });
   bringEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'bmUser'){ e.preventDefault(); bringLastfmGo(e.target.value); } });
   bringEl.addEventListener('change', (e) => { if (e.target.id === 'bmFile' && e.target.files && e.target.files[0]){ const f = e.target.files[0]; e.target.value = ''; spotifyFileImport(f); } });
@@ -13287,14 +13660,16 @@ function bringRender(){
 }
 function openBring(view){
   if (!bringEl) bringBuild();
+  if (!hubSwapping && !hubCurrent()) hubOpener = document.activeElement;
   bringView = view || 'home';
   bringEl.hidden = false;
+  hubSync(bringEl.querySelector('.hub-nav'), 'import');
   bringRender();
   bringStoreSet('ebbless:bringNudgeAt', String(Date.now()));
   hideBringNudge();
   statsFeature('bring_music');
 }
-function closeBring(){ if (bringEl) bringEl.hidden = true; }
+function closeBring(){ if (bringEl){ const was = !bringEl.hidden; bringEl.hidden = true; if (was) hubRestore(); } }
 function fmOpenForPicker(){ if (!fmEl) fmBuild(); fmFromBring = true; fmEl.hidden = false; }
 
 
@@ -14501,6 +14876,7 @@ function closeTopOverlay(){
     [() => playHistOpen, closePlayHistory],
     [() => !!fmEl && !fmEl.hidden, closeFindMusic],
     [() => rmSheetOpen(), rmCloseSheet],
+    [() => !!bringEl && !bringEl.hidden, closeBring],
     [() => !!bpEl && !bpEl.hidden, closeBrowsePage],
     [() => !!asEl && !asEl.hidden, closeAddSongsPage],
   ];
@@ -14550,13 +14926,18 @@ window.addEventListener('popstate', () => {
 function updateMiniBarVisibility(){
   const hasTrack = currentTrack() !== null || !!liveSt;   // live radio gets the footer player too
   if (!hasTrack){ document.body.classList.remove('pod-playing'); syncIosPodSkip(false); }
-  const showMini = hasTrack && (state.currentView !== 'player' || state.queueOpen || importOverlay.classList.contains('is-open') || musicMapOpen());
+  const showMini = hasTrack && (state.currentView !== 'player' || state.queueOpen || importOverlay.classList.contains('is-open') || musicMapOpen() || hubPageOpen());
   miniBar.hidden = !showMini;
   if (showMini) miniBar.setAttribute('data-shown', '1'); else miniBar.removeAttribute('data-shown');
 }
 
+// a Home page (Add songs, browse, Radio station, Import, Music map, Find music) opening or closing re-checks the footer player
+new MutationObserver((ms) => { if (ms.some(m => /^(addSongsPage|browsePage|bringMusic|musicMap|rsPage|findMusic)$/.test(m.target.id))) updateMiniBarVisibility(); })
+  .observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
 document.querySelectorAll('#topnav .nav-btn[data-view], #bottom-nav button[data-view]').forEach(btn => {
   btn.addEventListener('click', () => {
+    const hadPage = closeHubPages();   // the footer nav works from every Home page: it closes the page first
+    if (hadPage && btn.dataset.view === 'home' && state.currentView === 'home'){ updateMiniBarVisibility(); return; }
     // Split-desktop phase 1 (panel-slide fullscreen, issue #227): Library
     // slides its drawer in/out and stays in fullscreen.
     if (btn.dataset.view === 'library' && deskFsPhase1()){ toggleDesktopFsLib(); return; }
@@ -14597,6 +14978,7 @@ document.querySelectorAll('#topnav .nav-btn[data-view], #bottom-nav button[data-
   });
 })();
 document.querySelectorAll('[data-action="toggle-queue"]').forEach(btn => btn.addEventListener('click', () => {
+  closeHubPages();
   // mobile/tablet: the queue slides up over fullscreen instead of leaving it
   if (!document.body.classList.contains('split-desktop') &&
       (state.flowOpen || lyricsFsLayer.classList.contains('is-open'))){
@@ -18241,6 +18623,7 @@ function mmBuild(){
   mmEl.innerHTML =
     '<div class="fm-head"><button type="button" class="fm-back" id="mmBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><div class="fm-title">Music map</div>' +
       '<input id="mmSearch" class="mm-search" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Go to an artist" aria-label="Go to an artist"></div>' +
+    hubNav('map') +
     '<div class="mm-stage" id="mmStage"></div>' +
     '<div class="mm-foot"><div class="mm-trail" id="mmTrail"></div><div class="mm-credit">Data from <a href="https://www.last.fm" target="_blank" rel="noopener">Last.fm</a></div></div>';
   document.body.appendChild(mmEl);
@@ -18410,6 +18793,7 @@ function openMusicMap(rawName){
   if (!rawName){ const ct = currentTrack(); rawName = ct && ct.artist; }   // #763: no artist given = the playing one
   const name = splitArtistNames(rawName || '')[0];
   if (!mmEl) mmBuild();
+  if (!hubSwapping && !hubCurrent()) hubOpener = document.activeElement;
   closeTrackCtxMenu();
   leaveFullscreen(true);
   // back on the artist the map was last left on: the trail picks up where it was
@@ -18419,6 +18803,7 @@ function openMusicMap(rawName){
   $('mmStage').innerHTML = '';
   if (!name){ mmTrail = []; mmRenderTrail(); $('mmStage').innerHTML = '<div class="mm-center"><div class="mm-center-name">Pick an artist</div><div class="mm-note">Type a name above to start your map.</div></div>'; }
   mmEl.hidden = false;
+  hubSync(mmEl.querySelector('.hub-nav'), 'map');
   // covered means stopped (#487): the visualizer's canvas loop and the lyrics
   // scroll pause while the map covers them; CSS pauses the ambient and art
   vizStop(); lyricsAutoScrollStop();
@@ -18444,6 +18829,7 @@ function closeMusicMap(){
   applyVisualMode();
   updateMiniBarVisibility();
   syncHistoryBuffer();
+  hubRestore();
 }
 function mmOnKey(e){
   if (e.key !== 'Escape'){
@@ -19011,6 +19397,12 @@ function positionLibCtxMenu(btn){
   libCtxMenu.style.left = left + 'px';
 }
 
+// #903: one menu entry, a small sub-list of the three formats
+const EXPORT_MENU_ITEM = { label: 'Export songs', icon: CTX_ICON_SHARE, sub: [
+  { action: 'export:txt', label: 'Copy as text', icon: CTX_ICON_DUPLICATE },
+  { action: 'export:csv', label: 'Save as CSV file', icon: CTX_ICON_ALBUM },
+  { action: 'export:m3u', label: 'Save as M3U file', icon: CTX_ICON_ALBUM },
+] };
 function openLibCtxMenu(id, btn){
   const pl = getCachedPlaylist(id);
   if (!pl) return;
@@ -19022,6 +19414,7 @@ function openLibCtxMenu(id, btn){
   const items = id === LIKED_ID ? [
     { action: 'play', label: 'Play', icon: CTX_ICON_PLAY },
     { action: 'addqueue', label: 'Add to queue', icon: CTX_ICON_ADD_QUEUE },
+    EXPORT_MENU_ITEM,
   ] : id === SWELL_ID ? [
     { action: 'currents-more', label: currentsBusy === 'more' ? 'Adding more songs...' : 'Add more songs', icon: CTX_ICON_ADD_MORE },
     { action: 'currents-reset', label: currentsBusy === 'reset' ? 'Finding new picks...' : currentsRerollsLeft() ? 'New picks' : 'No more new picks today', icon: CTX_ICON_REFRESH, off: !currentsRerollsLeft() },
@@ -19036,6 +19429,7 @@ function openLibCtxMenu(id, btn){
     { action: 'art', label: 'Change art', icon: CTX_ICON_ART },
     { action: 'addqueue', label: 'Add to queue', icon: CTX_ICON_ADD_QUEUE },
     { action: 'duplicate', label: 'Duplicate', icon: CTX_ICON_DUPLICATE },
+    EXPORT_MENU_ITEM,
     { action: 'pin', label: pinned ? 'Unpin' : 'Pin to top', icon: CTX_ICON_PIN },
   ];
   if (id !== SWELL_ID && id !== BLEND_ID && id !== NP_ID && canFileUnder(pl)){
@@ -19357,6 +19751,7 @@ function openTrackCtxMenuFor(plId, trackIdx, anchorEl, opts){
     if (!isPodcastTrack(t)) items.push({ action: 'radio', label: 'Start a radio', icon: CTX_ICON_RADIO });   // #628
     if (!isPodcastTrack(t) && t.artist) items.push({ action: 'map', label: 'Music map', icon: CTX_ICON_MAP });   // #597
     if (opts && opts.isNow) items.push({ action: 'sleep', label: sleepTimer ? 'Sleep timer: ' + sleepTimerLabel() : 'Sleep timer', icon: CTX_ICON_SLEEP });
+    if (!isPodcastTrack(t)) items.push({ action: 'remixes', label: 'Remixes', icon: CTX_ICON_RADIO });   // #890
     items.push({ action: 'songpage', label: 'Song page', icon: CTX_ICON_ART });
     if (!isPodcastTrack(t) && (t.artist || isAlbumEntry(pl))) items.push({ action: 'album', label: 'Album', icon: CTX_ICON_ART });   // #807
     // A track has no canonical source link of its own (see
@@ -19445,6 +19840,7 @@ function handleTrackCtxAction(action, plId, trackIdx){
   else if (action === 'radio'){   // #628: one tap, no confirm. The playing song keeps playing and the radio follows it
     if (t && t.videoId){ const ct = currentTrack(); startRadio(t.title + ' Radio', [t], !!(ct && ct.videoId === t.videoId)); }
   }
+  else if (action === 'remixes'){ if (t) openRemixPicker(plId, trackIdx); }   // #890
   else if (action === 'map'){ if (t && t.artist) openMusicMap(t.artist); }
   else if (action === 'share'){ if (t) shareTrackAt(plId, trackIdx); }
   else if (action === 'songpage'){ if (t) openSongPage(t, plId, trackIdx); }
@@ -19523,6 +19919,7 @@ function handleLibCtxAction(action, id){
   else if (action === 'art') openChangeArtFlow(id, pl);
   else if (action === 'addqueue'){ const n = queueAddCollection(id); showToast(n ? 'Added ' + n + (n === 1 ? ' song' : ' songs') + ' to queue' : 'Nothing to add'); }
   else if (action === 'duplicate') duplicateLibraryPlaylist(id, pl);
+  else if (action.indexOf('export:') === 0) exportLibraryPlaylist(pl, action.slice(7));
   else if (action === 'pin'){ togglePin(id); renderLibrary(); showToast(isPinned(id) ? 'Pinned to top' : 'Unpinned'); }
   else if (action === 'share') sharePlaylistItem(pl);
   else if (action === 'copylink') copyPlaylistLink(pl);
@@ -19825,6 +20222,57 @@ function openTrackArtFlow(plId, trackIdx){
   openArtPicker('Change song art', resetLabel, albumHtml, apply, () => apply(undefined), trackArtSuggestions(t));
 }
 
+/* playlist-export:start */
+// #903: a playlist as a text list, a CSV file or an M3U file. Pure formatting only (scripts/test-playlist-export.js runs this block).
+// Titles and artists are external text, so each format escapes its own way.
+function plxClean(v){ return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+function plxCsvCell(v){
+  let t = plxClean(v);
+  if (/^[=+\-@]/.test(t)) t = "'" + t;   // a spreadsheet must not read a title as a formula
+  return '"' + t.replace(/"/g, '""') + '"';
+}
+function plxSongs(pl){ return ((pl && pl.tracks) || []).filter(t => t && plxClean(t.title)); }
+function plxSecs(t){ const d = Math.round(Number(t.duration || t.srcDuration) || 0); return d > 0 && d < 86400 ? d : -1; }
+function plxVideoUrl(t){ return typeof t.videoId === 'string' && /^[A-Za-z0-9_-]{11}$/.test(t.videoId) ? 'https://www.youtube.com/watch?v=' + t.videoId : ''; }
+function plxText(pl){
+  return plxSongs(pl).map(t => plxClean(t.artist) ? plxClean(t.artist) + ' - ' + plxClean(t.title) : plxClean(t.title)).join('\n') + '\n';
+}
+function plxCsv(pl){
+  const rows = ['"Title","Artist","Seconds"'];
+  plxSongs(pl).forEach(t => { const s = plxSecs(t); rows.push([plxCsvCell(t.title), plxCsvCell(t.artist), s > 0 ? String(s) : ''].join(',')); });
+  return rows.join('\r\n') + '\r\n';
+}
+function plxM3u(pl){
+  const out = ['#EXTM3U', '#PLAYLIST:' + plxClean(pl && pl.name)];
+  plxSongs(pl).forEach(t => {
+    const a = plxClean(t.artist);
+    out.push('#EXTINF:' + plxSecs(t) + ',' + (a ? a + ' - ' : '') + plxClean(t.title));
+    const u = plxVideoUrl(t); if (u) out.push(u);
+  });
+  return out.join('\n') + '\n';
+}
+function plxFileName(pl, ext){ return (plxClean(pl && pl.name).replace(/[\\/:*?"<>|]+/g, '').replace(/^\.+/, '').slice(0, 80).trim() || 'playlist') + '.' + ext; }
+/* playlist-export:end */
+function exportLibraryPlaylist(pl, kind){
+  const n = plxSongs(pl).length;
+  if (!n){ showToast('No songs to export'); return; }
+  const songs = n + (n === 1 ? ' song' : ' songs');
+  if (kind === 'txt'){
+    const text = plxText(pl);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast('Copied ' + songs)).catch(() => showToast("Couldn't copy the songs"));
+    else showToast("Couldn't copy the songs");
+    return;
+  }
+  const csv = kind === 'csv';
+  const blob = new Blob([csv ? '﻿' + plxCsv(pl) : plxM3u(pl)], { type: csv ? 'text/csv;charset=utf-8' : 'audio/x-mpegurl;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = plxFileName(pl, csv ? 'csv' : 'm3u');
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  showToast('Saved ' + songs);
+}
+
 function duplicateLibraryPlaylist(id, pl){
   const newId = 'custom-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const copy = { id: newId, type: 'custom', name: pl.name + ' copy', image: pl.image || null,
@@ -19873,12 +20321,15 @@ function vibeNormalizeShared(v){
 }
 // Phase 5: a shared song goes through the worker's /s page, which previews as EBBLESS (song art, title, artist) in chats and then
 // opens the app on the same link and position buildShareUrl would have. The worker caps and allowlists every value.
-function buildBrandedShareUrl(sourceLink, trackIndex, track){
+function buildBrandedShareUrl(sourceLink, trackIndex, track, extra){
   try {
     const params = new URLSearchParams({ import: sourceLink });
+    // extra: { k: kind, c: song/episode count, d: seconds, n: episode number } picks the preview wording (worker sharepage.js)
+    if (extra) for (const key of ['k', 'c', 'd', 'n']) if (extra[key]) params.set(key, String(extra[key]));
     if (trackIndex != null && trackIndex > 0) params.set('track', String(trackIndex));
     if (track && track.title) params.set('t', String(track.title).slice(0, 120));
-    if (track && track.artist) params.set('a', String(track.artist).slice(0, 120));
+    const who = track && (track.podcast && track.channel ? track.channel : track.artist);
+    if (who) params.set('a', String(who).slice(0, 120));
     if (track && typeof track.art === 'string' && /^https:\/\//.test(track.art)) params.set('i', track.art.slice(0, 500));
     return BACKEND + '/s?' + params.toString();
   } catch(e){ return buildShareUrl(sourceLink, trackIndex); }
@@ -19927,10 +20378,13 @@ function shareEbblessLink(shareData, opts){
 function sharePlaylistItem(pl){
   const link = canonicalLinkForPlaylist(pl);
   if (!link) return;
+  const ty = pl.type || '', tr = pl.tracks || [];
+  const k = ty === 'pod_show' ? 'show' : isArtistType(ty) ? 'artist' : /album$/.test(ty) ? 'album' : ty === 'yt_video' ? 'video' : /track$/.test(ty) ? 'song' : 'playlist';
+  const total = Math.round(tr.reduce((n, x) => n + (Number(x && x.duration) || 0), 0));
   shareEbblessLink({
     title: 'EBBLESS',
     text: 'Listen to "' + pl.name + '" on EBBLESS',
-    url: buildShareUrl(link)
+    url: buildBrandedShareUrl(link, 0, { title: pl.name, art: pl.image || (tr[0] && tr[0].art) }, { k, c: tr.length > 1 ? tr.length : 0, d: tr.length > 1 && total < 360000 ? total : 0 })
   });
 }
 
@@ -19951,7 +20405,7 @@ function shareTrackAt(plId, trackIdx){
   shareEbblessLink({
     title: 'EBBLESS',
     text: 'Listen to "' + t.title + '" by ' + t.artist + ' on EBBLESS',
-    url: buildBrandedShareUrl(link, trackIdx, t)
+    url: buildBrandedShareUrl(link, trackIdx, t, { k: t.podcast ? 'episode' : (pl.type === 'yt_video' ? 'video' : 'song'), d: (t.podcast || pl.type === 'yt_video') && t.duration < 360000 ? Math.round(t.duration) : 0 })
  }, { burst: true });
 }
 
@@ -22158,6 +22612,76 @@ function stageSearching(query){
     '<div class="flow-line indeterminate"><div class="fill"></div></div>';
 }
 
+/* SEARCH-SOURCE-TABS:BEGIN */
+// #891 / #890: one search, separate source tabs (All, SoundCloud, Live, Remixes) instead of mixed duplicates.
+// Tabs reuse the existing worker routes (/search raw, /sctracksearch); nothing new on the server. A tab loads
+// only when tapped (one or two calls, once per search), so a plain search costs exactly what it did before.
+const LIVE_TITLE_RE = /\b(live|session|sessions|concert|acoustic|unplugged|tiny desk|in studio|performance|performs|kexp|colors)\b/i;
+const REMIX_TITLE_RE = /\b(remix|rmx|bootleg|flip|rework|re-?edit|refix|vip mix|mashup)\b/i;
+function normSongKey(s){ return String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+// "Song (feat. X) - Original Mix" -> "Song"
+function remixBaseTitle(title){
+  return String(title || '').replace(/[\(\[][^\)\]]*[\)\]]/g, ' ').replace(/\s[-–—]\s.*$/, '').replace(/\b(feat|ft|featuring)\.?\s.*$/i, '').replace(/\s+/g, ' ').trim();
+}
+function remixMatches(c, base){
+  const t = c && c.title || '';
+  if (!REMIX_TITLE_RE.test(t)) return false;
+  const b = normSongKey(base);
+  return !b || normSongKey(t).includes(b);
+}
+// raw=true is YouTube Music's song list; raw=false also reaches plain videos (live sessions, remix uploads)
+async function searchYouTubeSongRows(q, n, raw){
+  const d = await searchYouTube(q, '', 0, n || 20, undefined, !!raw);
+  const list = (d.candidates && d.candidates.length) ? d.candidates : (d.videoId ? [{ videoId: d.videoId, title: d.title, channel: d.channel, duration: d.duration }] : []);
+  return favorMusicCandidates(list).map(c => Object.assign({ source: 'youtube', isSong: true }, c));
+}
+async function searchRemixSongs(title, artist){
+  const base = remixBaseTitle(title) || String(title || '').trim();
+  const q = [base, artist, 'remix'].filter(Boolean).join(' ').slice(0, 120);
+  const [yt, sc] = await Promise.allSettled([searchYouTubeSongRows(q, 24, false), searchSoundCloudTracks(q, 24)]);
+  if (yt.status === 'rejected' && sc.status === 'rejected') throw (yt.reason || sc.reason || new Error('search failed'));
+  const scRows = (sc.status === 'fulfilled' ? sc.value : []).map(c => Object.assign({ isSong: true }, c));
+  const seen = new Set();
+  return scRows.concat(yt.status === 'fulfilled' ? yt.value : [])
+    .filter(c => c && c.videoId && remixMatches(c, base) && !seen.has(c.videoId) && seen.add(c.videoId));
+}
+const SRC_TABS = [{ id: 'all', label: 'All' }, { id: 'soundcloud', label: 'SoundCloud' }, { id: 'live', label: 'Live' }, { id: 'remix', label: 'Remixes' }];
+async function loadSourceTab(tab, query){
+  if (tab === 'soundcloud') return (await searchSoundCloudTracks(query, 20)).map(c => Object.assign({ isSong: true }, c));
+  if (tab === 'live') return (await searchYouTubeSongRows(query + ' live session', 20, false)).filter(c => LIVE_TITLE_RE.test(c.title || ''));
+  if (tab === 'remix') return searchRemixSongs(query, '');
+  return [];
+}
+let srcTabState = { seq: 0, tab: 'all', lists: {} };
+// a remix list for one song, opened from the song menu; tapping a row plays it (with Undo, like search)
+function openRemixPicker(plId, trackIdx){
+  const pl = playlistById(plId) || getCachedPlaylist(plId);
+  const t = pl && pl.tracks[trackIdx];
+  if (!t) return;
+  openImportOverlay();
+  const label = t.title + (t.artist ? ' - ' + t.artist : '');
+  const token = String(++remixPickerToken);
+  importStage.innerHTML =
+    '<div id="remixSearching" data-token="' + token + '"><div class="step">Finding remixes of &ldquo;' + escapeHtml(label) + '&rdquo;&hellip;</div>' +
+    '<div class="flow-line indeterminate"><div class="fill"></div></div></div>';
+  searchRemixSongs(t.title, t.artist).then(list => {
+    const el = $('remixSearching');
+    if (!el || el.dataset.token !== token) return;
+    if (!list.length){
+      importStage.innerHTML = '<div class="step">No remixes found for &ldquo;' + escapeHtml(label) + '&rdquo;</div><button class="btn-ghost" id="remixBackBtn" style="width:100%">Back</button>';
+      $('remixBackBtn').addEventListener('click', closeImportOverlay);
+      return;
+    }
+    stageSearchResults(list, 'Remixes of ' + label, 0);
+  }).catch(e => {
+    const el = $('remixSearching');
+    if (!el || el.dataset.token !== token) return;
+    stageError(plainError(e), () => openRemixPicker(plId, trackIdx), 'Couldn’t search for remixes.');
+  });
+}
+let remixPickerToken = 0;
+/* SEARCH-SOURCE-TABS:END */
+
 const SEARCH_SOURCE_LABEL = { soundcloud: 'SoundCloud', applemusic: 'Apple Music', youtube: 'YouTube' };
 // One row of the .search-results list - shared by stageSearchResults and
 // the per-track "Refresh link" picker (openRefreshLinkPicker), so both
@@ -22207,7 +22731,13 @@ function stageSearchResults(results, query, seq){
     $('searchBackBtn').addEventListener('click', closeImportOverlay);
     return;
   }
-  const rows = results.map((r, i) => {
+  // #891: source tabs appear once there are song rows; a picked tab swaps the list (loaded on first tap)
+  if (srcTabState.seq !== (seq || 0)) srcTabState = { seq: seq || 0, tab: 'all', lists: {} };
+  const hasSongs = results.some(r => r.isSong) || srcTabState.tab !== 'all';
+  const shownList = (srcTabState.tab !== 'all' && srcTabState.lists[srcTabState.tab]) || results;
+  const tabsHtml = (hasSongs && seq) ? '<div class="src-tabs" role="tablist" aria-label="Source">' + SRC_TABS.map(t =>
+    '<button type="button" role="tab" class="src-tab' + (t.id === srcTabState.tab ? ' is-active' : '') + '" data-tab="' + t.id + '" aria-selected="' + (t.id === srcTabState.tab) + '">' + t.label + '</button>').join('') + '</div>' : '';
+  const rows = shownList.map((r, i) => {
     // Artist profile row (searchArtistProfile): round photo, "Artist" label.
     if (r.isArtist) return searchPickRowHtml(i, r.image, r.name, 'Artist', 'artist');
     // Song row (searchSongCandidates): one exact source, plays on one tap.
@@ -22223,12 +22753,24 @@ function stageSearchResults(results, query, seq){
   }).join('');
   importStage.innerHTML =
     '<button type="button" class="pick-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.4 5L5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z"/></svg></button>' +
-    '<div class="step"' + seqAttr + '>Results for &ldquo;' + escapeHtml(query) + '&rdquo;</div>' +
-    '<div class="search-results">' + rows + '</div>' +
+    '<div class="step"' + seqAttr + '>Results for &ldquo;' + escapeHtml(query) + '&rdquo;</div>' + tabsHtml +
+    '<div class="search-results">' + (rows || '<div class="msg" style="color:var(--faint-2);font-size:13px;padding:14px 4px">Nothing found here. Try another tab.</div>') + '</div>' +
     '<button class="btn-ghost" id="searchBackBtn" style="width:100%">Cancel</button>';
+  importStage.querySelectorAll('.src-tab').forEach(b => b.addEventListener('click', async () => {
+    const tab = b.dataset.tab, st = srcTabState;
+    if (tab === st.tab) return;
+    st.tab = tab;
+    if (tab !== 'all' && !st.lists[tab]){
+      importStage.querySelectorAll('.src-tab').forEach(x => x.classList.toggle('is-active', x === b));
+      importStage.querySelector('.search-results').innerHTML = '<div class="msg" style="color:var(--faint-2);font-size:13px;padding:14px 4px">Looking&hellip;</div>';
+      try{ st.lists[tab] = await loadSourceTab(tab, query); }catch(e){ st.lists[tab] = []; }
+      if (srcTabState !== st || st.tab !== tab || !importStage.contains(b)) return;   // user moved on
+    }
+    stageSearchResults(results, query, seq);
+  }));
   importStage.querySelectorAll('.search-pick').forEach(btn => {
     btn.addEventListener('click', () => {
-      const r = results[parseInt(btn.dataset.i, 10)];
+      const r = shownList[parseInt(btn.dataset.i, 10)];
       if (!r) return;
       // An artist pick opens the same artist window as tapping the name in
       // the player (#504), not an import that can fail offline-looking (#505).
@@ -23382,6 +23924,7 @@ function initLinkPrompt(){
 let nativeLinkPending = null, nativeLinkReady = false;
 window.__ebbOpenLink = function(u){
   if (!nativeLinkAllowed(u)) return false;
+  showLinkArrival(u);
   if (!nativeLinkReady){ nativeLinkPending = u; return true; }
   submitSharedLink(u);
   return true;
@@ -23391,6 +23934,43 @@ function applyNativeLink(){
   const u = nativeLinkPending;
   nativeLinkPending = null;
   if (u) submitSharedLink(u);
+}
+
+// Branded arrival: a link that lands here shows EBBLESS (mark plus "Playing from Apple Music in EBBLESS") for a moment
+// while the song is matched, then fades to the player. Opacity only; hidden means visibility:hidden, so nothing runs.
+let linkArrivalTimer = 0;
+function linkArrivalSource(u){
+  let h = '';
+  try { h = new URL(u).hostname.toLowerCase(); } catch(e){ return ''; }
+  if (h === 'open.spotify.com') return 'Spotify';
+  if (h === 'music.apple.com') return 'Apple Music';
+  if (h === 'music.youtube.com') return 'YouTube Music';
+  if (h === 'youtu.be' || h.endsWith('youtube.com')) return 'YouTube';
+  if (h.endsWith('soundcloud.com')) return 'SoundCloud';
+  return '';
+}
+function hideLinkArrival(){
+  clearTimeout(linkArrivalTimer);
+  const el = document.getElementById('linkArrival');
+  if (el) el.classList.remove('on');
+}
+function showLinkArrival(u){
+  const src = linkArrivalSource(u);
+  if (!src) return;
+  let el = document.getElementById('linkArrival');
+  if (!el){
+    el = document.createElement('div');
+    el.id = 'linkArrival'; el.className = 'link-arrival'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+    const img = document.createElement('img'); img.src = 'brand/assets/wordmark-white.png'; img.alt = 'EBBLESS';
+    const line = document.createElement('div'); line.className = 'la-line';
+    el.appendChild(img); el.appendChild(line);
+    el.addEventListener('click', hideLinkArrival);
+    document.body.appendChild(el);
+  }
+  el.querySelector('.la-line').textContent = 'Playing from ' + src + ' in EBBLESS';
+  el.classList.add('on');
+  clearTimeout(linkArrivalTimer);
+  linkArrivalTimer = setTimeout(hideLinkArrival, 2600);
 }
 
 // Beta signup playlist (Geethub #446): the link a tester put in the signup
@@ -23579,8 +24159,8 @@ function stGenreArt(term){
 // made-for-you move up, and sections with nothing to show are left out by the caller.
 function homeSectionOrder(returning){
   return returning
-    ? ['recent', 'artists', 'albums', 'playlists', 'songs', 'genres', 'madeFor', 'vibe', 'add', 'map']
-    : ['add', 'madeFor', 'vibe', 'map'];
+    ? ['recent', 'radio', 'artists', 'albums', 'playlists', 'songs', 'genres', 'madeFor', 'vibe', 'add', 'map']
+    : ['radio', 'add', 'madeFor', 'vibe', 'map'];
 }
 /* home-order:end */
 // #724 Home, now also the search page: what you play most, made-for-you, ways to add songs, and discovery. Songs and playlists/albums are ranked by
@@ -23702,6 +24282,14 @@ function renderHome(){
     vibe(){ renderHomeVibe(cur, mk); },
     // #761: every way to get songs in lives here (Add songs block; its own page is one tap away)
     add(){ renderAddSongsBlock(cur, mk, returning); },
+    // Radio: live stations from around the world, one tap to the map and stations
+    radio(){
+      const b = mk('button', 'hm-radio'); b.type = 'button'; b.id = 'homeRadioBtn';
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M7 8l10-5"/><circle cx="16" cy="14" r="2.6"/><path d="M6.5 12.5h4M6.5 15.5h4"/></svg>';
+      const tx = mk('div'); tx.appendChild(mk('b', '', 'Radio')); tx.appendChild(mk('span', '', 'Live stations from around the world. Open the map, tune in.')); b.appendChild(tx);
+      b.addEventListener('click', () => openBrowsePage('radio'));
+      const sec = mk('section', 'hm-sec'); sec.appendChild(b); cur.appendChild(sec);
+    },
     // music map, started from the playing artist, or your top artist
     map(){
       const nowT = currentTrack(), nowArtist = nowT && nowT.artist && splitArtistNames(nowT.artist)[0];   // #763: the playing artist first
@@ -23790,10 +24378,9 @@ function renderHomeVibe(body, mk){
    instant and costs no AI, no server work and no limits. Only the language
    in use is downloaded, then kept on this device (LS_UI_STRINGS) so it
    works offline and opens without a flash of English.
-   Which one: a choice made in Settings > Language wins; otherwise the
-   phone's own language when it's one of these (its first preference, so an
-   English phone stays English). In India with an English phone, Home shows
-   a one-tap हिन्दी में देखें instead of switching on its own.
+   Which one: a choice made in Settings > Language; otherwise English (#871:
+   no language switches on by itself, whatever the phone is set to). In
+   India, Home shows a one-tap हिन्दी में देखें.
    It covers the main screens: navigation, Home and its vibe box, Search,
    the empty player, the vibe results card, Library's filters and the
    Settings list; anything not in a table stays English. Text a screen sets
@@ -23814,18 +24401,10 @@ var UI_LANG_ROOTS = ['#bottom-nav', '#topnav', '#view-home', '#trackMeta', '#lib
 var UI_ATTRS = ['placeholder', 'aria-label', 'title'];
 var uiStrings = null;                       // English text -> translation, null while English
 var uiAttrSet = new WeakMap();              // element -> { attr: { en, set } }
-function uiLangFromDevice(){
-  try {
-    const first = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
-    if (/^zh/.test(first)) return /-(tw|hk|mo|hant)/.test(first) ? 'zh-TW' : 'zh-CN';
-    const base = first.slice(0, 2);
-    return UI_LANGS[base] ? base : 'en';
-  } catch(e){ return 'en'; }
-}
 function uiLang(){
   const v = LS_UI_LANG && lsGet(LS_UI_LANG, null);
   if (v === 'en' || (v && UI_LANGS && UI_LANGS[v])) return v;
-  return UI_LANGS ? uiLangFromDevice() : 'en';
+  return 'en';   // #871: English until the listener picks another language (was: the phone's own language)
 }
 function uiT(en){ return uiStrings && uiStrings[en] ? uiStrings[en] : en; }   // safe before the tables' lines run
 function uiF(en, vars){ let s = uiT(en); Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(String(vars[k])); }); return s; }
@@ -26914,7 +27493,6 @@ function openYtPanel(){
   closeArtStyleMenu();
   ytOn = true;
   ytPanelBtn.classList.add('is-active');
-  setTimeout(noteLook, 0);
   $('visualTabs').classList.add('yt-on');
   ytPanelBtn.setAttribute('aria-pressed', 'true');
   ytPanelSync();
@@ -26925,7 +27503,6 @@ function closeYtPanel(auto){
   if (!ytPanelOpen()) return;
   ytOn = false;
   ytPanelBtn.classList.remove('is-active');
-  setTimeout(noteLook, 0);
   $('visualTabs').classList.remove('yt-on');
   ytPanelBtn.setAttribute('aria-pressed', 'false');
   clearInterval(ytPanelTimer);
@@ -26991,6 +27568,66 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 594, date: '2026-12-14', items: [
+    'Radio: a station page now shows its art across the whole top section instead of a small square.',
+    'Radio map: a dice button plays a random station from anywhere, and a Near me button finds stations around you (it only asks for your location when you tap it).',
+  ] },
+  { version: 593, date: '2026-12-14', items: [
+    'fLUX: closing it no longer leaves the default song art darker. The art now goes straight back to full brightness every way you leave fLUX.',
+    'fLUX: Rotate and Rainbow buttons, same as cymatics. Rotate turns the picture steadily (about one turn in 45 seconds at 1x). Rainbow shifts the colors of the whole view around the color wheel. Both share cymatics\' on/off state and speed, and are remembered.',
+  ] },
+  { version: 592, date: '2026-12-13', items: [
+    'Home pages: a strip of chips at the top of Add songs, Genre, Region, Vibe, Radio, Import and Music map jumps to any of the others in one tap. Back still returns to Home. Back on Import also closes it now instead of leaving it over the player.',
+    'Footer: the footer nav and the footer player now work from every Home page, including a radio station page, Import and Music map. Tapping Player or the footer player closes the page and returns to the player, and the footer player stays visible while those pages are open.',
+    'Look: the big colourful buttons (Import, Genre, Region, Vibe, Music map and the browse cards) now sit on liquid marbling art, tinted in each button\'s own colour. The "What\'s the vibe?" box, the Radio button on Home, the genre map, the country buttons under each region and, very faintly, the link list the Video tab opens get it too.',
+  ] },
+  { version: 591, date: '2026-12-13', items: [
+    'Keyboard: the Z key is gone. It went back to the previous look, which turned out to be more confusing than useful. Keys 1 to 5 still switch looks.',
+  ] },
+  { version: 590, date: '2026-12-13', items: [
+    'Keyboard: when pressing 5 brings up the list of links for a song with no video yet, pressing 5, H or Esc closes it and takes you back to the player.',
+  ] },
+  { version: 589, date: '2026-12-12', items: [
+    'Browse by region now goes from big to small: pick Africa, North America, Latin America & Caribbean, Asia, Europe, the Middle East or Oceania, then a country (more than 50 places in all), or tap All of that part of the world. Scenes (cities like Atlanta, Lagos, London and Seoul) are an extra shortcut, never the only way in. The search box finds any country or city.',
+    'Radio is its own page now, with the live station map, a Live radio banner and Radio stations lists. Browse by region goes back to a plain list of regions for artists.',
+    'Radio now has its own tile near the top of Home: one tap opens the radio map and stations.',
+    'Radio: the stations you save follow you to your other devices when you are signed in, and removing one removes it everywhere.',
+    'Radio: a station page says "Looking for stations near here" and loads that area when it has none to show yet.',
+    'Radio map search: typing only searches the map\'s own list of regions. Towns, zip codes and station names are looked up when you press Enter.',
+  ] },
+  { version: 588, date: '2026-12-12', items: [
+    'Sharing: a link to a song, album, playlist, podcast, episode, artist or video now previews in chats with the title in bold, a detail line (counts, and the length of playlists and episodes), "Listen to this ... on EBBLESS", the Patreon line and ebbless.space.',
+  ] },
+  { version: 587, date: '2026-12-12', items: [
+    'Radio: station rows in lists are back to normal size, with the station name filling the row and small play and save buttons on the right.',
+  ] },
+  { version: 586, date: '2026-12-12', items: [
+    'Radio map: a dice button tunes to a random station anywhere and flies the map there. A target button drops the pin where you are (it asks your device for its location only when you press it).',
+    'Open a music link in the app and EBBLESS greets you first: the logo and "Playing from Apple Music in EBBLESS" while the song is found.',
+    'Songs you share now preview as EBBLESS in chats, with the song\'s art, title and artist, and open straight in the app.',
+  ] },
+  { version: 585, date: '2026-12-11', items: [
+    'DJ markers: press D (or turn it on in Settings), then 1 to 9 drops a marker on the progress bar or jumps to it. Shift+1 to 9 clears one. The DJ button no longer sits in the player.',
+    '8D audio: turn it on in Settings and songs you uploaded circle around your head. Use headphones. YouTube and SoundCloud songs play in their own players, so they can\'t be changed and sound as usual.',
+    'Radio map: a country in the search results shows its flag.',
+    'Search now has tabs: All, SoundCloud, Live and Remixes, so an artist\'s songs from each place stay apart instead of mixing together.',
+    'Remixes: open a song\'s menu and tap Remixes to see remixes of it from SoundCloud and YouTube. Tap one to play it.',
+  ] },
+  { version: 583, date: '2026-12-11', items: [
+    'fLUX now has the same Hold (I) and speed buttons as cymatics, and the speed you pick is shared between them.',
+    'Pressing 4 while a video is up over Lyrics now shows Lyrics instead of dropping to the record.',
+    'Export a playlist: open its menu, tap Export songs, then copy it as text or save a CSV or M3U file to bring it into another app.',
+    'Browse by vibe: the picks list and the heart now show plain words and numbers, with no emojis.',
+  ] },
+  { version: 582, date: '2026-12-11', items: [
+    'Fullscreen on desktop: lyrics now sit on the left with no grey box behind them. Open the queue with Q and it replaces the song line on the right.',
+    'Lyrics without timing no longer fight you when you scroll them by hand. They wait a few seconds, then carry on.',
+    'On phones, the queue now slides in from the right like the other windows, instead of rising from the bottom. Swipe right on its top bar to close it.',
+    'On phones, a long song title now gets the full width of the time numbers to scroll in.',
+    'English is the only language on by default: the app no longer switches to your phone\'s language by itself. Pick another under Language in Settings.',
+    'Reduced motion now gives you the plain system cursor and shows it in Settings, where you can still pick a different one.',
+    'The cassette lost its red star mark, and on the splash page the tier name now fades in after EBBLESS.',
+  ] },
   { version: 581, date: '2026-11-23', items: [
     'New here? After Enter you land on Home with a Start here tile. Tap it and a song starts. Nothing plays until you tap.',
     'The first checklist step now says Play this song.',
@@ -28668,6 +29305,19 @@ crossfadeBtn.addEventListener('click', () => {
   lsSet(LS_CROSSFADE, crossfadePrefs);
   renderCrossfadeUI();
 });
+const fx8dBtn = $('fx8dBtn');
+function renderFx8dUI(){ fx8dBtn.setAttribute('aria-checked', String(!!fx8dOn)); fx8dBtn.classList.toggle('is-active', fx8dOn); }
+fx8dBtn.addEventListener('click', () => {
+  fx8dOn = !fx8dOn;
+  lsSet(LS_FX8D, fx8dOn);
+  renderFx8dUI();
+  fx8dApply();
+  if (fx8dOn){
+    const ad = activeDeck();
+    if (!(ad && ad.kind === 'au' && isLocalVideoId(ad.videoId))) showToast('8D is on. It works on songs you uploaded.');
+  }
+});
+renderFx8dUI();
 const levelBtn = $('levelBtn');
 function renderLevelUI(){
   levelBtn.setAttribute('aria-checked', String(!!levelOn));
@@ -32908,7 +33558,8 @@ setInterval(() => {
 
 /* mobile: swipe down on a sheet's drag handle to dismiss it (used by both
    the queue panel and the library playlist panel) */
-function attachSwipeToDismiss(panelEl, closeFn){
+function attachSwipeToDismiss(panelEl, closeFn, sidewaysOnPhone){
+  const isSideways = () => !!sidewaysOnPhone && window.matchMedia('(max-width:859.98px)').matches;
   // #538: a downward swipe from anywhere in the sheet closes it: the grab
   // handle and header always, the list only while scrolled to the top (so
   // normal scrolling and track drag/reorder keep working).
@@ -32918,12 +33569,23 @@ function attachSwipeToDismiss(panelEl, closeFn){
     const t = e.target;
     if (t.closest && t.closest('input,textarea,select,[draggable="true"],.drag-handle,.q-drag')) return;
     const inScroll = scrollEl && scrollEl.contains(t);
+    if (isSideways() && inScroll) return;   // #885: rows own sideways swipes (trash/share); a swipe right from the handle or header closes
     if (inScroll && scrollEl.scrollTop > 0) return;
     startY = e.touches[0].clientY; startX = e.touches[0].clientX; dragging = false;
   }
   function move(e){
     if (startY === null) return;
     const dy = e.touches[0].clientY - startY, dx = e.touches[0].clientX - startX;
+    if (isSideways()){
+      if (!dragging){
+        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)){ startY = null; return; }
+        if (dx < 12) return;
+        dragging = true;
+        panelEl.style.transition = 'none';
+      }
+      if (dx > 0) panelEl.style.transform = 'translateX(' + dx + 'px)';
+      return;
+    }
     if (!dragging){
       if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)){ startY = null; return; }
       if (dy < -8){ startY = null; return; }
@@ -32936,18 +33598,19 @@ function attachSwipeToDismiss(panelEl, closeFn){
   function up(e){
     if (startY === null) return;
     const dy = (e.changedTouches ? e.changedTouches[0].clientY : startY) - startY;
+    const dxEnd = (e.changedTouches ? e.changedTouches[0].clientX : startX) - startX;
     const was = dragging;
     startY = null; dragging = false;
     panelEl.style.transition = '';
     panelEl.style.transform = '';
-    if (was && dy > 90) closeFn();
+    if (was && (isSideways() ? dxEnd > 90 : dy > 90)) closeFn();
   }
   panelEl.addEventListener('touchstart', down, {passive:true});
   panelEl.addEventListener('touchmove', move, {passive:true});
   panelEl.addEventListener('touchend', up);
   panelEl.addEventListener('touchcancel', up);
 }
-attachSwipeToDismiss(queuePanel, closeQueuePanel);
+attachSwipeToDismiss(queuePanel, closeQueuePanel, true);
 
 /* =========================================================================
    YOUTUBE PLAYBACK — dual deck, gapless (optional crossfade)
@@ -34044,32 +34707,37 @@ function createAudioDeckPlayer(deck, videoId){
   // element created muted below is never unmuted (Geethub #333).
   deck.confirmed = false;
   const myGen = ++deck.gen;
-  if (!deck.audioEl){
-    deck.audioEl = new Audio();
-    deck.audioEl.preload = 'auto';
-    deck.audioEl.setAttribute('playsinline', '');
-    deck.audioEl.setAttribute('x-webkit-airplay', 'allow');
-    castWatchAirPlay(deck.audioEl);
-  }
-  const el = deck.audioEl;
+  const makeEl = () => {
+    const e = new Audio();
+    e.preload = 'auto';
+    e.setAttribute('playsinline', '');
+    e.setAttribute('x-webkit-airplay', 'allow');
+    castWatchAirPlay(e);
+    return e;
+  };
+  if (!deck.audioEl) deck.audioEl = makeEl();
+  let el = deck.audioEl;
   let auState = -1, loadSeq = 0, ownPause = false;
   const emit = (s) => { auState = s; if (deck.gen === myGen) onDeckStateChange(deck, { data: s }); };
-  el.onplaying = () => { ownPause = false; emit(YT.PlayerState.PLAYING); };
-  el.onpause = () => {
-    const own = ownPause; ownPause = false;
-    if (el.ended) return;
-    emit(YT.PlayerState.PAUSED);
-    // #755: a pause the page didn't ask for while hidden is the phone's (a call, another app's audio): coming back
-    // must not undo it. Not iOS, which holds media on lock and counts on that resume.
-    if (!own && document.hidden && !isIOS && deck.gen === myGen && deck === activeDeck()) noteHiddenPlayIntent(false);
+  const bindEl = (e) => {
+    e.onplaying = () => { ownPause = false; emit(YT.PlayerState.PLAYING); };
+    e.onpause = () => {
+      const own = ownPause; ownPause = false;
+      if (e.ended) return;
+      emit(YT.PlayerState.PAUSED);
+      // #755: a pause the page didn't ask for while hidden is the phone's (a call, another app's audio): coming back
+      // must not undo it. Not iOS, which holds media on lock and counts on that resume.
+      if (!own && document.hidden && !isIOS && deck.gen === myGen && deck === activeDeck()) noteHiddenPlayIntent(false);
+    };
+    e.onended = () => emit(YT.PlayerState.ENDED);
+    e.onerror = () => {
+      if (deck.gen !== myGen || deck !== activeDeck() || deck.kind !== 'au') return;
+      statsPlayError();
+      showToast(isLocalVideoId(deck.videoId) || isAudiusVideoId(deck.videoId) ? "Couldn't play this song - skipping." : "Couldn't play this episode - skipping.");
+      playNext(true);
+    };
   };
-  el.onended = () => emit(YT.PlayerState.ENDED);
-  el.onerror = () => {
-    if (deck.gen !== myGen || deck !== activeDeck() || deck.kind !== 'au') return;
-    statsPlayError();
-    showToast(isLocalVideoId(deck.videoId) || isAudiusVideoId(deck.videoId) ? "Couldn't play this song - skipping." : "Couldn't play this episode - skipping.");
-    playNext(true);
-  };
+  bindEl(el);
   deck.player = {
     playVideo(){ const p = el.play(); if (p && p.catch) p.catch(() => { if (deck === activeDeck()) setPlayingUI(false); }); },
     pauseVideo(){ ownPause = true; el.pause(); },
@@ -34088,6 +34756,15 @@ function createAudioDeckPlayer(deck, videoId){
       const mySeq = ++loadSeq;
       auState = -1;
       ownPause = true;   // a new src pauses a playing element
+      // #873: an element routed through Web Audio (8D) stays routed for good, and goes silent on a cross-origin file
+      // (podcast, Audius). Hand anything that is not an uploaded song a fresh, untouched element.
+      if (el._fx8 && !isLocalVideoId(v)){
+        const old = el, muted = old.muted, vol = old.volume;
+        old.onplaying = old.onpause = old.onended = old.onerror = old.oncanplay = null;
+        try { old.pause(); } catch(e){}
+        fx8d.tapped.delete(old);
+        el = deck.audioEl = makeEl(); bindEl(el); el.muted = muted; el.volume = vol;
+      }
       el.oncanplay = () => {
         el.oncanplay = null;
         if (deck.gen !== myGen || mySeq !== loadSeq) return;
@@ -34102,8 +34779,11 @@ function createAudioDeckPlayer(deck, videoId){
             if (deck === activeDeck()){ showToast('That song is on your other device - skipping.'); playNext(true); }
             return;
           }
-          el.src = url;
-          el.load();
+          fx8dTap(el).then(() => {
+            if (deck.gen !== myGen || mySeq !== loadSeq) return;
+            el.src = url;
+            el.load();
+          });
         });
         return;
       }
@@ -35184,6 +35864,7 @@ function vizSetSpeed(v){
   vizSpeed = v;
   lsSet(LS_VIZ_SPEED, v);
   vizSpeedBtn.textContent = v + 'x';
+  const ms = document.getElementById('milkSpeedBtn'); if (ms) ms.textContent = v + 'x';   // #861
 }
 vizSetSpeed(vizSpeed);
 
@@ -35197,6 +35878,9 @@ function vizSetRotate(on){
   lsSet(LS_VIZ_ROTATE, vizRotateOn);
   vizRotateBtn.classList.toggle('is-active', vizRotateOn);
   vizRotateBtn.setAttribute('aria-pressed', vizRotateOn ? 'true' : 'false');
+  const mb = document.getElementById('milkRotateBtn');   // #861: fLUX shares this state
+  if (mb){ mb.classList.toggle('is-active', vizRotateOn); mb.setAttribute('aria-pressed', vizRotateOn ? 'true' : 'false'); }
+  if (typeof milkApplyLook === 'function') milkApplyLook();
 }
 vizSetRotate(vizRotateOn);
 /* #772/#773: the sand is the UI color (same one as the accent everywhere else); Rainbow mode cycles its hue slowly instead */
@@ -35206,6 +35890,9 @@ function vizSetRainbow(on){
   lsSet(LS_VIZ_RAINBOW, vizRainbowOn);
   vizRainbowBtn.classList.toggle('is-active', vizRainbowOn);
   vizRainbowBtn.setAttribute('aria-pressed', vizRainbowOn ? 'true' : 'false');
+  const mb = document.getElementById('milkRainbowBtn');   // #861: fLUX shares this state
+  if (mb){ mb.classList.toggle('is-active', vizRainbowOn); mb.setAttribute('aria-pressed', vizRainbowOn ? 'true' : 'false'); }
+  if (typeof milkApplyLook === 'function') milkApplyLook();
 }
 vizSetRainbow(vizRainbowOn);
 function vizSandColor(){
@@ -36098,7 +36785,7 @@ $('milkPanel').addEventListener('change', (e) => {
 
 /* ---------- size: auto resolution ---------- */
 function milkApplySize(){
-  if (!milk.viz) return;
+  if (!milk.viz || !milk.open) return;
   const dpr = window.devicePixelRatio || 1;
   const cw = milkCanvas.clientWidth || window.innerWidth, ch = milkCanvas.clientHeight || window.innerHeight;
   // The canvas' own device pixels are the ceiling: never upscale past the screen. 4K is the hard cap.
@@ -36139,15 +36826,40 @@ function milkFrame(now){
   if (vizPlaying) milkAutoRes(dt, now);
   if (now - (milk.songCheckAt || 0) > 1000){ milk.songCheckAt = now; milkWatchSong(); }
   const beat = milkSignalFrame(now);
-  try { milk.viz.render({ audioLevels: { timeByteArray: milkSig.td, timeByteArrayL: milkSig.tdL, timeByteArrayR: milkSig.tdR }, elapsedTime: Math.min(dt, 100) / 1000 }); }
+  milkLookFrame(dt, now);
+  try { milk.viz.render({ audioLevels: { timeByteArray: milkSig.td, timeByteArrayL: milkSig.tdL, timeByteArrayR: milkSig.tdR }, elapsedTime: Math.min(dt, 100) / 1000 * vizSpeed }); }   // #861: same speed as cymatics
   catch (e){ milkNext(); return; }
   // Beat cuts: change look on a downbeat once enough bars have gone by. Real
   // audio only gives onsets, so it counts those, with a time fallback.
-  if (!milkPrefs.every || !vizPlaying) return;
+  if (!milkPrefs.every || !vizPlaying || milk.hold) return;   // #861: hold keeps this look
   if (beat) milk.beatsSinceCut++;
   const bars = milkPrefs.every, beatsDue = bars * 4;
   const timeDue = now - milk.lastCutAt > bars * 4 * (60000 / (milkSig.bpm || 118)) * 1.5;
   if ((milk.beatsSinceCut >= beatsDue && (beat === 2 || (beat && milkSig.kind !== 'beat'))) || timeDue) milkNext();
+}
+/* #861: Rotate and Rainbow share cymatics' state (vizRotateOn / vizRainbowOn, same saved settings). Both only move a transform. */
+let milkAngle = 0, milkHue = -1;
+const MILK_ROTATE_MS_PER_TURN = 45000, MILK_RAINBOW_MS_PER_CYCLE = 30000;   // at 1x; both scale with the speed button
+function milkApplyLook(){
+  try {   // also runs at page load, before the fLUX variables below exist
+    // Rotate off just stops: the canvas keeps its last transform (clearing it spun the picture back to 0 and showed the corners)
+    milkHue = -1;
+    if (!vizRainbowOn) milkCanvas.style.removeProperty('filter');
+  } catch (e){}
+}
+function milkLookFrame(dt, now){
+  if (vizRotateOn){
+    milkAngle += Math.min(dt, 100) * vizSpeed / MILK_ROTATE_MS_PER_TURN * Math.PI * 2;   // keeps counting up, and a long frame gap (hidden tab, hitch) never turns into one big spin
+    const a = milkAngle % (Math.PI * 2), w = milkCanvas.clientWidth || 1, h = milkCanvas.clientHeight || 1, c = Math.abs(Math.cos(a)), sn = Math.abs(Math.sin(a));
+    const k = Math.max((w * c + h * sn) / w, (w * sn + h * c) / h) * 1.01;   // just enough zoom that the corners stay covered
+    milkCanvas.style.setProperty('transition', 'none', 'important');         // beats the open-zoom transition
+    milkCanvas.style.setProperty('transform', 'rotate(' + a.toFixed(4) + 'rad) scale(' + k.toFixed(4) + ')', 'important');
+  }
+  if (vizRainbowOn){
+    // Whole-picture hue shift on the one fLUX canvas. Only re-set when the 4-degree step changes, and only while fLUX is drawing.
+    const deg = Math.floor((now * vizSpeed / MILK_RAINBOW_MS_PER_CYCLE * 360) % 360 / 4) * 4;
+    if (deg !== milkHue){ milkHue = deg; milkCanvas.style.filter = 'saturate(1.5) hue-rotate(' + deg + 'deg)'; }
+  }
 }
 function milkStartLoop(){
   if (!milk.raf && milk.open && !document.hidden && milk.viz){ milk.lastT = 0; milk.raf = requestAnimationFrame(milkFrame); }
@@ -36171,6 +36883,7 @@ function milkCreateViz(){
     milkBindCanvas(c);
   }
   milk.glUsed = true;
+  milkApplyLook();
   // No AudioContext: every frame's samples come in through render({ audioLevels }).
   milk.viz = bc.createVisualizer(null, milkCanvas, {
     width: 64, height: 48, pixelRatio: 1, textureRatio: 1,
@@ -36214,7 +36927,6 @@ async function openMilk(inline = true){
   try { if (ytPanelOpen()) closeYtPanel(); closeArtStyleMenu(); if (visualMode !== 'art') setVisualMode('art'); } catch(e){}
   milk.open = true;
   milkSetInline(inline);
-  setTimeout(noteLook, 0);
   milk.openedAt = performance.now();
   clearTimeout(milk.closeTimer);
   milkLayer.classList.add('is-open', 'milk-dim');
@@ -36262,13 +36974,13 @@ function closeMilkNow(){
   if (!milk.open) return;
   milk.open = false;
   fluxTasteStop();
-  setTimeout(noteLook, 0);
   clearTimeout(milkCardTimer); $('milkCard').classList.remove('is-on');
   milkStopLoop();
   if (document.fullscreenElement === milkLayer) document.exitFullscreen().catch(() => {});
   milkLayer.classList.remove('milk-live', 'milk-dim');
-  if (milkReduced.matches){ clearTimeout(milk.closeTimer); milk.closeTimer = setTimeout(() => milkLayer.classList.remove('is-open'), 500); }
-  else milkLayer.classList.remove('is-open');
+  // #902/#879: a closed layer must leave the art box, or `.artwork-wrap:has(> #milkLayer.milk-inline)` keeps the cover at .4 opacity for good
+  if (milkReduced.matches){ clearTimeout(milk.closeTimer); milk.closeTimer = setTimeout(() => { milkLayer.classList.remove('is-open'); if (!milk.open) milkSetInline(false); }, 500); }
+  else { milkLayer.classList.remove('is-open'); milkSetInline(false); }
   milkLayer.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('milk-open');
   milk.fromTab = false;
@@ -36311,6 +37023,18 @@ $('milkCloseBtn').addEventListener('click', closeMilk);
 $('milkNextBtn').addEventListener('click', () => milkNext());
 $('milkPrevBtn').addEventListener('click', () => milkPrev());
 $('milkFavBtn').addEventListener('click', milkToggleFav);
+// #861: fLUX gets cymatics' hold (I) and speed controls; speed is the same shared setting
+function milkToggleHold(){
+  milk.hold = !milk.hold;
+  $('milkHoldBtn').classList.toggle('is-active', milk.hold);
+  $('milkHoldBtn').setAttribute('aria-pressed', String(milk.hold));
+  milk.beatsSinceCut = 0; milk.lastCutAt = performance.now();
+  showToast(milk.hold ? 'Holding this look' : 'Looks change again');
+}
+$('milkHoldBtn').addEventListener('click', milkToggleHold);
+$('milkSpeedBtn').addEventListener('click', () => { vizSpeedBtn.click(); });
+$('milkRotateBtn').addEventListener('click', (e) => { e.stopPropagation(); vizSetRotate(!vizRotateOn); });
+$('milkRainbowBtn').addEventListener('click', (e) => { e.stopPropagation(); vizSetRainbow(!vizRainbowOn); });
 $('milkBanBtn').addEventListener('click', milkBan);
 $('milkFsBtn').addEventListener('click', milkToggleFs);
 $('milkMoodBtn').addEventListener('click', () => {
@@ -36384,7 +37108,7 @@ document.addEventListener('keydown', (e) => {
   if (!milk.open || e.metaKey || e.ctrlKey || e.altKey) return;
   // inline: the player keeps its own keys, except in desktop fullscreen where the art box is the whole screen (#806, #791)
   const own = !milk.inline || document.body.classList.contains('desktop-fs');
-  if (!own && e.key !== 'f' && e.key !== 'F' && e.key !== '3') return;
+  if (!own && e.key !== 'f' && e.key !== 'F' && e.key !== '3' && e.key !== 'i' && e.key !== 'I') return;
   const t = e.target;
   if (t && (t.tagName === 'INPUT' && !/^(checkbox|range|button)$/i.test(t.type) || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
   let used = true;
@@ -36399,11 +37123,12 @@ document.addEventListener('keydown', (e) => {
   else if (!milk.inline && (e.key === 'x' || e.key === 'X')){ if (!e.repeat) milkBan(); }
   else if (!milk.inline && (e.key === 'g' || e.key === 'G')){ if (!e.repeat) $('milkMoodBtn').click(); }
   else if (own && (e.key === 'c' || e.key === 'C')){ if (!e.repeat) milkShowCard(); }
+  else if (e.key === 'i' || e.key === 'I'){ if (!e.repeat) milkToggleHold(); }   // #861: same hold key as cymatics
   else used = false;
   if (used){ e.preventDefault(); e.stopPropagation(); milkPoke(); return; }
   // not ours: the app's handler runs next (it ignores keys it has no case for)
   if (MILK_CLOSE_THEN_ACT.has(e.key)){ if (!e.repeat) closeMilk(); else { e.preventDefault(); e.stopPropagation(); } return; }
-  if (e.key === 'i' || e.key === 'I' || e.key === 't' || e.key === 'T'){ e.preventDefault(); e.stopPropagation(); return; } // cymatics / cinema only: nothing to do here
+  if (e.key === 't' || e.key === 'T'){ e.preventDefault(); e.stopPropagation(); return; } // cinema only: nothing to do here
   milkKeyFeedback(e);
   milkPoke();
 }, true);
@@ -36443,7 +37168,6 @@ function setVisualMode(mode){
   if (milk.open && milk.inline) closeMilk();   // #768: picking any tab (even the current one) leaves the inline light show
   if (mode === visualMode) return;
   visualMode = mode;
-  setTimeout(noteLook, 0);
   lsSet(LS_VIZ, mode);
   applyVisualMode();
   capSyncWakeLock();
@@ -37116,7 +37840,7 @@ function advChoose(k, v){
   if (k !== 'sort') awardMilestone('customize');
   if ((k === 'art' && v === 'default') || (k === 'cursor' && v === 'drop') || (k === 'motion' && v === 'full') || (k === 'accent' && !v)) awardMilestone('restore');
   if (k === 'art') setArtStyle(v);
-  else if (k === 'cursor'){ advSet('cursor', v === 'drop' ? null : v); if (window.ebbCursorStyle) window.ebbCursorStyle(v); }
+  else if (k === 'cursor'){ advSet('cursor', v); if (window.ebbCursorStyle) window.ebbCursorStyle(v); }
   else if (k === 'motion'){ advSet('motion', v === 'reduced' ? 'reduced' : null); advApplyMotion(); }
   else if (k === 'accent'){ advSet('accent', v || null); updateLibraryClockColor(); }
   else if (k === 'grid') setLibraryView(v);
@@ -37857,11 +38581,9 @@ function csReleaseFold(C, P){
 }
 
 
-/* pen marks mirror the real like and repeat-one state */
+/* the pen mark mirrors the real repeat-one state (the liked star is gone, #811) */
 function csMarksSync(){
-  const star = $('csPenStar'), loop = $('csPenLoop'); if (!star || !loop) return;
-  const t = currentTrack();
-  star.classList.toggle('on', !!(t && t.videoId && isTrackLiked(t.videoId)));
+  const loop = $('csPenLoop'); if (!loop) return;
   loop.classList.toggle('on', state.repeat === 'one');
 }
 function csPenCycle(){
@@ -38882,6 +39604,7 @@ function lyricsAutoScrollTick(ts){
   const dt = ts - lyricsScrollLastTs;
   lyricsScrollLastTs = ts;
   if (!lyricsAutoScrollActive()){ lyricsScrollRaf = null; lyricsScrollLastTs = 0; return; }
+  if (Date.now() - lyricsManualAt < LYRICS_SNAP_WAIT){ lyricsScrollRaf = requestAnimationFrame(lyricsAutoScrollTick); return; }   // #808: hold while the listener is scrolling by hand
   const max = lyricsScroller.scrollHeight - lyricsScroller.clientHeight;
   if (max > 0) lyricsScroller.scrollTop = Math.min(max, lyricsScroller.scrollTop + LYRICS_SCROLL_PX_PER_S * dt / 1000);
   lyricsScrollRaf = requestAnimationFrame(lyricsAutoScrollTick);
@@ -40387,24 +41110,6 @@ function kbToggleLibrary(){
 // re-run it through the existing close/open pair to stay in fullscreen.
 // The YouTube card (V) sits over the tabs, so close it first or the
 // switch wouldn't be visible.
-// #815: Z goes back to the look you had before this one. A "look" is Art, Cymatics, fLUX, Lyrics or Video.
-let lookCur = 'art', lookPrev = '';
-function currentLook(){
-  try { if (ytPanelOpen()) return 'video'; if (milk.open && milk.inline) return 'flux'; } catch(e){}
-  return visualMode;
-}
-function noteLook(){
-  const now = currentLook();
-  if (now !== lookCur){ lookPrev = lookCur; lookCur = now; }
-}
-function lookBack(){
-  noteLook();
-  const to = lookPrev || 'art';
-  if (to === 'flux'){ if (ytPanelOpen()) closeYtPanel(); openMilk(); }
-  else if (to === 'video'){ if (milk.open && milk.inline) closeMilk(); videoTabOpen(); }
-  else kbSetVisual(to);
-  setTimeout(noteLook, 50);
-}
 function kbSetVisual(mode){
   if (ytPanelOpen()) closeYtPanel();
   closeArtStyleMenu();
@@ -40412,7 +41117,8 @@ function kbSetVisual(mode){
 }
 // x/c: pressing again goes back to art
 function kbToggleVisual(mode){
-  kbSetVisual(visualMode === mode ? 'art' : mode);
+  // #874: with the video card (or cinema) up, visualMode is still the look underneath, so 4 over Lyrics used to toggle it to Art (the LP). The video covers it: show the asked look.
+  kbSetVisual(visualMode === mode && !ytPanelOpen() ? 'art' : mode);
 }
 // shift+left/right: seek within the current track via the deck's player
 // adapter (YouTube and SoundCloud expose the same getCurrentTime/
@@ -40447,7 +41153,7 @@ function syncIosPodSkip(isPod){
 }
 let kbSeekLast = null; // { player, to, at }
 /* ---------- DJ markers (#844) ----------
-   D (or the DJ chip beside the time) turns it on. Then 1 to 9 drop a numbered marker at the playing position, or jump
+   D (or the DJ markers switch in Settings) turns it on. Then 1 to 9 drop a numbered marker at the playing position, or jump
    straight to it when it already exists; Shift+1 to 9 remove one; 0 restarts the song. While it is on the digits no
    longer switch looks. Markers are per song, kept on this device (ebbless:cues, last 200 songs). Two decks, speed
    matching and recording sets from the ticket are not built. */
@@ -40504,7 +41210,7 @@ function djRender(force){
 }
 function djToggle(on){
   djOn = on === undefined ? !djOn : !!on;
-  const b = $('djBtn'); if (b){ b.setAttribute('aria-pressed', String(djOn)); b.classList.toggle('is-on', djOn); }
+  const b = $('djBtn'); if (b){ b.setAttribute('aria-checked', String(djOn)); b.classList.toggle('is-active', djOn); }
   document.body.classList.toggle('dj-on', djOn);
   showToast(djOn ? 'DJ markers on: 1 to 9 set or jump, Shift+1 to 9 clear, 0 restarts' : 'DJ markers off');
   djRender(true);
@@ -40548,6 +41254,11 @@ document.addEventListener('keydown', (e) => {
   // to silently kill every shortcut (Geethub #467).
   const nonText = t && t.tagName === 'INPUT' && /^(range|checkbox|radio|button|submit|reset|file|color|image)$/i.test(t.type);
   const isTyping = t && !nonText && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+  // The link list the Video tab (5) opens when a song has no official video yet: 5, H and Esc close it and land on the player
+  // (Esc also works while the list's search box has focus). Other import screens keep their own keys.
+  if (importOverlay.classList.contains('is-open') && importStage.querySelector('.pick-x') && (e.key === 'Escape' || (!isTyping && (e.key === '5' || e.key === 'h' || e.key === 'H')))){
+    e.preventDefault(); closeImportOverlay(); setView('player'); return;
+  }
   if (isTyping) return;
   // #849: the region map owns its keys (arrows move it, plus and minus zoom it): the app's shortcuts must not
   // also fire, or moving or zooming the map while a station plays skipped to the next song
@@ -40639,9 +41350,6 @@ document.addEventListener('keydown', (e) => {
       // toggles the YouTube tab's card; openYtPanel is a no-op while the
       // tab is disabled (no YouTube video behind the current track)
       if (!e.repeat){ if (ytPanelOpen()) closeYtPanel(); else videoTabOpen(); }
-      break;
-    case 'z': case 'Z':
-      if (!e.repeat && !e.metaKey && !e.ctrlKey) lookBack();
       break;
     case 'd': case 'D':
       if (!e.repeat && !e.metaKey && !e.ctrlKey) djToggle();   // #844
@@ -45942,7 +46650,7 @@ flowExitBtn.addEventListener('click', exitFlowToMain);
 /* =========================================================================
    MINI BAR TAP -> OPEN PLAYER
    ========================================================================= */
-miniBar.addEventListener('click', () => { closeMusicMap(); setView('player'); });
+miniBar.addEventListener('click', () => { closeHubPages(); setView('player'); });
 
 /* =========================================================================
    INIT
@@ -48087,10 +48795,9 @@ else { markInviteShown(TUTORIAL_INVITE_DAY_KEY); showSplashChoice(); }
    stretches with pointer speed, grows over clickable things, and leaves a short
    watery trail. One pointer-events:none canvas; rAF runs only while it moves.
    Native cursor stays for text fields, and everywhere when reduced motion is on
-   or the pointer is coarse/touch. */
+   (unless picked otherwise in Settings) or the pointer is coarse/touch. */
 (function(){
   if (!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   var cv = document.createElement('canvas');
   cv.setAttribute('aria-hidden', 'true');
   cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483647;opacity:0;transition:opacity .2s';
@@ -48098,8 +48805,9 @@ else { markInviteShown(TUTORIAL_INVITE_DAY_KEY); showSplashChoice(); }
   st.textContent = 'html.cc-on,html.cc-on *:not(input):not(textarea):not(select):not([contenteditable=""]):not([contenteditable="true"]){cursor:none!important}';
   var ctx = cv.getContext('2d'), dpr = 1, W = 0, H = 0;
   var mx = 0, my = 0, x = 0, y = 0, vx = 0, vy = 0, r = 5, tr = 5;
-  var style = 'drop';
-  try { var ap = JSON.parse(localStorage.getItem('ebbless:advanced') || '{}'); if (ap && ['dot','ring','cross','native'].indexOf(ap.cursor) >= 0) style = ap.cursor; } catch (e) {}
+  // #816: reduced motion means the plain system cursor unless the listener picked another one in Settings (a pick is stored, 'drop' included)
+  var style = matchMedia('(prefers-reduced-motion:reduce)').matches ? 'native' : 'drop';
+  try { var ap = JSON.parse(localStorage.getItem('ebbless:advanced') || '{}'); if (ap && ['drop','dot','ring','cross','native'].indexOf(ap.cursor) >= 0) style = ap.cursor; } catch (e) {}
   var dirty = null, trail = [], raf = 0, color = '#e0b26a', lastCol = 0, seen = false, textMode = false;
   var root = document.documentElement;
   function size(){
