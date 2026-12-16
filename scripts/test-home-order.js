@@ -15,10 +15,10 @@ let pass = 0;
 const check = (name, fn) => { fn(); pass++; console.log('ok  ' + name); };
 
 check('returning user: resume first, then made for you, then bringing songs in, then discovery', () => {
-  assert.deepStrictEqual(homeSectionOrder(true), ['recent', 'artists', 'albums', 'playlists', 'songs', 'genres', 'madeFor', 'vibe', 'add', 'map']);
+  assert.deepStrictEqual(homeSectionOrder(true), ['recent', 'radio', 'artists', 'albums', 'playlists', 'songs', 'genres', 'madeFor', 'vibe', 'add', 'map']);
 });
 check('new user: bringing songs in and made for you move up, no resume sections', () => {
-  assert.deepStrictEqual(homeSectionOrder(false), ['add', 'madeFor', 'vibe', 'map']);
+  assert.deepStrictEqual(homeSectionOrder(false), ['radio', 'add', 'madeFor', 'vibe', 'map']);
 });
 check('every section appears once and import comes before browse-style discovery (map)', () => {
   [true, false].forEach(r => {
