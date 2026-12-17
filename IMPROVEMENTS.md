@@ -13348,3 +13348,36 @@ Add entries in this shape:
 - **Touches:** index.html
 - **Branch:** (none yet)
 - **Notes:** Synced from Geethub #904 on 2026-12-16. Related to #918.
+
+### search-link-screen-922: Search bar link screen: one row only, should look like the Video screen in the player (Geethub #922)
+- **Status:** draft
+- **Priority:** medium
+- **Description:** #922: The link screen opened from the search bar shows only one row. It should have a similar layout to the screen you get when you click Video in the player.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #922 on 2026-12-17. Same screens as #916 and #921. Issue is thin; confirm which link page.
+
+### video-link-screen-921: Clicking Video brings up a link screen: match the search-bar link page background, and the X sits behind the container (Geethub #921)
+- **Status:** draft
+- **Priority:** medium
+- **Description:** #921: The link screen from clicking Video in the player should have a similar background to the link page used from the search bar, and its close X is hidden behind the container.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #921 on 2026-12-17. Same screens as #916 and #922.
+
+### marquee-on-hover-920: Queue and library: marquee the title and artist on hover (Geethub #920)
+- **Status:** draft
+- **Priority:** medium
+- **Description:** #920: In the queue and library, hovering a row should scroll (marquee) a cut-off title and artist.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #920 on 2026-12-17. Animate only transform (GPU budget); stop on mouse leave.
+
+### thumbs-down-not-a-song-919: Thumbs-down reason: Not actually a song (Geethub #919)
+- **Status:** draft
+- **Priority:** medium
+- **Description:** #919: Add a thumbs-down reason "not actually a song" (for things like podcasts, mixes, sound effects mistaken for songs).
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #919 on 2026-12-17. Issue has no extra detail; confirm what it should do beyond tagging the reason.
+
