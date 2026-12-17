@@ -13003,7 +13003,7 @@ Add entries in this shape:
 - **Notes (2026-12-17, playback-feel):** Built on branch `claude/playback-feel-8c71c8` (not merged, not deployed). `makeArtSwapper` now flips its visible side only once the new image loaded and retargets the loading element on a repeat skip (double Next used to change the visible cover in place: no fade). Record and cassette labels now dissolve on non-skip track changes too (`crossfadeAltArt`). Colors (#899): the accent and ambient fades already worked when measured (accent ~0.5 s, ambient ~0.8 s), so no color change; not reproduced as a snap. Regression test `scripts/test-art-swapper.js` is in check.sh. No sw.js bump yet (bump with WHATS_NEW at deploy time).
 
 ### album-page-rework: Album page: one album page, more info, play any track or the whole album in one click, album art and song-menu album open it (Geethub #869, #857, #856, #807, #898, #897, #896, #895)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #869: the two types of album page... | #857: alsbum page needs more info and you should be able to play any of the tracks in one click or start the album in one click | #856: clicking album art should open the album page | #807: song menu: album should be clickable and take you to the album page
 - **Touches:** index.html
@@ -13068,7 +13068,7 @@ Add entries in this shape:
   2026-12-14 radio-land (v594): the v584/v586 radio work was already on main. Shipped: #820 (flags on country search rows and Artists from X) and #858 dice + Near me buttons (verified on localhost: flags show, dice flies to a station and opens its page, Near me asks for location only on press, no console errors or gpu-watchdog warnings). #819 (Play songs from here playlist builder) REJECTED by the owner and removed completely (rmPlayRegion, its button, its release-note line); the older Songs from here search button stays. Still open and not built: #817 (what is playing on a station), #825 and #821 (browse pages in the middle section, footer player). Radio Garden features still not built: recent stations history, share a station link, next/previous station within a region.
 
 ### top-artists-photos: Top artists show the artist's photo, not album covers (Geethub #848)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #848: top artists should show the artists' photos not their album covers
 - **Touches:** index.html
@@ -13093,7 +13093,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #844 on 2026-11-16. Also synced 2026-11-30: #886: remove DJ mode from the player window until it is developed (conflicts with building markers now; decide). Owner decision 2026-11-30: build the markers. Do not hide DJ mode; move its entry point off the player so it takes no player UI space for now (resolves the #886 conflict).
 
 ### home-page-polish: Home page: top-song spacing, artist-name centering, drop All/Playlist buttons, hover clipping, playlist list alphabetical (Geethub #843, #842, #841, #840, #839, #875)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #843: home page: top songs list items: the artist is too close beneath the title. | #842: home page: top artists' names are not center aligned beneath the thumb pic | #841: home page: "all" and "playlist" buttons are unnecessary under the search bar. | #840: home page: on:hover the buttons are clipped by the mask | #839: "add to playlist" list should be in alphabetical order (liked should stay at the top)
 - **Touches:** index.html
@@ -13133,7 +13133,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #808 on 2026-11-16. The 4 second hold after a manual scroll already shipped on 2026-11-16 (commit 533248b) for synced lyrics. This lane adds the same hold to untimed lyrics auto-scroll (index.html lyricsAutoScrollTick). Checked in the preview with simulated lines; not tested with a real unsynced song.
 
 ### song-page-duration: Song page: duration and plays laid out better (Geethub #832)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #832: song page: duration and plays should be displayed differently. they are awkward where they are
 - **Touches:** index.html
@@ -13198,7 +13198,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #885 on 2026-11-30. Done: on phones `#queue-panel` uses `translateX(100%)` to `0` (same size, still above the bottom nav) instead of rising from the bottom; swipe-to-dismiss is now a swipe right from the handle or header (rows keep their own sideways swipes). Checked at 375px: open transition animates translateX, scrim tap and swipe right both close. History and library sheets unchanged (not asked). sw.js v582 plus WHATS_NEW 582.
 
 ### unliked-playlist-hidden-884: No "unliked" playlist until the person has thumbed down a song (Geethub #884)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #884: hide the unliked playlist until at least one thumbs-down exists.
 - **Touches:** index.html
@@ -13214,7 +13214,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #881 on 2026-11-30. Already shipped in v578 (T-0010): splash shows Resume instead of Enter when a saved queue exists, and `splashResume()` enters the app and calls `resumePlayback()` in the same tap. No code change; re-checked at 375px that the Resume button shows and Enter hides with `can-resume`, and `scripts/test-first-play.js` passes. Real playback from the tap not re-tested here (needs a saved queue on a real device). Owner to confirm this matches what #881 wanted, or say what is still missing.
 
 ### youtube-playlist-add-880: Adding a YouTube playlist link asks "Add playlist" (saves to library), not "Add to playlist" (Geethub #880)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #880: for a YouTube playlist link the prompt should be "add playlist" so it saves to the library; the rest of the flow is fine.
 - **Touches:** index.html
@@ -13262,7 +13262,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #910 on 2026-12-16. Issue has no extra detail. Checked 2026-12-17 at 1400x900: from the in-app fullscreen player (`desktop-fs`) in Art and in Cymatics mode, choosing fLUX opens it full size (layer 900x900, opacity 1, canvas live). Not tried: true browser fullscreen (Fullscreen API is blocked in the check pane), e.g. F on Home then play then fLUX, or fLUX's own fullscreen. Needs steps or a try on a real desktop browser.
 
 ### flux-repeat-visuals-909: fLUX shows repeated visuals in a predictable order (Geethub #909)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #909: Person should never be able to spot a duplicate; if one repeats it should feel like deja vu, not a fixed order.
 - **Touches:** index.html
@@ -13270,7 +13270,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #909 on 2026-12-16. Built: the no-repeat window was a fixed 24 looks, so every look came back after the same gap and every opening resumed on the last look. `milkPick` now uses a window that changes each pick (25-60% of the pool, max 24), 7% of picks (after 40 looks) bring back an older look on purpose, and each opening starts on a new look. Not watched for a long session; only code-checked.
 
 ### podcast-episode-description-908: Podcast episode window shows the episode description (Geethub #908)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #908: Show the episode description in the podcast episode window.
 - **Touches:** index.html, worker/src/index.js, worker/src/pod-text.js
@@ -13278,7 +13278,7 @@ Add entries in this shape:
 - **Notes:** Built 2026-12-17. The episode's song page shows the show notes as plain text (no Lyrics tab for episodes). The worker's /podepisode now returns `notes` (cache key pod9), so the WORKER MUST BE DEPLOYED for it to show; until then the page says "No episode description found." Fetched once per session, not saved with the episode. Worker test added. Checked on localhost with a mocked /podepisode response.
 
 ### radio-random-portal-icon-907: Radio map: random-station button icon is a swirl like a portal, and it skips talk stations (Geethub #907)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #907: Change the random-station button icon to a portal-like swirl. Random pick should avoid talk radio stations.
 - **Touches:** index.html
