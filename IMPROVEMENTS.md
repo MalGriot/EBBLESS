@@ -13181,7 +13181,7 @@ Add entries in this shape:
 - **Notes:** Song menu now has Remixes (one tap), listing SoundCloud then YouTube remixes of that song; tap a row to play it with Undo. Search also has a Remixes tab. Same routes as unified-search-891, no new worker code. Verified on localhost from the player's More menu. Not verified: Android; obscure songs can return loose matches (title match is a plain contains check), e.g. a short title like '.deep' matched unrelated remixes. Synced from Geethub on 2026-11-30.
 
 ### desktop-mouse-freeze-887: Desktop: the mouse freezes often (Geethub #887)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #887: the pointer freezes a lot on desktop. No steps given; check the custom cursor rAF loop and main-thread stalls first.
 - **Touches:** index.html
@@ -13288,7 +13288,7 @@ Add entries in this shape:
 ### home-replaces-library-918: Library panel hides while Home is open so Home has more room (Geethub #918)
 - **Status:** ready
 - **Priority:** medium
-- **Description:** #918: Brainstorm: when Home is open the library window turns into functions (radio, browse by, add songs), with a toggle back to the library for dragging from the center to the library.
+- **Description:** #918: when Home is open, the library window stays in place and becomes an appendix of the Home screen, so the window shape stays the same. Its content turns into functions (radio, browse by, add songs). Toggling back to the normal library keeps dragging from the center to the library easy. Owner clarified 2026-12-17: it does not just make room, the window stays.
 - **Touches:** index.html
 - **Branch:** (none yet)
 - **Notes:** Synced from Geethub #918 on 2026-12-16. Overlaps library-fullscreen-polish.
