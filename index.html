@@ -15309,14 +15309,21 @@ addEventListener('resize', () => {
    fade finishes.
    ========================================================================= */
 function makeArtSwapper(imgA, imgB){
-  let active = 'a';
+  let shown = imgA;     // the element showing now; flips only once the next image has loaded
+  let pending = null;   // the element still loading the latest song's art
   return function(track, durationMs){
-    const cur = active === 'a' ? imgA : imgB;
-    const nxt = active === 'a' ? imgB : imgA;
+    const cur = shown;
+    // #853/#837: a second skip before the first cover loaded retargets the loading element
+    // instead of flipping onto the one still on screen (which changed its picture in place, no fade)
+    const nxt = pending || (cur === imgA ? imgB : imgA);
+    pending = nxt;
     attachArtworkFallback(nxt, track);
     cur.style.transitionDuration = durationMs ? durationMs + 'ms' : '';
     nxt.style.transitionDuration = durationMs ? durationMs + 'ms' : '';
     nxt.onload = () => {
+      if (pending !== nxt) return;
+      pending = null;
+      shown = nxt;
       nxt.classList.add('is-active');
       cur.classList.remove('is-active');
       if (durationMs){
@@ -15326,7 +15333,6 @@ function makeArtSwapper(imgA, imgB){
         setTimeout(() => { cur.style.transitionDuration = ''; nxt.style.transitionDuration = ''; }, durationMs + 50);
       }
     };
-    active = active === 'a' ? 'b' : 'a';
   };
 }
 const swapPlayerArt = makeArtSwapper(artA, artB);
@@ -36391,13 +36397,20 @@ function milkPool(sel, skip){
     MILK_GROUPS.every(([g]) => g === skip || !sel[g].length || sel[g].includes(p[g])));
 }
 function milkPick(){
-  const recent = new Set(milk.history.slice(-24));
   let names;
   if (milk.tags){
     names = milkPool(milkEffSel()).map(p => p.n).filter(n => milk.presets.has(n));
     if (!names.length) names = milk.tags.filter(p => !p.x && !milkBans.has(p.n)).map(p => p.n).filter(n => milk.presets.has(n));
   } else names = Array.from(milk.presets.keys()).filter(n => !milkBans.has(n));
   if (!names.length) names = Array.from(milk.presets.keys());
+  // #909: the "don't repeat" window changes size every time (never a fixed gap you could learn), and once in a
+  // while a look from much earlier comes back on purpose, so a repeat feels like deja vu, not a loop or a set order
+  const win = Math.max(3, Math.min(24, Math.floor(names.length * (0.25 + Math.random() * 0.35))));
+  const recent = new Set(milk.history.slice(-win));
+  if (milk.history.length > 40 && Math.random() < 0.07){
+    const old = milk.history.slice(0, -20).filter(n => names.includes(n) && !recent.has(n));
+    if (old.length) return old[Math.floor(Math.random() * old.length)];
+  }
   let fresh = names.filter(n => !recent.has(n));
   if (!fresh.length) fresh = names.filter(n => n !== milk.cur);
   if (!fresh.length) fresh = names;
@@ -36736,7 +36749,7 @@ async function openMilk(inline = true){
   if (!window.WebGL2RenderingContext){ showToast('This browser can’t draw fLUX.'); closeMilk(); return; }
   try { milkCreateViz(); }
   catch (e){ showToast('This device can’t draw fLUX.'); closeMilk(); return; }
-  if (milk.cur && milk.presets.has(milk.cur)) milkShow(milk.cur, 0); else milkNext();
+  milkNext();   // #909: every opening starts on a new look, not always the last one shown
   milkRenderPanel();
   milkStartLoop();
   requestAnimationFrame(() => requestAnimationFrame(() => { if (milk.open) milkLayer.classList.add('milk-live'); }));
@@ -39830,6 +39843,7 @@ function reflectCurrentTrackUI(pos, opts){
   // it here would restart the swap at the default (fast) speed and flash
   // the same art back and forth for no visual gain.
   const skipArt = opts && opts.skipArtSwap;
+  try { if (window.ebbCursorBusy) window.ebbCursorBusy(3500); } catch(e){}   // #887: skips stall the page; keep the real pointer visible
   updateTrackMetaUI(t);
   updateCreditsSpotifyLink(entry, t);
   ytPanelBtnSync();
@@ -39850,12 +39864,12 @@ function reflectCurrentTrackUI(pos, opts){
   if (!skipArt){
     swapPlayerArt(t);
     swapFlowArt(t);
-    swapAltArt(t);
+    crossfadeAltArt(t, 500);   // #853: record/cassette label dissolves too (it also sets the cassette label)
   }
   setAmbient(t);
   updatePlayerAccentColor(t);
   attachArtworkFallback(miniArt, t, 'icon');
-  cassetteUpdateTrack(t, pos, { skipLabelArt: skipArt });
+  cassetteUpdateTrack(t, pos, { skipLabelArt: true });
   bumpPlayCount(entry);
   renderQueuePanel();
   persistResume();
@@ -40121,6 +40135,7 @@ function startSkipCrossfade(pos, t){
   // label the outgoing deck with what it's actually playing (an active deck's
   // pos isn't kept current), so a "previous" mid-fade can pick it back up
   old.pos = state.queuePos;
+  const goingBack = pos < old.pos;   // #846: Previous
   activeIdx = 1 - activeIdx;
   state.queuePos = pos;
   lastTrackStartTs = Date.now();
@@ -40138,7 +40153,7 @@ function startSkipCrossfade(pos, t){
   setPlayingUI(true);
 
   const now = Date.now();
-  const f = skipFade = { old, nd, fadeMs, style: blendStyle(), oldTs, waitStart: now, rampStart: now, fromGain, outGain: fromGain, outFrom: 0, inGain: 0, fadeStart: 0, timer: null };
+  const f = skipFade = { old, nd, fadeMs, style: blendStyle(), oldTs, waitStart: now, rampStart: now, fromGain, outGain: fromGain, outFrom: 0, inGain: 0, fadeStart: 0, timer: null, back: goingBack };
   const vol = (d, g) => { if (d.player && d.player.setVolume) d.player.setVolume(Math.round(effectiveVolume(d) * g)); };
   f.timer = nd.fadeTimer = setInterval(() => {
     if (skipFade !== f || activeDeck() !== nd || nd.fadeTimer !== f.timer){ clearInterval(f.timer); if (skipFade === f) skipFade = null; return; }
@@ -40147,6 +40162,8 @@ function startSkipCrossfade(pos, t){
       // hold the old song (back up to full if a skip caught it mid-fade)
       // until the new one is really playing
       f.outGain = Math.min(1, f.fromGain + (t1 - f.rampStart) / f.fadeMs);
+      // #846: Previous with a cold song: don't hold the old one at full volume for the whole load, ease it out from 0.8 s on
+      if (f.back) f.outGain = Math.min(f.outGain, Math.max(0, 1 - (t1 - f.waitStart - 800) / 2500));
       vol(old, f.outGain);
       vol(nd, 0);
       if (!skipIncomingSounds(nd) && t1 - f.waitStart < SKIP_WAIT_MAX_MS) return;
@@ -40170,7 +40187,9 @@ function startSkipCrossfade(pos, t){
     skipFade = null;
     ytFadeEnd(true);
     if (old.player && old.player.pauseVideo) old.player.pauseVideo();
-    resetDeck(old);
+    // #846: a forward skip leaves the song it came from warm in the prev slot, so Previous is instant
+    if (old.confirmed && !castActive() && state.queuePos === old.pos + 1) keepAsPrev(old);
+    else resetDeck(old);
     schedulePreload(state.queuePos);
   }, 100);
   return true;
@@ -48675,7 +48694,20 @@ else { markInviteShown(TUTORIAL_INVITE_DAY_KEY); showSplashChoice(); }
     if (moving || trail.length) raf = requestAnimationFrame(frame);
   }
   function kick(){ if (!raf) raf = requestAnimationFrame(frame); }
-  function applyStyle(){ root.classList.toggle('cc-on', seen && style !== 'native'); cv.style.opacity = style === 'native' ? '0' : (seen ? '1' : '0'); }
+  // #887: the droplet is drawn on the main thread, so a stall freezes it while the real cursor is hidden.
+  // During a song change (the busiest moment) and for a few seconds after any late pointer event, show the real cursor instead.
+  var busyT = 0, busyOn = false;
+  function applyStyle(){
+    var on = seen && style !== 'native' && !busyOn;
+    root.classList.toggle('cc-on', on);
+    cv.style.opacity = on ? '1' : '0';
+  }
+  function busy(ms){
+    busyOn = true; applyStyle();
+    clearTimeout(busyT);
+    busyT = setTimeout(function(){ busyOn = false; applyStyle(); }, ms);
+  }
+  window.ebbCursorBusy = busy;
   window.ebbCursorStyle = function(v){ style = ['dot','ring','cross','native'].indexOf(v) >= 0 ? v : 'drop'; applyStyle(); trail.length = 0; kick(); };
   var csRow = document.getElementById('cursorStyleRow'); if (csRow) csRow.hidden = false;
   function start(){
@@ -48686,6 +48718,7 @@ else { markInviteShown(TUTORIAL_INVITE_DAY_KEY); showSplashChoice(); }
     addEventListener('pointermove', function(e){
       if (e.pointerType !== 'mouse') return;
       mx = e.clientX; my = e.clientY;
+      if (performance.now() - e.timeStamp > 100) busy(3000);   // the page was too slow to see this move
       if (!seen) { seen = true; x = mx; y = my; applyStyle(); }
       var el = e.target, hot = false;
       textMode = !!(el && el.closest && el.closest('input,textarea,select,[contenteditable="true"],[contenteditable=""]'));
@@ -48694,9 +48727,9 @@ else { markInviteShown(TUTORIAL_INVITE_DAY_KEY); showSplashChoice(); }
       kick();
     }, {passive: true});
     document.addEventListener('pointerleave', function(){ cv.style.opacity = '0'; });
-    document.addEventListener('pointerenter', function(){ if (seen && style !== 'native') cv.style.opacity = '1'; });
+    document.addEventListener('pointerenter', function(){ if (seen && style !== 'native' && !busyOn) cv.style.opacity = '1'; });
     addEventListener('blur', function(){ cv.style.opacity = '0'; });
-    addEventListener('focus', function(){ if (seen && style !== 'native') cv.style.opacity = '1'; });
+    addEventListener('focus', function(){ if (seen && style !== 'native' && !busyOn) cv.style.opacity = '1'; });
   }
   if (document.body) start(); else addEventListener('DOMContentLoaded', start);
 })();

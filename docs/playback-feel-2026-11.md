@@ -21,7 +21,9 @@ App only (`index.html`). No `sw.js` or WHATS_NEW bump in this lane.
 1. On desktop, moving the mouse during normal playback shows no visible pointer stalls (no main-thread task over ~100 ms that the app causes while idle-playing).
 2. The cause is named with a measurement (CPU profile), not guessed.
 
-## Status: PAUSED (owner's call, 2026-11-30)
+## Status: BUILT 2026-12-17 (see IMPROVEMENTS.md notes); original pause notes below
+
+Done: art swapper fix + label fades, keepAsPrev after forward skip + early fade-out on cold Previous, real cursor shown during song changes and after late pointer events, fLUX repeat variety (#909). #910 not reproduced. Colors (#899) already fade.
 
 Nothing in `index.html` is changed yet. Findings so far, all measured on localhost in headless Chromium (the app pane was hidden, which throttles animations, so headless was used instead):
 
