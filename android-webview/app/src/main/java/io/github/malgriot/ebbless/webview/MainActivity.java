@@ -845,7 +845,7 @@ public class MainActivity extends Activity {
     /** true = handled here (don't load it in the WebView). */
     private boolean route(Uri u) {
         String host = u.getHost() == null ? "" : u.getHost();
-        if (host.equals("malgriot.github.io")) return false;
+        if (host.equals("malgriot.github.io") || host.equals("ebbless.space")) return false;
         if (host.equals("accounts.google.com")) { startSignin(); return true; }
         String scheme = u.getScheme() == null ? "" : u.getScheme();
         if (scheme.equals("http") || scheme.equals("https")) {
@@ -881,6 +881,7 @@ public class MainActivity extends Activity {
         if (Intent.ACTION_VIEW.equals(act) && i.getData() != null && "https".equalsIgnoreCase(i.getData().getScheme())) raw = i.getDataString();
         else if (Intent.ACTION_SEND.equals(act)) raw = MusicLinks.firstHttps(i.getCharSequenceExtra(Intent.EXTRA_TEXT));
         else return;
+        if (raw != null && "ebbless.space".equalsIgnoreCase(Uri.parse(raw).getHost())) { i.setAction(Intent.ACTION_MAIN); i.setData(null); return; }   // our own site: the app just opens
         i.setAction(Intent.ACTION_MAIN); i.setData(null); i.removeExtra(Intent.EXTRA_TEXT);   // one use
         String link = MusicLinks.allowed(raw);
         if (link == null) {

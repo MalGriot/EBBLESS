@@ -104,12 +104,12 @@ check('taps are counted from the splash Resume, the play button, a playlist Play
 });
 
 // ---- Resume (history) or Enter (no history) on the first screen (T-0010) ----
-check('the splash button for people with history says Resume, is the primary button and sits ahead of Import, Tutorial and Enter', () => {
-  const i = html.indexOf('id="splashPlayNow"');
-  assert.ok(i > 0);
-  assert.ok(/id="splashPlayNow" type="button" class="splash-choice-btn splash-choice-btn-primary[^"]*">Resume<\/button>/.test(html));
-  assert.ok(i < html.indexOf('id="splashBringMusic"') && i < html.indexOf('id="splashPlayTutorial"') && i < html.indexOf('id="splashSkipTutorial"'));
-  assert.ok(!/id="splashBringMusic"[^>]*splash-choice-btn-primary/.test(html), 'Import must not also be primary');
+check('the splash has one Go button first; Resume, Tutorial, Import and Eco mode sit in the dropdown under it (#912)', () => {
+  const g = html.indexOf('id="splashSkipTutorial"'), m = html.indexOf('id="splashMenu"'), i = html.indexOf('id="splashPlayNow"');
+  assert.ok(g > 0 && m > g && i > m);
+  assert.ok(/id="splashPlayNow" type="button">Resume<\/button>/.test(html));
+  assert.ok(i < html.indexOf('id="splashPlayTutorial"') && html.indexOf('id="splashPlayTutorial"') < html.indexOf('id="splashBringMusic"') && html.indexOf('id="splashBringMusic"') < html.indexOf('id="splashEco"'));
+  assert.ok(html.includes('id="splashMoreBtn"') && html.includes('<span>go</span>'));
 });
 check('Tutorial and Enter still exist and are handled by the same splash code', () => {
   assert.ok(html.includes("const playBtn = $('splashPlayTutorial'), skipBtn = $('splashSkipTutorial');"));
@@ -257,8 +257,8 @@ check('no music history (nothing saved): the shipped CSS shows Enter only, no Re
   assert.ok(!ruleM[1].includes('splashBringMusic') && !ruleM[1].includes('splashPlayTutorial'));
   assert.ok(html.includes('id="splashSkipTutorial"') && html.includes('id="splashPlayNow"'));
 });
-check('a saved queue or last song: the shipped CSS shows Resume only, no Enter', () => {
-  assert.deepStrictEqual(shows({ resume: { playlistId: 'p1', trackIndex: 2, position: 40 } }), { resume: true, enter: false });
+check('a saved queue or last song: the shipped CSS shows Resume in the menu next to Go', () => {
+  assert.deepStrictEqual(shows({ resume: { playlistId: 'p1', trackIndex: 2, position: 40 } }), { resume: true, enter: true });
 });
 check('history but nothing resumable (saved song deleted, empty playlist, bad data, storage error): Enter only, never neither', () => {
   assert.deepStrictEqual(shows({ resume: { playlistId: 'gone' }, cached: false }), { resume: false, enter: true });
@@ -266,12 +266,10 @@ check('history but nothing resumable (saved song deleted, empty playlist, bad da
   assert.deepStrictEqual(shows({ resume: {} }), { resume: false, enter: true });
   assert.deepStrictEqual(shows({ resume: { playlistId: 'p1' }, throws: true }), { resume: false, enter: true });
 });
-check('exactly one of Resume / Enter shows in every class state (never both, never neither)', () => {
-  [true, false].forEach(canResume => {
-    const h = cssHides({ canResume });
-    assert.strictEqual(h.size, 1, 'exactly one button hidden when canResume=' + canResume);
-    assert.ok(h.has(canResume ? 'splashSkipTutorial' : 'splashPlayNow'));
-  });
+check('Go always shows; Resume shows only with something to resume (#912)', () => {
+  assert.strictEqual(cssHides({ canResume: true }).size, 0);
+  const h = cssHides({ canResume: false });
+  assert.ok(h.size === 1 && h.has('splashPlayNow'));
 });
 check('with no sync at all (no can-resume class) the default is Enter only, so a missed sync still leaves a way in', () => {
   const h = cssHides({ canResume: false });
