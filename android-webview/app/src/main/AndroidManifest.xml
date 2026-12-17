@@ -51,6 +51,14 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="ebbless" android:host="signin" />
             </intent-filter>
+            <!-- own-domain-app-links: verified app links for ebbless.space (Android checks https://ebbless.space/.well-known/assetlinks.json),
+                 so a tapped ebbless.space link opens the app on Android 12+ with no Settings step -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="ebbless.space" />
+            </intent-filter>
             <!-- #746: music links can open in EBBLESS (MainActivity.takeLink, checked again by MusicLinks and the page).
                  Not verified app links (we can't host assetlinks on these domains), so on Android 12+ the user turns them on
                  once in Settings > Apps > EBBLESS > Open by default > Add links. -->

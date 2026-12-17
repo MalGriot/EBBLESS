@@ -183,6 +183,7 @@ try {
 })();
 </script>
 <script>if (/EBBLESS-Android/.test(navigator.userAgent)) document.documentElement.classList.add('ebb-android');
+try { if (localStorage.getItem('ebbless:eco') === '1') document.documentElement.classList.add('ebb-eco', 'reduce-motion'); } catch (e) {}   // Eco mode (splash menu): no animations, no background video, from the first frame
 try { if (/NativeSplash/.test(navigator.userAgent) && !sessionStorage.getItem('ebbless:nsplashDone')) document.documentElement.classList.add('ebb-nsplash'); } catch (e) {}   // the app shows its own splash on a cold start
 if (/EBBLESS-Android/.test(navigator.userAgent)) { try {
   // the time-of-day accent is only worked out after the app boots; reuse the last one from the first frame so the splash never shifts colour
@@ -4350,10 +4351,37 @@ body.split-desktop .install-banner{padding-left:24px;padding-right:12px}
 /* One way in (T-0010): Resume when there is a saved queue or last song, otherwise Enter. Both stay in the page
    (the tutorial Skip path, returnToSplash and the Android native splash click Enter from code); the class is set by
    syncSplashEntry(). */
-#splash.can-resume #splashSkipTutorial,#splash:not(.can-resume) #splashPlayNow{display:none}
+#splash:not(.can-resume) #splashPlayNow{display:none}
 .splash-choice-btn-primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#151107);font-weight:600}
 .splash-choice{flex-wrap:wrap;justify-content:center;max-width:320px}.splash-bring{flex:1 0 100%;height:48px;font-size:15px}
 .splash-choice-btn-primary:hover,.splash-choice-btn-primary:focus-visible{background:var(--accent);filter:brightness(1.08)}
+/* Go (#912): one round fingerprint button is the way in; the arrow under it opens Resume, Tutorial, Import and Eco mode. */
+.splash-choice{flex-direction:column;flex-wrap:nowrap;align-items:center;gap:4px;z-index:2}
+.splash-go{position:relative;width:88px;height:88px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent,#151107);display:grid;place-items:center;cursor:pointer;font:inherit;transition:transform var(--dur-ui) var(--ease-out)}
+.splash-go:active{transform:scale(.94)}
+.splash-go:focus-visible,.splash-more:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.splash-go svg{position:absolute;inset:14px;width:60px;height:60px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;opacity:.3}
+.splash-go span{position:relative;font-size:24px;font-weight:800;letter-spacing:.04em;text-transform:lowercase}
+.splash-more{width:44px;height:32px;border:0;background:none;color:rgba(255,255,255,.85);display:grid;place-items:center;cursor:pointer;padding:0}
+.splash-more svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.splash-more[aria-expanded="true"] svg{transform:rotate(180deg)}
+.splash-menu{position:absolute;z-index:3;top:100%;left:50%;transform:translateX(-50%);width:230px;display:flex;flex-direction:column;padding:6px;border-radius:16px;background:rgba(18,18,18,.96);border:1px solid rgba(255,255,255,.2)}
+.splash-menu[hidden]{display:none}
+.splash-menu button{font:inherit;font-size:15px;text-align:left;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.splash-menu button:hover,.splash-menu button:focus-visible{background:rgba(255,255,255,.1)}
+.splash-eco-sw{position:relative;width:38px;height:22px;border-radius:11px;background:rgba(255,255,255,.25);flex:none}
+.splash-eco-sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+#splashEco[aria-checked="true"] .splash-eco-sw{background:var(--accent)}
+#splashEco[aria-checked="true"] .splash-eco-sw::after{left:19px}
+/* "updating..." (#912): shown only on a launch after an update; Go fades in once the app has loaded behind the splash */
+.splash-status{display:none;position:relative;z-index:1;align-items:center;gap:10px;font-size:15px;letter-spacing:.06em;color:rgba(255,255,255,.9)}
+#splash.is-updating:not(.is-upd-done):not(.is-hidden) .splash-status{display:flex}
+.splash-spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;animation:splash-spin 900ms linear infinite}
+@keyframes splash-spin{to{transform:rotate(360deg)}}
+#splash.is-updating:not(.is-upd-done) .splash-choice,#splash.is-updating:not(.is-upd-done) .splash-support{opacity:0!important;pointer-events:none!important}
+html #splash.is-upd-done.is-choice .splash-choice,html #splash.is-upd-done.is-choice .splash-support{transition-delay:150ms}
+/* Eco mode: nothing moves, nothing plays in the background (reduce-motion stops every CSS animation) */
+html.ebb-eco video.splash-video,html.ebb-eco video.lib-bg-video,html.ebb-eco video.bl-video,html.ebb-eco #ambient canvas,html.ebb-eco #ambient-waves{display:none!important}
 /* donate (#640): quiet link under the splash buttons; fades in with them, no motion of its own */
 .splash-support{position:relative;z-index:1;font-size:13px;padding:10px 8px;color:rgba(255,255,255,.7);text-decoration:underline;text-underline-offset:3px;
   opacity:0;pointer-events:none;transition:opacity 500ms var(--ease-out) 2700ms}
@@ -5188,11 +5216,16 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
     <span class="splash-install-label">Add to Home Screen</span>
   </button>
   <div id="splashChoice" class="splash-choice">
-    <button id="splashPlayNow" type="button" class="splash-choice-btn splash-choice-btn-primary splash-bring">Resume</button>
-    <button id="splashBringMusic" type="button" class="splash-choice-btn splash-bring">Import your music</button>
-    <button id="splashPlayTutorial" type="button" class="splash-choice-btn">Tutorial</button>
-    <button id="splashSkipTutorial" type="button" class="splash-choice-btn">Enter</button>
+    <button id="splashSkipTutorial" type="button" class="splash-go" aria-label="Go"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 52c1-6 1-10 1-16 0-9 7-16 17-16s17 7 17 16c0 6-1 11-3 16"/><path d="M22 56c1-4 2-8 2-14 0-5 3-8 8-8s8 3 8 8c0 5-1 9-2 13"/><path d="M32 42c0 6-1 10-2 14"/><path d="M8 40v-8C8 18 18 8 32 8s24 10 24 24v8"/><path d="M38 56c1-3 2-6 2-10"/></svg><span>go</span></button>
+    <button id="splashMoreBtn" type="button" class="splash-more" aria-label="More options" aria-expanded="false" aria-controls="splashMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+    <div id="splashMenu" class="splash-menu" hidden>
+      <button id="splashPlayNow" type="button">Resume</button>
+      <button id="splashPlayTutorial" type="button">Tutorial</button>
+      <button id="splashBringMusic" type="button">Import your music</button>
+      <button id="splashEco" type="button" role="switch" aria-checked="false">Eco mode<span class="splash-eco-sw" aria-hidden="true"></span></button>
+    </div>
   </div>
+  <div class="splash-status" role="status"><span class="splash-spin" aria-hidden="true"></span><span>updating...</span></div>
   <a class="splash-support" href="https://www.patreon.com/cw/EBBLESS" target="_blank" rel="noopener">Support EBBLESS</a>
 </div>
 
@@ -6892,6 +6925,7 @@ setTimeout(() => {
    retries play() on any background video autoplay left paused. */
 (() => {
   const kick = () => {
+    if (document.documentElement.classList.contains('ebb-eco')) return;
     document.querySelectorAll('video.splash-video, video.lib-bg-video').forEach(v => {
       if (!v.paused || !v.getClientRects().length || v.closest('#splash.is-hidden')) return;
       v.muted = true;
@@ -10659,6 +10693,52 @@ document.addEventListener('click', (e) => {
   splashResume();
 }, true);
 /* splash-play:end */
+/* Splash menu (#912): the arrow under Go opens Resume / Tutorial / Import / Eco mode. Eco mode is a device-local switch:
+   Motion goes to Reduced (stops every CSS animation), background videos are paused and hidden, the ambient canvases are
+   hidden. Turning it off puts the previous Motion setting back. */
+const LS_ECO = 'ebbless:eco', LS_ECO_PREV = 'ebbless:ecoPrevMotion';
+const ECO_VIDEOS = 'video.splash-video, video.lib-bg-video, video.bl-video, video.pl-art-video, video.video-face';   // pausing these; the first three are also hidden by CSS
+function ebbEcoOn(){ try{ return localStorage.getItem(LS_ECO) === '1'; }catch(e){ return false; } }
+function ebbSetEco(on){
+  try{ localStorage.setItem(LS_ECO, on ? '1' : '0'); }catch(e){}
+  try{
+    const p = advPrefs();
+    if (on){ if (p.motion !== 'reduced'){ lsSet(LS_ECO_PREV, p.motion || ''); advSet('motion', 'reduced'); } }
+    else { const prev = lsGet(LS_ECO_PREV, null); if (prev !== null){ advSet('motion', prev || null); lsDel(LS_ECO_PREV); } }
+  }catch(e){}
+  document.documentElement.classList.toggle('ebb-eco', on);
+  try{ advApplyMotion(); advRender(); }catch(e){}
+  document.querySelectorAll(ECO_VIDEOS).forEach(v => {
+    if (on){ try{ v.pause(); }catch(e){} }
+    else if (v.getClientRects().length && v.paused){ const pp = v.play(); if (pp && pp.catch) pp.catch(() => {}); }
+  });
+}
+document.addEventListener('playing', (e) => {
+  if (ebbEcoOn() && e.target && e.target.matches && e.target.matches(ECO_VIDEOS)) { try{ e.target.pause(); }catch(err){} }
+}, true);
+document.addEventListener('click', (e) => {
+  const t = e.target.closest ? e.target.closest('#splashMoreBtn, #splashEco') : null;
+  if (!t) return;
+  e.stopPropagation(); e.preventDefault();
+  if (t.id === 'splashEco'){ const on = !ebbEcoOn(); ebbSetEco(on); t.setAttribute('aria-checked', String(on)); return; }
+  const menu = $('splashMenu'), open = menu.hidden;
+  menu.hidden = !open;
+  t.setAttribute('aria-expanded', String(open));
+  $('splashEco').setAttribute('aria-checked', String(ebbEcoOn()));
+}, true);
+/* An update is a launch whose newest What's new number differs from the one this device last launched with. Only then
+   does the splash show on load ("updating..." then Go); otherwise the player is first. Stored on every call. */
+const LS_SPLASH_VER = 'ebbless:splashVersion';
+function ebbSplashUpdated(){
+  let last = '';
+  try{ last = localStorage.getItem(LS_SPLASH_VER) || ''; localStorage.setItem(LS_SPLASH_VER, String(whatsNewLatest())); }catch(e){}
+  return last !== String(whatsNewLatest());
+}
+// runs fn once the page has fully loaded, but not before the splash has had a moment to be read
+function ebbWhenAppLoaded(fn){
+  const t0 = Date.now(), go = () => setTimeout(fn, Math.max(0, 1800 - (Date.now() - t0)));
+  if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+}
 // #619: desktop library width toggle, remembered across visits (CSS only acts on the 3-pane desktop layout)
 const LS_LIB_WIDE = 'ebbless:libraryWide';
 function applyLibWide(on){
@@ -27677,6 +27757,12 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 596, date: '2026-12-17', items: [
+    'Opening the app now goes straight to the player. The splash only shows on the first launch after an update, saying "updating..." until everything has loaded.',
+    'The splash has one round fingerprint button, "go". The arrow under it opens Resume (plays your last song), Tutorial, Import your music and Eco mode.',
+    'Eco mode for phones with little memory: it stops every animation and the moving backgrounds. Turn it off from the same menu.',
+    'Android links to ebbless.space now open straight in the app.',
+  ] },
   { version: 595, date: '2026-12-17', items: [
     'Library: the filter buttons (All, Playlists, Artists and the rest) are one bar with the picked one lit, like the player\'s art buttons, and their words stay inside.',
     'Library: double-click a thumb to play it, big libraries fill in their thumbs a few at a time, and Home fits the slimmer library pane.',
@@ -46991,11 +47077,16 @@ function startApp(){
   const splashEl = $('splash');
   const splashLogoBtn = $('splashLogoBtn');
   const SPLASH_MS = 3400;
+  const splashUpdated = ebbSplashUpdated();
+  const nativeSplash = document.documentElement.classList.contains('ebb-nsplash');
+  const skipSplash = !nativeSplash && (!splashUpdated || !!window.__ebbChoiceTaken);   // no update (or the visitor already chose on the splash): the player is first
   if (splashEl && resumingFromBackground && (!document.documentElement.classList.contains('ebb-android') || window.__ebbRecovered)){
     // #splash is opaque and visible by default (the no-FOUC cover, see its
     // CSS comment) so it still has to be explicitly dismissed here - just
     // skip the is-active reveal animation and the install-prompt/timeout
     // dance below, both of which are only meaningful on a real cold launch.
+    splashEl.classList.add('is-hidden');
+  } else if (splashEl && skipSplash){
     splashEl.classList.add('is-hidden');
   } else if (splashEl){
     splashEl.classList.add('is-active');
@@ -47091,10 +47182,11 @@ function startApp(){
         // Don't strand a visitor on the splash forever if they never tap.
         setTimeout(hideSplash, 6000);
       }, INSTALL_INVITE_DELAY_MS);
-    } else if (document.documentElement.classList.contains('ebb-android')) {
+    } else if (document.documentElement.classList.contains('ebb-android') || splashUpdated) {
       // Android app: stay on the splash until Enter (or Tutorial) while the app loads behind it
       syncSplashEntry();   // this Android web splash can show without showSplashChoice(): sync Resume/Enter first
       splashEl.classList.add('is-choice');
+      if (splashUpdated && !nativeSplash){ splashEl.classList.add('is-updating'); ebbWhenAppLoaded(() => splashEl.classList.add('is-upd-done')); }   // "updating..." until loaded, then Go
       if (window.__ebbNativeChose) { splashEl.classList.remove('is-choice'); hideSplash(); }   // the native splash already took the visitor's choice
       else {
       const onHold = (e) => {
@@ -47231,6 +47323,7 @@ function positionOnbBubble(bubbleEl, r, vw, vh, mode, forceAbove, gapOverride){
 // first makes a new call a clean restart instead of two overlapping ones.
 let cancelPrevIntro = null;
 function runIntro(preview){
+  window.__ebbChoiceTaken = true;   // the tutorial is its own entrance: startApp after it skips the splash
   if (cancelPrevIntro){ cancelPrevIntro(); cancelPrevIntro = null; }
   // Any real start (first-visit choice, Settings replay, the topbar "?")
   // counts as watched, which ends the daily Tutorial/Enter re-invite.
@@ -48554,6 +48647,7 @@ function showSplashChoice(){
   [onbSkipEl, captureEl].forEach(el => { if (el) el.style.display = 'none'; });
   const playBtn = $('splashPlayTutorial'), skipBtn = $('splashSkipTutorial');
   const choose = (next) => {
+    window.__ebbChoiceTaken = true;   // startApp then skips its own splash: this one was the splash
     splashEl.classList.remove('is-choice');
     next();
   };
@@ -49131,6 +49225,7 @@ else { markInviteShown(TUTORIAL_INVITE_DAY_KEY); showSplashChoice(); }
     raf = requestAnimationFrame(frame);
   }
   function spawn(x, y){
+    if (document.documentElement.classList.contains('ebb-eco')) return;
     const w = Math.ceil(innerWidth / SCALE), h = Math.ceil(innerHeight / SCALE);
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     cv.classList.add('is-live');
