@@ -13003,12 +13003,12 @@ Add entries in this shape:
 - **Notes (2026-12-17, playback-feel):** Built on branch `claude/playback-feel-8c71c8` (not merged, not deployed). `makeArtSwapper` now flips its visible side only once the new image loaded and retargets the loading element on a repeat skip (double Next used to change the visible cover in place: no fade). Record and cassette labels now dissolve on non-skip track changes too (`crossfadeAltArt`). Colors (#899): the accent and ambient fades already worked when measured (accent ~0.5 s, ambient ~0.8 s), so no color change; not reproduced as a snap. Regression test `scripts/test-art-swapper.js` is in check.sh. No sw.js bump yet (bump with WHATS_NEW at deploy time).
 
 ### album-page-rework: Album page: one album page, more info, play any track or the whole album in one click, album art and song-menu album open it (Geethub #869, #857, #856, #807, #898, #897, #896, #895)
-- **Status:** in-progress
+- **Status:** review
 - **Priority:** medium
 - **Description:** #869: the two types of album page... | #857: alsbum page needs more info and you should be able to play any of the tracks in one click or start the album in one click | #856: clicking album art should open the album page | #807: song menu: album should be clickable and take you to the album page
 - **Touches:** index.html
 - **Branch:** lane `album-page` (own app worktree; HQ-style batch 2026-11-30)
-- **Notes:** Synced from Geethub #869, #857, #856, #807 on 2026-11-16. Also synced 2026-11-30: #898: album page should carry the same info as the song page (year, credits, trivia); #897: library-album page and non-library album page differ; use the library format for all; #896: play/shuffle on album page waits a long time; load the first song at once and fade in; #895: clicking the album art opens the album window.
+- **Notes:** Synced from Geethub #869, #857, #856, #807 on 2026-11-16. Also synced 2026-11-30: #898: album page should carry the same info as the song page (year, credits, trivia); #897: library-album page and non-library album page differ; use the library format for all; #896: play/shuffle on album page waits a long time; load the first song at once and fade in; #895: clicking the album art opens the album window. Review 2026-12-17: built on branch claude/album-page-1614ea (main merged in). One album page for library and non-library albums, Play/Shuffle load the first song and fade over, song-menu Album and player-cover tap open it, Info section (released, label, genre, credits, trivia). Checked on localhost at 1280 and 390 wide with In Rainbows; credits loaded from MusicBrainz. Trivia for In Rainbows came from Wikipedia and described the From the Basement video, a loose match worth watching. Not re-checked this round: song tap playing the album from that song, Shuffle random start, Add to library. See docs/album-page-2026-11.md.
 
 ### official-video-and-video-section: Official video option on video select (dup of #781, already ready) plus a Videos section/tab (next to podcasts, saved from YouTube/Vimeo) (Geethub #870, #868, #814, #889, #888)
 - **Status:** merged
@@ -13133,12 +13133,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #808 on 2026-11-16. The 4 second hold after a manual scroll already shipped on 2026-11-16 (commit 533248b) for synced lyrics. This lane adds the same hold to untimed lyrics auto-scroll (index.html lyricsAutoScrollTick). Checked in the preview with simulated lines; not tested with a real unsynced song.
 
 ### song-page-duration: Song page: duration and plays laid out better (Geethub #832)
-- **Status:** in-progress
+- **Status:** review
 - **Priority:** medium
 - **Description:** #832: song page: duration and plays should be displayed differently. they are awkward where they are
 - **Touches:** index.html
 - **Branch:** lane `album-page` (own app worktree; HQ-style batch 2026-11-30)
-- **Notes:** Synced from Geethub #832 on 2026-11-16.
+- **Notes:** Synced from Geethub #832 on 2026-11-16. Review 2026-12-17: length and plays now sit in the meta line over the cover ("Song · 3:21 · Played 4 times"), the stat boxes are gone. Same branch as album-page-rework.
 
 ### desktop-fullscreen-queue-lyrics: Desktop fullscreen: Q queue replaces the right-side line queue; lyrics sit on the left with no grey background (Geethub #901, #900)
 - **Status:** merged
@@ -13268,3 +13268,19 @@ Add entries in this shape:
 - **Touches:** index.html
 - **Branch:** `claude/playback-feel-8c71c8` (not merged, not deployed)
 - **Notes:** Synced from Geethub #909 on 2026-12-16. Built: the no-repeat window was a fixed 24 looks, so every look came back after the same gap and every opening resumed on the last look. `milkPick` now uses a window that changes each pick (25-60% of the pool, max 24), 7% of picks (after 40 looks) bring back an older look on purpose, and each opening starts on a new look. Not watched for a long session; only code-checked.
+
+### podcast-episode-description-908: Podcast episode window shows the episode description (Geethub #908)
+- **Status:** review
+- **Priority:** medium
+- **Description:** #908: Show the episode description in the podcast episode window.
+- **Touches:** index.html, worker/src/index.js, worker/src/pod-text.js
+- **Branch:** `claude/album-page-1614ea` (not merged)
+- **Notes:** Built 2026-12-17. The episode's song page shows the show notes as plain text (no Lyrics tab for episodes). The worker's /podepisode now returns `notes` (cache key pod9), so the WORKER MUST BE DEPLOYED for it to show; until then the page says "No episode description found." Fetched once per session, not saved with the episode. Worker test added. Checked on localhost with a mocked /podepisode response.
+
+### radio-random-portal-icon-907: Radio map: random-station button icon is a swirl like a portal, and it skips talk stations (Geethub #907)
+- **Status:** review
+- **Priority:** medium
+- **Description:** #907: Change the random-station button icon to a portal-like swirl. Random pick should avoid talk radio stations.
+- **Touches:** index.html
+- **Branch:** `claude/album-page-1614ea` (not merged)
+- **Notes:** Built 2026-12-17. Swirl icon (three nested arcs and an arrow) replaces the dice square. The random pick skips stations whose tags or name say talk, news, sports, politics, religion, weather and similar; it falls back to all stations if that leaves none. Icon seen at large and button size; the pick filter tested on sample stations, not on live station data.

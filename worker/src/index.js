@@ -29,7 +29,7 @@ import { handlePatreon } from './patreon.js';
 import { handleRedeem } from './codes.js';
 import { handleSession, isSessionToken, verifySession } from './session.js';
 import { handleProfileDelete } from './profile-delete.js';
-import { itemPodText, parseChaptersJson, parseTranscript } from './pod-text.js';
+import { episodeNotes, itemPodText, parseChaptersJson, parseTranscript } from './pod-text.js';
 import { ARTISTMAP_LIMIT, classifyLastfmSimilar, shapeArtistMap, artistMapCacheControl } from './artistmap.js';
 import { PodCaptioner, PodCaptionBudget, POD_CAPTION_CHUNK_BYTES } from './pod-captioner.js';
 import { handleVibePicture } from './vibe-picture.js';
@@ -1239,7 +1239,7 @@ async function handleYtVideo(url, ctx) {
 // published,image}], focus } - focus is the index of the linked episode
 // (-1 for a whole-show link). Newest episodes first, capped at
 // PODCAST_MAX_EPISODES.
-const PODCAST_CACHE_VERSION = 'pod8';
+const PODCAST_CACHE_VERSION = 'pod9';
 const PODCAST_MAX_EPISODES = 300;
 
 // Unicode-aware via matchKey (was [a-z0-9]-only: every non-Latin show
@@ -1273,7 +1273,7 @@ function podDuration(s) {
   const parts = s.split(':').map(x => parseInt(x, 10) || 0);
   return parts.reduce((acc, n) => acc * 60 + n, 0);
 }
-function parsePodcastFeed(xml) {
+function parsePodcastFeed(xml, opts) {
   const chanHead = (xml.split(/<item[\s>]/i)[0]) || '';
   const name = xmlTag(chanHead, 'title');
   const author = xmlTag(chanHead, 'itunes:author') || xmlTag(chanHead, 'managingEditor');
@@ -1299,6 +1299,7 @@ function parsePodcastFeed(xml) {
       duration: podDuration(xmlTag(it, 'itunes:duration')),
       published: isNaN(pub) ? 0 : pub,
       image: xmlAttr(it, 'itunes:image', 'href') || null,
+      ...(opts && opts.notes ? { notes: episodeNotes(it) } : {}),
       ...itemPodText(it),
     });
   }
@@ -1552,7 +1553,7 @@ async function handlePodEpisode(url, ctx) {
   try {
     const res = await fetchPublic(feedUrl, { headers: { 'User-Agent': APP_UA, 'Accept': 'application/rss+xml, application/xml, text/xml, */*' } });
     if (!res.ok) return json({ error: 'podcast feed returned ' + res.status }, 502);
-    feed = parsePodcastFeed(await res.text());
+    feed = parsePodcastFeed(await res.text(), { notes: true });
   } catch (e) {
     return json({ error: "couldn't read the podcast feed" }, 502);
   }
@@ -1561,7 +1562,7 @@ async function handlePodEpisode(url, ctx) {
   if (i === -1) i = matchEpisode(feed.episodes, title);
   const e = i >= 0 ? feed.episodes[i] : null;
   const payload = { found: !!e, feedUrl, language: feed.language || '' };
-  if (e) ['chapters', 'chaptersUrl', 'transcriptUrl', 'transcriptType'].forEach(k => { if (e[k]) payload[k] = e[k]; });
+  if (e) ['chapters', 'chaptersUrl', 'transcriptUrl', 'transcriptType', 'notes'].forEach(k => { if (e[k]) payload[k] = e[k]; });
   const response = json(payload);
   const toCache = response.clone();
   ctx.waitUntil(cache.put(cacheKey, new Response(toCache.body, {
