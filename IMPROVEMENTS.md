@@ -13284,3 +13284,67 @@ Add entries in this shape:
 - **Touches:** index.html
 - **Branch:** `claude/album-page-1614ea` (not merged)
 - **Notes:** Built 2026-12-17. Swirl icon (three nested arcs and an arrow) replaces the dice square. The random pick skips stations whose tags or name say talk, news, sports, politics, religion, weather and similar; it falls back to all stations if that leaves none. Icon seen at large and button size; the pick filter tested on sample stations, not on live station data.
+
+### home-replaces-library-918: Library panel hides while Home is open so Home has more room (Geethub #918)
+- **Status:** ready
+- **Priority:** medium
+- **Description:** #918: Brainstorm: when Home is open the library window turns into functions (radio, browse by, add songs), with a toggle back to the library for dragging from the center to the library.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #918 on 2026-12-16. Overlaps library-fullscreen-polish.
+
+### drag-from-link-menu-916: Drag from the link selection screen into the queue or library (Geethub #916)
+- **Status:** ready
+- **Priority:** medium
+- **Description:** #916: Let people drag a found item from the link selection screen straight to the queue or library.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #916 on 2026-12-16. Issue has no extra detail.
+
+### discover-instant-queue-915: Discover can be switched on so it instantly loads the queue (Geethub #915)
+- **Status:** ready
+- **Priority:** medium
+- **Description:** #915: Activating Discover should fill the queue immediately.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #915 on 2026-12-16. Issue has no extra detail.
+
+### cymatics-flux-controls-914: Cymatics and fLUX controls show only on hover on the main player (Geethub #914)
+- **Status:** ready
+- **Priority:** medium
+- **Description:** #914: On the main player, the cymatics and fLUX controls appear only on hover, at the top of the art just below where the cymatics control sits now. Fullscreen stays as is.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #914 on 2026-12-16. Hover-only must not use backdrop-filter over moving art (GPU budget).
+
+### splash-changes-912: Splash only shows after an update; Go button with fingerprint and options dropdown (Geethub #912)
+- **Status:** ready
+- **Priority:** medium
+- **Description:** #912: Splash appears on load only if there was an update, saying updating with a progress sign. Otherwise the player shows first. When ready, a fingerprint button labeled go replaces resume, with a dropdown arrow of options (resume and more, see the issue).
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #912 on 2026-12-16. Read full issue body before building; it was cut off at sync.
+
+### mobile-search-left-of-plus-906: Mobile: search library button sits left of the plus button (Geethub #906)
+- **Status:** ready
+- **Priority:** medium
+- **Description:** #906: Move the library search button to the left of the plus-sign button.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #906 on 2026-12-16. Issue has no extra detail.
+
+### mobile-search-is-home-905: Mobile: the search button becomes the home button (Geethub #905)
+- **Status:** ready
+- **Priority:** medium
+- **Description:** #905: On mobile, the search button should act as the home button.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #905 on 2026-12-16. Related to #906; settle both together.
+
+### radio-features-near-top-904: Radio and other functions easier to find, closer to the top of Home (Geethub #904)
+- **Status:** ready
+- **Priority:** medium
+- **Description:** #904: Radio and similar functions should be easy to find, activate and learn about, placed nearer the top of Home.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #904 on 2026-12-16. Related to #918.
