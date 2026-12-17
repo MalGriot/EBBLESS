@@ -2410,6 +2410,13 @@ text.cs-pen{font:600 17px 'Bradley Hand','Segoe Print','Marker Felt','Comic Sans
    instead of over the art's bottom corner */
 .visual-tabs > .viz-controls{right:auto;bottom:auto;top:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:5}
 .visual-tabs:has(.v-tab[data-mode="viz"].is-active) > .viz-controls{opacity:1;pointer-events:auto}
+/* #914: on the main player (not fullscreen) the cymatics buttons sit on the top of the art and show only while the pointer is over the art.
+   Hover devices only: touch has no hover, so phones keep them showing. Solid fill, opacity only (no backdrop-filter over moving art). */
+@media (hover:hover){
+  body:not(.desktop-fs) .visual-tabs > .viz-controls{top:calc(100% + clamp(6px,2dvh,14px) + 10px)}
+  body:not(.desktop-fs) .visual-tabs:has(.v-tab[data-mode="viz"].is-active) > .viz-controls{opacity:0;pointer-events:none}
+  body:not(.desktop-fs) .player-stage:has(.artwork-wrap:hover,.viz-controls:hover) .visual-tabs:has(.v-tab[data-mode="viz"].is-active) > .viz-controls{opacity:1;pointer-events:auto}
+}
 /* #487: no backdrop-filter on these or .art-fs-btn - in fullscreen they float over
    the drifting ambient, and re-blurring it every frame flickered/garbled on Mac */
 .viz-ctl-btn{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
@@ -4935,6 +4942,11 @@ body.week-up-on{overflow:hidden}
 #milkLayer.milk-inline .milk-bar{bottom:8px;gap:6px}
 #milkLayer.milk-inline .milk-btn{width:32px;height:32px}
 #milkLayer.milk-inline .milk-btn svg{width:15px;height:15px}
+/* #914: inline fLUX buttons sit at the top of the art and show only on hover (hover devices; fullscreen keeps its own bar). visibility, not just opacity: the buttons take clicks on their own. */
+@media (hover:hover){
+  body:not(.desktop-fs) #milkLayer.milk-inline .milk-bar{top:34px;bottom:auto;opacity:0;visibility:hidden;transition:opacity .2s var(--ease-out,ease-out),visibility 0s .2s}
+  body:not(.desktop-fs) #milkLayer.milk-inline:hover .milk-bar{opacity:1;visibility:visible;transition:opacity .2s var(--ease-out,ease-out),visibility 0s}
+}
 /* #788: in desktop fullscreen the art box is the whole screen and the title/seek/transport float over its bottom, so the fLUX buttons sit above them (same 236px as the lyrics) */
 body.desktop-fs #milkLayer.milk-inline .milk-bar{bottom:calc(236px + var(--safe-b,0px))}
 /* #792: with the record or cassette picked, fLUX is the backdrop: the disc/tape draws over it (clicks fall through to fLUX's buttons) */
@@ -27752,6 +27764,9 @@ const WHATS_NEW = [
   { version: 596, date: '2026-12-17', items: [
     'Home on a computer: the library window stays where it is and shows Radio, Browse by (genre, region, vibe) and Add songs. A small Explore / Library switch under it flips back to your library, and it flips back by itself while you add songs or drag something.',
     'Phone: the Search button at the bottom is now Home. Home opens with the search box at the top; hold the button to search by voice.',
+    'Player: on a computer, the cymatics and fLUX buttons sit on the top of the art and only show while your mouse is over it. Fullscreen and touch screens keep them as they were.',
+    'fLUX: choosing it while you are in fullscreen now opens it full size instead of showing nothing.',
+    'Queue: switching Discover on starts filling the queue right away, and with nothing queued it builds a Discover mix from your library.'
   ] },
   { version: 595, date: '2026-12-17', items: [
     'Library: the filter buttons (All, Playlists, Artists and the rest) are one bar with the picked one lit, like the player\'s art buttons, and their words stay inside.',
@@ -32356,14 +32371,27 @@ function removeDiscoverFromQueue(){
   persistResume();
   return before - kept.length;
 }
+// #915: Discover with nothing queued starts from the listener's own songs (liked first, then the rest of the library) as a radio
+function discoverStartFromLibrary(){
+  const seen = new Set(), own = [];
+  [LIKED_ID].concat(getLibrary().filter(id => id !== LIKED_ID)).forEach(id => {
+    const pl = getCachedPlaylist(id);
+    (pl && pl.tracks || []).forEach(t => { if (t && t.videoId && !seen.has(t.videoId)){ seen.add(t.videoId); own.push(t); } });
+  });
+  if (!own.length){ showToast('Add or play a few songs first, then Discover has something to go on'); return; }
+  startRadio('Discover', own, false);
+}
 discoverToggleBtn.addEventListener('click', () => {
   const originPlId = discoverOriginId();
-  if (!originPlId) return;
+  if (!originPlId || state.queuePos < 0){ discoverStartFromLibrary(); return; }
   setDiscoverOn(originPlId, !isDiscoverOn(originPlId));
   renderDiscoverToggle();
   if (isDiscoverOn(originPlId)){
     showToast('Discover on - similar songs join the end of this queue');
-    maybeExtendDiscoverQueue();
+    // #915: fill now, don't wait until the queue is nearly empty
+    discoverEmptyTs = 0;
+    if (state.queue.length - 1 - state.queuePos > DISCOVER_LOOKAHEAD) extendQueueWithDiscover(originPlId);
+    else maybeExtendDiscoverQueue();
   } else {
     showToast(removeDiscoverFromQueue() ? 'Discover off - discovered songs removed' : 'Discover off');
   }
@@ -37139,7 +37167,8 @@ function milkSetInline(on){
   milkApplySize();
 }
 if (window.ResizeObserver) new ResizeObserver(() => { if (milk.open) milkApplySize(); }).observe(milkLayer);
-async function openMilk(inline = true){
+// #910: while the immersive fullscreen (#flow-layer, z 50) is up, the player's art box is covered, so fLUX opens as the full layer (z 60) instead of inline under it
+async function openMilk(inline = !state.flowOpen){
   if (milk.open) return;
   if (fluxTasteLeft() <= 0){ fluxTasteOutToast(); return; }
   // #838/#809: fLUX takes over from whatever mode is up (video card, cymatics, lyrics), so it always appears on the first press
@@ -37237,7 +37266,7 @@ function milkToggleFs(){
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   else if (milkLayer.requestFullscreen) milkLayer.requestFullscreen().catch(() => {});
 }
-$('milkTabBtn').addEventListener('click', (e) => { e.stopPropagation(); if (milk.open && milk.inline){ closeMilk(); return; } milk.fromTab = true; openMilk(true); });
+$('milkTabBtn').addEventListener('click', (e) => { e.stopPropagation(); if (milk.open && milk.inline){ closeMilk(); return; } const inFlow = !!state.flowOpen; milk.fromTab = !inFlow; openMilk(!inFlow); });
 $('milkCloseBtn').addEventListener('click', closeMilk);
 $('milkNextBtn').addEventListener('click', () => milkNext());
 $('milkPrevBtn').addEventListener('click', () => milkPrev());
