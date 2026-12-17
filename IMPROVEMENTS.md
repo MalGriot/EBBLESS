@@ -13254,7 +13254,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #903 on 2026-12-11. Issue has no extra details. Pairs with the import side (Import your music). Playlist menu now has Export songs: Copy as text, Save as CSV file, Save as M3U file. CSV quotes every field and defuses formulas, M3U strips line breaks and only adds a YouTube link for real 11-character ids; formatting test is scripts/test-playlist-export.js (in check.sh). Verified on localhost: menu and CSV download (blob content checked). Not verified: Copy as text with real clipboard, M3U file opened in another app, Android WebView download, Liked Songs menu. Only user playlists and Liked Songs get the item.
 
 ### flux-after-fullscreen-910: Switching to fLUX while already fullscreen does not show fLUX (Geethub #910)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #910: Bug: choosing fLUX once in fullscreen shows nothing.
 - **Touches:** index.html
@@ -13286,7 +13286,7 @@ Add entries in this shape:
 - **Notes:** Built 2026-12-17. Swirl icon (three nested arcs and an arrow) replaces the dice square. The random pick skips stations whose tags or name say talk, news, sports, politics, religion, weather and similar; it falls back to all stations if that leaves none. Icon seen at large and button size; the pick filter tested on sample stations, not on live station data.
 
 ### home-replaces-library-918: Library panel hides while Home is open so Home has more room (Geethub #918)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #918: when Home is open, the library window stays in place and becomes an appendix of the Home screen, so the window shape stays the same. Its content turns into functions (radio, browse by, add songs). Toggling back to the normal library keeps dragging from the center to the library easy. Owner clarified 2026-12-17: it does not just make room, the window stays.
 - **Touches:** index.html
@@ -13302,7 +13302,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #916 on 2026-12-16. Issue has no extra detail.
 
 ### discover-instant-queue-915: Discover can be switched on so it instantly loads the queue (Geethub #915)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #915: Activating Discover should fill the queue immediately.
 - **Touches:** index.html
@@ -13310,7 +13310,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #915 on 2026-12-16. Issue has no extra detail. Built 2026-12-17: switching Discover on now fetches similar songs at once even when the queue is long (before it waited until fewer than 7 were left), and with nothing queued the button builds a Discover radio from the library (liked first). Checked on localhost: the similar-songs fetch fires on switching on. Not checked: the empty-queue radio path and the songs actually landing in the queue (worker returned errors in the pane).
 
 ### cymatics-flux-controls-914: Cymatics and fLUX controls show only on hover on the main player (Geethub #914)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #914: On the main player, the cymatics and fLUX controls appear only on hover, at the top of the art just below where the cymatics control sits now. Fullscreen stays as is.
 - **Touches:** index.html
@@ -13318,7 +13318,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #914 on 2026-12-16. Hover-only must not use backdrop-filter over moving art (GPU budget). Built 2026-12-17: cymatics buttons now sit on the top of the art and fLUX buttons moved from the bottom to the top; both show only while the pointer is over the art (hover devices only, touch keeps them showing). Opacity/visibility only, no backdrop-filter; fullscreen (desktop-fs) untouched. Checked on localhost: shown on hover, hidden off hover, no gpu-watchdog warnings. Not checked: phone, record/cassette art style.
 
 ### splash-changes-912: Splash only shows after an update; Go button with fingerprint and options dropdown (Geethub #912)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #912: Splash appears on load only if there was an update, saying updating with a progress sign. Otherwise the player shows first. When ready, a fingerprint button labeled go replaces resume, with a dropdown arrow of options (resume and more, see the issue).
 - **Touches:** index.html
@@ -13334,7 +13334,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #906 on 2026-12-16. Issue has no extra detail.
 
 ### mobile-search-is-home-905: Mobile: the search button becomes the home button (Geethub #905)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #905: On mobile, the search button should act as the home button.
 - **Touches:** index.html
