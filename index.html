@@ -22097,6 +22097,18 @@ let relinkDragCtx = null; // { list, t } of the open matching-links window
   document.addEventListener('dragstart', (e) => {
     if (e.defaultPrevented) return;
     drag = null;
+    // #916: a link choice (matching-links window or Add songs result) drags to the queue as that song with that link
+    const lp = e.target.closest && e.target.closest('#relinkCandidates .search-pick, .as-row .search-pick');
+    if (lp && lp.draggable){
+      const i = parseInt(lp.dataset.i, 10);
+      let t = null;
+      if (lp.closest('#relinkCandidates')){
+        const c = relinkDragCtx && relinkDragCtx.list[i], src = relinkDragCtx && relinkDragCtx.t;
+        if (c && src) t = { title: src.title, artist: src.artist, videoId: c.videoId, matchedTitle: c.title || '', channel: c.channel || '', duration: c.duration || 0, art: src.art || null, plays: 0 };
+      } else if (addSongsResults[i]) t = addSongsCandidateToTrack(addSongsResults[i]);
+      if (t && t.videoId) drag = { kind: 'track', track: t };
+      return;
+    }
     const card = e.target.classList && e.target.classList.contains('lib-card') ? e.target : null;
     if (card){
       const pl = getCachedPlaylist(card.dataset.plId);
@@ -22179,6 +22191,16 @@ let relinkDragCtx = null; // { list, t } of the open matching-links window
       if (d.kind === 'coll') playPlaylistNow(d.plId);
       else if (d.kind === 'song') playEntryNow(d.plId, d.idx);
       else resolveRef(d).then(r => { if (r) playEntryNow(r.plId, r.idx); });
+      return;
+    }
+    if (d.kind === 'track'){
+      // #916: a one-song list outside the library holds the picked link so the queue can point at it
+      const id = 'picked:' + d.track.videoId;
+      persistPlaylistObj({ id, type: 'custom', name: d.track.title, image: d.track.art || null, tracks: [d.track], ts: Date.now() });
+      if (document.body.classList.contains('relink-dragging')) closeImportOverlay();
+      if (state.queuePos < 0){ queueAddToEnd(0, id); }
+      else { state.queue.splice(toPos, 0, { plId: id, idx: 0 }); renderQueuePanel(); schedulePreload(state.queuePos); }
+      showToast('Added to queue');
       return;
     }
     if (d.kind === 'ref'){
@@ -22771,6 +22793,7 @@ function openImportOverlay(){
 }
 function closeImportOverlay(){
   importOverlay.classList.remove('is-open');
+  document.body.classList.remove('relink-dragging');   // #916: the dragged row is gone, so its dragend never reaches the page
   importStage.innerHTML = '';
   if (loadBtn){ loadBtn.disabled = false; loadBtn.classList.remove('onb-loading'); }
   updateMiniBarVisibility();
@@ -27842,6 +27865,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 597, date: '2026-12-17', items: [
+    'Link choices: on a computer, drag a link from the matching-links window or the Add songs results onto the queue to add that song with that link. Dropping on your library still works as before.',
+  ] },
   { version: 596, date: '2026-12-17', items: [
     'Home on a computer: the library window stays where it is and shows Radio, Browse by (genre, region, vibe) and Add songs. A small Explore / Library switch under it flips back to your library, and it flips back by itself while you add songs or drag something.',
     'Phone: the Search button at the bottom is now Home. Home opens with the search box at the top; hold the button to search by voice.',
