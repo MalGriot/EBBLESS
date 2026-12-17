@@ -12994,12 +12994,13 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #872, #865, #866, #867, #863 on 2026-11-16. Also synced 2026-11-30: #883: "Library" title left-aligned with the lists below; #882: desktop: filter tab words stretch past their container. Built 2026-12-17 on `claude/library-home-queue-42e0b5` (release 595, not deployed): #872, #867, #863, #883, #882 done; #866 already on main. Folded in Geethub #913 (filter buttons are one lit bar like the player art selector, words stay inside) and #911 (region and genre artist names show in full, no ellipsis). NOT done: #865 (art fade when the library is expanded) shares the art swapper with `art-fade-and-color`; recheck after that lane merges.
 
 ### art-fade-and-color: Art fades to the next song's art on skip; UI always switches to the new song's color (Geethub #853, #837, #845, #899)
-- **Status:** in-progress
+- **Status:** review
 - **Priority:** medium
 - **Description:** #853: art is not fading to the next song's | #837: art should fade to next art when song is skipped | #845: sometimes the ui doesn't switch to the current song's color
 - **Touches:** index.html
 - **Branch:** lane `playback-feel` (own app worktree; HQ-style batch 2026-11-30)
 - **Notes:** Synced from Geethub #853, #837, #845 on 2026-11-16. Also synced 2026-11-30: #899: desktop: UI colors switch without fading, at least the background should fade.
+- **Notes (2026-12-17, playback-feel):** Built on branch `claude/playback-feel-8c71c8` (not merged, not deployed). `makeArtSwapper` now flips its visible side only once the new image loaded and retargets the loading element on a repeat skip (double Next used to change the visible cover in place: no fade). Record and cassette labels now dissolve on non-skip track changes too (`crossfadeAltArt`). Colors (#899): the accent and ambient fades already worked when measured (accent ~0.5 s, ambient ~0.8 s), so no color change; not reproduced as a snap. Regression test `scripts/test-art-swapper.js` is in check.sh. No sw.js bump yet (bump with WHATS_NEW at deploy time).
 
 ### album-page-rework: Album page: one album page, more info, play any track or the whole album in one click, album art and song-menu album open it (Geethub #869, #857, #856, #807, #898, #897, #896, #895)
 - **Status:** in-progress
@@ -13075,12 +13076,13 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #848 on 2026-11-16. Already on main (release 568); verified present 2026-12-17.
 
 ### prev-song-delay: Previous song takes 30s and starts mid-song; current song should fade out sooner (Geethub #846)
-- **Status:** in-progress
+- **Status:** review
 - **Priority:** medium
 - **Description:** #846: switching to the previous song takes 30 seconds and starts the previous song suddenly 30 seconds in. the current song fades out after a while but not soon enough.
 - **Touches:** index.html
 - **Branch:** lane `playback-feel` (own app worktree; HQ-style batch 2026-11-30)
 - **Notes:** Synced from Geethub #846 on 2026-11-16.
+- **Notes (2026-12-17, playback-feel):** Built on branch `claude/playback-feel-8c71c8` (not merged, not deployed). A forward skip now leaves the song it came from warm in the prev slot (`keepAsPrev`), so Previous is instant instead of cold for ~6 s. A cold Previous now eases the old song out from 0.8 s instead of holding it at full volume until the new one sounds. The 8 s cap and seek-to-0:00 from release 568 stay. Not timed on a real cold load here (no live YouTube playback in the check pane); check on a phone.
 
 ### dj-markers: DJ mode: markers on the progress bar to jump and sample clips (see #244) (Geethub #844, #886)
 - **Status:** merged
@@ -13179,12 +13181,13 @@ Add entries in this shape:
 - **Notes:** Song menu now has Remixes (one tap), listing SoundCloud then YouTube remixes of that song; tap a row to play it with Undo. Search also has a Remixes tab. Same routes as unified-search-891, no new worker code. Verified on localhost from the player's More menu. Not verified: Android; obscure songs can return loose matches (title match is a plain contains check), e.g. a short title like '.deep' matched unrelated remixes. Synced from Geethub on 2026-11-30.
 
 ### desktop-mouse-freeze-887: Desktop: the mouse freezes often (Geethub #887)
-- **Status:** in-progress
+- **Status:** review
 - **Priority:** medium
 - **Description:** #887: the pointer freezes a lot on desktop. No steps given; check the custom cursor rAF loop and main-thread stalls first.
 - **Touches:** index.html
 - **Branch:** lane `playback-feel` (own app worktree; HQ-style batch 2026-11-30)
 - **Notes:** Synced from Geethub #887 on 2026-11-30.
+- **Notes (2026-12-17, playback-feel):** Built on branch `claude/playback-feel-8c71c8` (not merged, not deployed). Cause (profile, see docs/playback-feel-2026-11.md): the custom cursor is a main-thread canvas while the real cursor is hidden, so any main-thread stall (song-change work: YouTube iframe API, accent color sampling, label fades) freezes the visible pointer. Fix: for 3.5 s after every song change, and 3 s after any pointer event delivered more than 100 ms late, the real cursor is shown instead (`window.ebbCursorBusy`). It does not remove the stalls themselves. The localhost-only gpu-watchdog scan also adds 300-400 ms tasks every 4 s on localhost, so freeze checks there are misleading. Needs the owner to confirm on a desktop.
 
 ### mobile-queue-slide-885: Mobile: queue slides in from the side like other windows, not up from the bottom (Geethub #885)
 - **Status:** merged
@@ -13249,3 +13252,19 @@ Add entries in this shape:
 - **Touches:** index.html (playlist menu)
 - **Branch:** `claude/serene-mclaren-87f726` (v583, not merged, not deployed)
 - **Notes:** Synced from Geethub #903 on 2026-12-11. Issue has no extra details. Pairs with the import side (Import your music). Playlist menu now has Export songs: Copy as text, Save as CSV file, Save as M3U file. CSV quotes every field and defuses formulas, M3U strips line breaks and only adds a YouTube link for real 11-character ids; formatting test is scripts/test-playlist-export.js (in check.sh). Verified on localhost: menu and CSV download (blob content checked). Not verified: Copy as text with real clipboard, M3U file opened in another app, Android WebView download, Liked Songs menu. Only user playlists and Liked Songs get the item.
+
+### flux-after-fullscreen-910: Switching to fLUX while already fullscreen does not show fLUX (Geethub #910)
+- **Status:** ready
+- **Priority:** medium
+- **Description:** #910: Bug: choosing fLUX once in fullscreen shows nothing.
+- **Touches:** index.html
+- **Branch:** `claude/playback-feel-8c71c8` (no fix: not reproduced)
+- **Notes:** Synced from Geethub #910 on 2026-12-16. Issue has no extra detail. Checked 2026-12-17 at 1400x900: from the in-app fullscreen player (`desktop-fs`) in Art and in Cymatics mode, choosing fLUX opens it full size (layer 900x900, opacity 1, canvas live). Not tried: true browser fullscreen (Fullscreen API is blocked in the check pane), e.g. F on Home then play then fLUX, or fLUX's own fullscreen. Needs steps or a try on a real desktop browser.
+
+### flux-repeat-visuals-909: fLUX shows repeated visuals in a predictable order (Geethub #909)
+- **Status:** review
+- **Priority:** medium
+- **Description:** #909: Person should never be able to spot a duplicate; if one repeats it should feel like deja vu, not a fixed order.
+- **Touches:** index.html
+- **Branch:** `claude/playback-feel-8c71c8` (not merged, not deployed)
+- **Notes:** Synced from Geethub #909 on 2026-12-16. Built: the no-repeat window was a fixed 24 looks, so every look came back after the same gap and every opening resumed on the last look. `milkPick` now uses a window that changes each pick (25-60% of the pool, max 24), 7% of picks (after 40 looks) bring back an older look on purpose, and each opening starts on a new look. Not watched for a long session; only code-checked.
