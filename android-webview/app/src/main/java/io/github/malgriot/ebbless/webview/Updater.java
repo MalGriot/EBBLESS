@@ -39,12 +39,15 @@ final class Updater {
     private Updater() {}
 
     /** Call once the app is up. Does its work on a background thread and never throws. */
-    static void check(final Context ctx) {
+    static void check(final Context ctx) { check(ctx, false); }
+
+    /** onLoad = the app just opened: look right away, ignoring the hourly throttle, so a newer app installs on load. */
+    static void check(final Context ctx, final boolean onLoad) {
         final Context app = ctx.getApplicationContext();
         if (app.getPackageName().endsWith(".debug") || running) return;
         final SharedPreferences sp = app.getSharedPreferences("ebb", Context.MODE_PRIVATE);
         long now = System.currentTimeMillis();
-        if (now - sp.getLong("updCheckAt", 0) < CHECK_EVERY_MS) return;
+        if (!onLoad && now - sp.getLong("updCheckAt", 0) < CHECK_EVERY_MS) return;
         sp.edit().putLong("updCheckAt", now).apply();
         running = true;
         new Thread(() -> {

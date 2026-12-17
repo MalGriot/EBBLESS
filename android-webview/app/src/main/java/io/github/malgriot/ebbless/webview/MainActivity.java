@@ -204,10 +204,14 @@ public class MainActivity extends Activity {
         else registerReceiver(screenReceiver, f);
     }
 
+    private boolean updateCheckedOnLoad;
+
     @Override protected void onResume() {
         super.onResume();
         if (web != null) AdBlock.refreshRemote(this, () -> runOnUiThread(() -> syncAdScript())); // hourly at most
-        root.postDelayed(() -> Updater.check(this), 15000);   // self-update: looks for a newer app at most once an hour, after the app has settled
+        final boolean onLoad = !updateCheckedOnLoad;   // first resume of this launch: look for a newer app at once and install it on load
+        updateCheckedOnLoad = true;
+        root.postDelayed(() -> Updater.check(this, onLoad), onLoad ? 3000 : 15000);   // later resumes: at most once an hour, after the app has settled
         if (web != null) web.evaluateJavascript("window.__ebbScreen&&__ebbScreen(true)", null);   // never leave the page in lightweight mode while it is on screen
     }
 
