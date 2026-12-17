@@ -10707,6 +10707,7 @@ function ebbSetEco(on){
     else { const prev = lsGet(LS_ECO_PREV, null); if (prev !== null){ advSet('motion', prev || null); lsDel(LS_ECO_PREV); } }
   }catch(e){}
   document.documentElement.classList.toggle('ebb-eco', on);
+  try{ if (window.EbbNative && EbbNative.eco) EbbNative.eco(on); }catch(e){}   // the Android app remembers it for its own splash
   try{ advApplyMotion(); advRender(); }catch(e){}
   document.querySelectorAll(ECO_VIDEOS).forEach(v => {
     if (on){ try{ v.pause(); }catch(e){} }
