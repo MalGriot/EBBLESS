@@ -781,6 +781,23 @@ body.onb-active .paste-guide{display:none}
 .lib-top{flex:none;background:transparent;padding:6px 0 10px}
 /* Geethub #552: the library bar stays put and the list scrolls in its own box beneath it, so the bar can be transparent and content is cut off at the box edge. Section titles stick to the top of that box and push each other up */
 #view-library{overflow:hidden}
+/* #918: Home on desktop keeps the library window in place; it shows Home's functions (radio, browse by, add songs) and a bar flips back to the library. Solid fills only, nothing animates. */
+#libAppx,#libAppxBar{display:none}
+body.split-desktop.view-home-active:not(.desktop-fs) #view-library{position:relative}
+body.split-desktop.view-home-active #libAppxBar{display:flex;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;gap:2px;padding:3px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border)}
+#libAppxBar button{font:inherit;font-size:12.5px;font-weight:600;padding:6px 16px;min-height:30px;border-radius:999px;color:var(--faint);background:transparent;border:0;cursor:pointer}
+#libAppxBar button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+body.split-desktop.view-home-active #libraryListWrap .lib-body{padding-bottom:64px}
+body.lib-appx-on #view-library>.view-scroll{display:none!important}
+body.lib-appx-on #libAppx{display:block;position:absolute;inset:0;overflow-y:auto;padding:calc(var(--topbar-h,52px) * 0 + 18px) var(--vs-pad,24px) 64px}
+#libAppx h2{font-size:18px;font-weight:700;margin:0 0 12px}
+#libAppx h3{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint-2);margin:20px 0 8px}
+#libAppx .lx-row{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;margin:0 0 6px;border-radius:12px;background:var(--panel-2);border:1px solid var(--border);color:var(--text);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+#libAppx .lx-row:hover{background:var(--panel-3)}
+#libAppx .lx-row svg{flex:none;width:20px;height:20px}
+#libAppx .lx-row span{display:block;font-size:12px;font-weight:400;color:var(--faint);margin-top:2px}
+#libAppx .lx-radio{padding:16px 14px;color:#fff;border:0;background:linear-gradient(120deg,rgba(194,87,31,.66),rgba(107,29,63,.84)),url(brand/assets/liquid/liquid-1.jpg) center/cover,linear-gradient(120deg,#c2571f,#6b1d3f)}
+#libAppx .lx-radio:hover{background:linear-gradient(120deg,rgba(194,87,31,.66),rgba(107,29,63,.84)),url(brand/assets/liquid/liquid-1.jpg) center/cover,linear-gradient(120deg,#c2571f,#6b1d3f)}
 #libWideBtn{display:none}
 #view-library>.view-scroll:has(#libraryListWrap:not(.hidden)){height:100%;padding-bottom:0;box-sizing:border-box;display:flex;flex-direction:column}
 #libraryListWrap:not(.hidden){display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
@@ -5422,6 +5439,9 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
         </div>
       </div>
     </div>
+    <!-- #918: while Home is open on desktop this pane keeps its place and shows Home's functions; the bar flips it back to the library -->
+    <div id="libAppx" aria-label="Explore"></div>
+    <div id="libAppxBar" role="group" aria-label="Left pane"><button type="button" data-lx="tools" aria-pressed="true">Explore</button><button type="button" data-lx="lib" aria-pressed="false">Library</button></div>
   </main>
   <!-- #619/#691: desktop only - widens the library to the right; the player shrinks to the queue's width. A sibling of the library pane (not inside it) so the pane's overflow clip can't hide the tab sticking out past its right edge -->
   <button type="button" class="view-toggle-btn lib-sort-btn lib-tb-btn" id="libWideBtn" title="Expand the library" aria-label="Expand the library" aria-pressed="false">
@@ -6557,9 +6577,9 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
 
   <!-- ===== BOTTOM NAV ===== -->
   <nav id="bottom-nav">
-    <button data-view="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
-      Search
+    <button data-view="home" id="bnHomeBtn">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-2.5v9h-5v-6h-3v6h-5v-9H3l9-8z"/></svg>
+      Home
     </button>
     <button data-view="library">
       <svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M9.5 2h11A1.5 1.5 0 0 1 22 3.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 8 14.5v-11A1.5 1.5 0 0 1 9.5 2zM15 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 3a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/><path d="M5 5h1.5v11.5A1.5 1.5 0 0 0 8 18h11.5v1.5H7.5A2.5 2.5 0 0 1 5 17V5zM2 8h1.5v11a1.5 1.5 0 0 0 1.5 1.5h11.5V22H4.5A2.5 2.5 0 0 1 2 19.5V8z"/></svg>
@@ -13598,10 +13618,12 @@ function openAddSongsPage(){
   hubSync(asEl.querySelector('.hub-nav'), 'add');
   $('asTitle').focus({ preventScroll: true });
   statsFeature('add_songs_page');
+  libAppxSync();   // #918: the library comes back so songs can be dragged onto it
 }
 function closeAddSongsPage(){
   if (!asEl || asEl.hidden) return;
   asEl.hidden = true; asEl.classList.remove('as-in');
+  libAppxSync();
   const o = asOpener; asOpener = null;
   if (o && o.isConnected) try { o.focus({ preventScroll: true }); } catch(e){}
 }
@@ -14780,6 +14802,55 @@ function settingsRevealEl(el){
 // #847: on desktop the top Home button turns into Player (with a player symbol) while Home is showing
 const HOME_ICO = '<path d="M12 3l9 8h-2.5v9h-5v-6h-3v6h-5v-9H3l9-8z"/>';
 const PLAYER_ICO = '<path d="M9 18V5l12-2v13M9 9l12-2M6 21a3 3 0 100-6 3 3 0 000 6zm12-3a3 3 0 100-6 3 3 0 000 6z" fill="none" stroke="currentColor" stroke-width="1.6"/>';
+/* #918: on desktop, Home keeps the library window where it is. The window shows Home's functions (radio, browse by, add songs); the bar under it flips back to the normal library. It flips back by itself while Add songs is open and while something is being dragged, so dropping a song on the library stays one move. */
+let libAppxOff = false, libAppxDrag = false, libAppxBuilt = false;
+try { libAppxOff = localStorage.getItem('ebbless.libAppx') === '0'; } catch(e){}
+function libAppxBuild(){
+  if (libAppxBuilt) return;
+  const box = document.getElementById('libAppx');
+  if (!box) return;
+  libAppxBuilt = true;
+  const row = (key, title, sub, cls) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'lx-row' + (cls ? ' ' + cls : '');
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (HUB_IC[key] || '') + '</svg>';
+    const t = document.createElement('div'); t.textContent = title;
+    if (sub){ const sp = document.createElement('span'); sp.textContent = sub; t.appendChild(sp); }
+    b.appendChild(t);
+    b.addEventListener('click', () => { if (key === 'device'){ const u = document.getElementById('uploadSongsBtn'); if (u) u.click(); } else hubGo(key); });
+    return b;
+  };
+  const head = (t) => { const h = document.createElement('h3'); h.textContent = t; box.appendChild(h); };
+  box.appendChild(row('radio', 'Radio', 'Live stations from around the world', 'lx-radio'));
+  head('Browse by');
+  box.appendChild(row('genre', 'Genre')); box.appendChild(row('region', 'Region')); box.appendChild(row('vibe', 'Vibe'));
+  head('Add songs');
+  box.appendChild(row('add', 'Add songs', 'All the ways in')); box.appendChild(row('import', 'Import your music')); box.appendChild(row('device', 'From this device'));
+  head('More');
+  box.appendChild(row('map', 'Music map'));
+  try { if (typeof applyUiLang === 'function') applyUiLang(box); } catch(e){}
+}
+function libAppxSync(){
+  const b = document.body;
+  let pageOpen = false;
+  try { pageOpen = !!(asEl && !asEl.hidden); } catch(e){}
+  const on = b.classList.contains('view-home-active') && !libAppxOff && !libAppxDrag && !pageOpen;
+  if (on) libAppxBuild();
+  b.classList.toggle('lib-appx-on', on);
+  const bar = document.getElementById('libAppxBar');
+  if (bar) bar.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String((x.dataset.lx === 'tools') === on)));
+}
+(function(){
+  const bar = document.getElementById('libAppxBar');
+  if (bar) bar.addEventListener('click', (e) => {
+    const x = e.target.closest('button[data-lx]'); if (!x) return;
+    libAppxOff = x.dataset.lx === 'lib';
+    try { localStorage.setItem('ebbless.libAppx', libAppxOff ? '0' : '1'); } catch(_){}
+    libAppxSync();
+  });
+  document.addEventListener('dragstart', () => { if (document.body.classList.contains('lib-appx-on')) setTimeout(() => { libAppxDrag = true; libAppxSync(); }, 0); });
+  const endDrag = () => { if (libAppxDrag){ libAppxDrag = false; libAppxSync(); } };
+  document.addEventListener('dragend', endDrag); document.addEventListener('drop', endDrag);
+})();
 function syncHomeNavBtn(name){
   const b = document.getElementById('navHomeBtn');
   if (!b) return;
@@ -14833,6 +14904,7 @@ function setView(name){
   document.body.classList.toggle('view-settings-active', name === 'settings');
   document.body.classList.toggle('view-home-active', name === 'home' && document.body.classList.contains('split-desktop'));
   if (name === 'home' && typeof renderHome === 'function') renderHome();
+  libAppxSync();
   if (state.deskFsOpen) csStackSync();
   if (restoreDeskFs && document.body.classList.contains('split-desktop')) toggleDesktopFs();
   if (state.queueOpen) closeQueuePanel(false);
@@ -14843,7 +14915,7 @@ function setView(name){
   Object.keys(views).forEach(k => { views[k].hidden = k !== name; });
   syncHomeNavBtn(name);
   document.querySelectorAll('.nav-btn[data-view], #bottom-nav button[data-view]').forEach(b => {
-    b.classList.toggle('is-active', b.dataset.view === name || (name === 'home' && b.dataset.view === 'search' && !!b.closest('#bottom-nav')));
+    b.classList.toggle('is-active', b.dataset.view === name);
   });
   views[name].scrollTop = 0;
   updateMiniBarVisibility();
@@ -15017,13 +15089,13 @@ document.querySelectorAll('#topnav .nav-btn[data-view], #bottom-nav button[data-
     // (setView only closes the panel when leaving library, not re-entering it).
     if (btn.dataset.view === 'library') closeLibraryPlaylistPanel();
     if (btn.dataset.view === 'home' && state.currentView === 'home'){ setView('player'); return; }   // Home toggles back to the player
-    if (btn.dataset.view === 'search' && state.currentView === 'home'){ focusHomeSearch(); views.home.scrollTop = 0; return; }   // already on the one page: jump to the field
+    if (btn.dataset.view === 'search' && state.currentView === 'home'){ focusHomeSearch(); views.home.scrollTop = 0; return; }   // already on the one page: jump to the field (top Search button, wide screens)
     setView(btn.dataset.view);
   });
 });
-// #703: holding the footer Search button opens search and starts the mic (the same micBtn the search bar uses; a tap is unchanged)
+// #703 / #905: holding the footer Home button (it was Search) opens search and starts the mic (the same micBtn the search bar uses; a tap is unchanged)
 (function(){
-  const searchNavBtn = bottomNav.querySelector('button[data-view="search"]');
+  const searchNavBtn = bottomNav.querySelector('button[data-view="home"]');
   if (!searchNavBtn) return;
   attachLongPress(searchNavBtn, () => {
     leaveFullscreen(true);
@@ -27677,6 +27749,10 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 596, date: '2026-12-17', items: [
+    'Home on a computer: the library window stays where it is and shows Radio, Browse by (genre, region, vibe) and Add songs. A small Explore / Library switch under it flips back to your library, and it flips back by itself while you add songs or drag something.',
+    'Phone: the Search button at the bottom is now Home. Home opens with the search box at the top; hold the button to search by voice.',
+  ] },
   { version: 595, date: '2026-12-17', items: [
     'Library: the filter buttons (All, Playlists, Artists and the rest) are one bar with the picked one lit, like the player\'s art buttons, and their words stay inside.',
     'Library: double-click a thumb to play it, big libraries fill in their thumbs a few at a time, and Home fits the slimmer library pane.',
@@ -37826,7 +37902,7 @@ function msTarget(id){
   const adv = (sel) => { const d = q('#settingsAdvancedBlock'); if (d && !d.open) d.open = true; return q(sel); };
   switch (id){
     case 'firstplay': return first('#view-home .hm-start') || q('#playBtn');
-    case 'search': case 'load': return importForm.offsetParent ? q('#urlInput') : nav('search');
+    case 'search': case 'load': return importForm.offsetParent ? q('#urlInput') : nav('home');
     case 'openpage': return q('#libFilterArtists:not(.hidden)') || first('#libraryListWrap .lib-card');
     case 'playlist': return q('#newPlaylistBtn');
     case 'revisit': return first('#libraryListWrap .lib-card');

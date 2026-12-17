@@ -13286,12 +13286,12 @@ Add entries in this shape:
 - **Notes:** Built 2026-12-17. Swirl icon (three nested arcs and an arrow) replaces the dice square. The random pick skips stations whose tags or name say talk, news, sports, politics, religion, weather and similar; it falls back to all stations if that leaves none. Icon seen at large and button size; the pick filter tested on sample stations, not on live station data.
 
 ### home-replaces-library-918: Library panel hides while Home is open so Home has more room (Geethub #918)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #918: when Home is open, the library window stays in place and becomes an appendix of the Home screen, so the window shape stays the same. Its content turns into functions (radio, browse by, add songs). Toggling back to the normal library keeps dragging from the center to the library easy. Owner clarified 2026-12-17: it does not just make room, the window stays.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #918 on 2026-12-16. Overlaps library-fullscreen-polish.
+- **Branch:** `claude/home-appendix-66717b` (not merged, release 596)
+- **Notes:** Built 2026-12-17. Desktop only (split layout). While Home is open the library window keeps its place and size and shows Explore: a Radio tile, Browse by (genre, region, vibe), Add songs (Add songs, Import, From this device) and Music map, each opening the same page as the Home buttons. A pill bar at the bottom of the window (Explore | Library) flips to the normal library; the choice is remembered. Drag stays easy: the window flips to the library by itself while the Add songs page is open and for the length of any drag (dragend/drop restore it). Chosen over hiding the library or giving Home the room: the pane never moves, so nothing jumps. Seen at 1400 wide: Explore, flip to Library, Add songs open, no console errors or gpu-watchdog warnings (static fills, no blur, nothing animates). Not tried: a real drag from Add songs onto a library card, and the narrower desktop widths. The drag flip waits one tick so the browser can start the drag first. Pane list is separate from #904 (radio nearer the top of Home), not touched.
 
 ### drag-from-link-menu-916: Drag from the link selection screen into the queue or library (Geethub #916)
 - **Status:** ready
@@ -13334,12 +13334,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #906 on 2026-12-16. Issue has no extra detail.
 
 ### mobile-search-is-home-905: Mobile: the search button becomes the home button (Geethub #905)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #905: On mobile, the search button should act as the home button.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #905 on 2026-12-16. Related to #906; settle both together.
+- **Branch:** `claude/home-appendix-66717b` (not merged, release 596)
+- **Notes:** Built 2026-12-17. Phone bottom bar: the Search button is now Home (house icon). Brainstorm against least clicks: Home already has the search box at the very top and the old tap went to Home with the field focused, so search stays one tap plus typing; the tap no longer pops the keyboard (a Home button should not), and holding the button still opens search with the mic (#703 kept). A second tap on Home goes back to the player, same as the wide-screen Home button. The wide-screen top Search button is unchanged. Not touched: #906 (search left of the plus in the library). Seen at 375x812: Home button lit on Home, search box on top. Onboarding step that pointed at the old Search button now points at Home.
 
 ### radio-features-near-top-904: Radio and other functions easier to find, closer to the top of Home (Geethub #904)
 - **Status:** ready
