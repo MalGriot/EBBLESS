@@ -13254,12 +13254,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #903 on 2026-12-11. Issue has no extra details. Pairs with the import side (Import your music). Playlist menu now has Export songs: Copy as text, Save as CSV file, Save as M3U file. CSV quotes every field and defuses formulas, M3U strips line breaks and only adds a YouTube link for real 11-character ids; formatting test is scripts/test-playlist-export.js (in check.sh). Verified on localhost: menu and CSV download (blob content checked). Not verified: Copy as text with real clipboard, M3U file opened in another app, Android WebView download, Liked Songs menu. Only user playlists and Liked Songs get the item.
 
 ### flux-after-fullscreen-910: Switching to fLUX while already fullscreen does not show fLUX (Geethub #910)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #910: Bug: choosing fLUX once in fullscreen shows nothing.
 - **Touches:** index.html
-- **Branch:** `claude/playback-feel-8c71c8` (no fix: not reproduced)
-- **Notes:** Synced from Geethub #910 on 2026-12-16. Issue has no extra detail. Checked 2026-12-17 at 1400x900: from the in-app fullscreen player (`desktop-fs`) in Art and in Cymatics mode, choosing fLUX opens it full size (layer 900x900, opacity 1, canvas live). Not tried: true browser fullscreen (Fullscreen API is blocked in the check pane), e.g. F on Home then play then fLUX, or fLUX's own fullscreen. Needs steps or a try on a real desktop browser.
+- **Branch:** `claude/player-controls-cdea6a` (v596, not merged, not deployed)
+- **Notes:** Synced from Geethub #910 on 2026-12-16. Issue has no extra detail. Checked 2026-12-17 at 1400x900: from the in-app fullscreen player (`desktop-fs`) in Art and in Cymatics mode, choosing fLUX opens it full size (layer 900x900, opacity 1, canvas live). Not tried: true browser fullscreen (Fullscreen API is blocked in the check pane), e.g. F on Home then play then fLUX, or fLUX's own fullscreen. Needs steps or a try on a real desktop browser. Built 2026-12-17: found the cause. In the immersive fullscreen (#flow-layer, z 50) the fLUX tab opened fLUX inline in the main player art box, which sits under that layer, so nothing showed. Now it opens as the full fLUX layer (z 60) while fullscreen is up; closing returns to the fullscreen player. Checked on localhost with fullscreen opened via the fullscreen button (in-page layer, 1400x900): fLUX fills the screen, close returns to it. Not checked: real browser fullscreen (API blocked in the pane).
 
 ### flux-repeat-visuals-909: fLUX shows repeated visuals in a predictable order (Geethub #909)
 - **Status:** merged
@@ -13302,20 +13302,20 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #916 on 2026-12-16. Issue has no extra detail.
 
 ### discover-instant-queue-915: Discover can be switched on so it instantly loads the queue (Geethub #915)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #915: Activating Discover should fill the queue immediately.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #915 on 2026-12-16. Issue has no extra detail.
+- **Branch:** `claude/player-controls-cdea6a` (v596, not merged, not deployed)
+- **Notes:** Synced from Geethub #915 on 2026-12-16. Issue has no extra detail. Built 2026-12-17: switching Discover on now fetches similar songs at once even when the queue is long (before it waited until fewer than 7 were left), and with nothing queued the button builds a Discover radio from the library (liked first). Checked on localhost: the similar-songs fetch fires on switching on. Not checked: the empty-queue radio path and the songs actually landing in the queue (worker returned errors in the pane).
 
 ### cymatics-flux-controls-914: Cymatics and fLUX controls show only on hover on the main player (Geethub #914)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #914: On the main player, the cymatics and fLUX controls appear only on hover, at the top of the art just below where the cymatics control sits now. Fullscreen stays as is.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #914 on 2026-12-16. Hover-only must not use backdrop-filter over moving art (GPU budget).
+- **Branch:** `claude/player-controls-cdea6a` (v596, not merged, not deployed)
+- **Notes:** Synced from Geethub #914 on 2026-12-16. Hover-only must not use backdrop-filter over moving art (GPU budget). Built 2026-12-17: cymatics buttons now sit on the top of the art and fLUX buttons moved from the bottom to the top; both show only while the pointer is over the art (hover devices only, touch keeps them showing). Opacity/visibility only, no backdrop-filter; fullscreen (desktop-fs) untouched. Checked on localhost: shown on hover, hidden off hover, no gpu-watchdog warnings. Not checked: phone, record/cassette art style.
 
 ### splash-changes-912: Splash only shows after an update; Go button with fingerprint and options dropdown (Geethub #912)
 - **Status:** ready
