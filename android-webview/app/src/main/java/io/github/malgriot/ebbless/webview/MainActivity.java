@@ -100,15 +100,27 @@ public class MainActivity extends Activity {
         connectWatchdog();
         recoveredLaunch = getIntent() != null && getIntent().getBooleanExtra("recovered", false);
         registerScreenReceiver();
-        if (b == null && !recoveredLaunch) {
-            // Cold start: the splash is native, so it is on screen at once and the (slow) web view is built after the first frame.
+        // The splash only shows on the first launch after the app was updated; otherwise the player is first (the page can still show its own splash after a site update).
+        boolean appUpdated = false;
+        try {
+            android.content.SharedPreferences sp = getSharedPreferences("ebb", MODE_PRIVATE);
+            @SuppressWarnings("deprecation") long vc = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+            appUpdated = sp.getLong("splashVersionCode", 0) != vc;
+            sp.edit().putLong("splashVersionCode", vc).apply();
+        } catch (Exception ignored) { appUpdated = true; }
+        if (b == null && !recoveredLaunch && appUpdated) {
+            // Cold start after an update: the splash is native, so it is on screen at once and the (slow) web view is built after the first frame.
             String override = getSharedPreferences("ebb", MODE_PRIVATE).getString("accentOverride", "");
             splash = new NativeSplash(this, new NativeSplash.Listener() {
-                @Override public void onChoose(boolean tutorial) {
+                @Override public void onEco(boolean on) {
+                    if (web != null) web.evaluateJavascript("window.ebbSetEco&&ebbSetEco(" + on + ")", null);   // the page applies it and reports back through EbbNative.eco
+                    getSharedPreferences("ebb", MODE_PRIVATE).edit().putBoolean("eco", on).apply();
+                }
+                @Override public void onChoose(int mode) {
                     Updater.holdForEnter = false;
                     Updater.runPending(MainActivity.this);   // an update that needs a tap installs with this Enter press
                     if (web == null) return;
-                    web.evaluateJavascript("window.__ebbNativeChose=true;(function(){var x=document.getElementById('" + (tutorial ? "splashPlayTutorial" : "splashSkipTutorial") + "');if(x)x.click();})()", null);
+                    web.evaluateJavascript("window.__ebbNativeChose=true;(function(){var x=document.getElementById('" + (mode == NativeSplash.MODE_TUTORIAL ? "splashPlayTutorial" : mode == NativeSplash.MODE_RESUME ? "splashPlayNow" : "splashSkipTutorial") + "');if(x)x.click();})()", null);
                 }
                 @Override public void onRevealed() { root.postDelayed(MainActivity.this::startWebOnce, 400); }
                 @Override public void onFinished() { splashDone(); }
@@ -528,6 +540,8 @@ public class MainActivity extends Activity {
                     startActivity(new Intent(MainActivity.this, SpotifyImportActivity.class).putExtra("script", script));
                 });
             }
+            /** Eco mode was switched (in the page): remembered so the next native splash skips its video and fades. */
+            @android.webkit.JavascriptInterface public void eco(boolean on) { getSharedPreferences("ebb", MODE_PRIVATE).edit().putBoolean("eco", on).apply(); }
             /** The page has wired up its own Enter / Tutorial. */
             @android.webkit.JavascriptInterface public void choiceReady() { runOnUiThread(() -> { if (splash != null) splash.pageReady(); }); }
             /** The beta lock is showing: the splash must not cover it. */

@@ -37,8 +37,10 @@ import java.util.Calendar;
  */
 class NativeSplash extends FrameLayout {
     interface Listener {
-        /** Visitor chose; the page should act (it is ready). */
-        void onChoose(boolean tutorial);
+        /** Visitor chose (MODE_GO, MODE_TUTORIAL or MODE_RESUME); the page should act (it is ready). */
+        void onChoose(int mode);
+        /** Eco mode switched in the menu: the page applies it (and remembers it). */
+        void onEco(boolean on);
         /** Video is on screen; heavy work (the web view) may start now. */
         void onRevealed();
         /** Splash is gone. */
@@ -48,7 +50,8 @@ class NativeSplash extends FrameLayout {
     private static final String[] LETTER_HEX = {"#e0b45c", "#d98aa3", "#a89aef", "#d68a63", "#9aa9bd", "#5fcabf", "#d17a72"};
     private static final int[] START_LETTER = {6, 2, 5, 1, 4, 0, 3};
     private static final float VIDEO_ASPECT = 540f / 1080f;
-    private static final String LINE = "Turning the tides...";
+    private static final String LINE = "updating...";
+    static final int MODE_GO = 0, MODE_TUTORIAL = 1, MODE_RESUME = 2;
 
     private final Activity act;
     private final Listener listener;
@@ -58,13 +61,17 @@ class NativeSplash extends FrameLayout {
     private final ImageView logo;
     private final LinearLayout buttons;
     private final TextView loading;
-    private final Button tutorialBtn;
+    private final boolean eco;
+    private long revealedAt;
+    private boolean choiceShown;
+    private LinearLayout menu;
     private Button updateBtn;
     private final Paint tintPaint = new Paint();
     private final int[] accent;
     private final int[] finalTint;
     private MediaPlayer video, enterSound;
-    private boolean revealed, pageReady, chosen, finished, chosenTutorial, soundReady;
+    private boolean revealed, pageReady, chosen, finished, soundReady;
+    private int chosenMode;
     private int dots;
 
     NativeSplash(Activity a, Listener l, String accentOverride) {
@@ -75,6 +82,7 @@ class NativeSplash extends FrameLayout {
         setBackgroundColor(Color.BLACK);
         setClickable(true);
 
+        eco = a.getSharedPreferences("ebb", Activity.MODE_PRIVATE).getBoolean("eco", false);   // Eco mode: no video, no fades
         accent = accentOverride != null && !accentOverride.isEmpty() ? parseColor(accentOverride) : clockAccent();
         finalTint = new int[]{mix(accent[0]), mix(accent[1]), mix(accent[2])};
 
@@ -106,24 +114,64 @@ class NativeSplash extends FrameLayout {
         logo.setAlpha(0f);
 
         buttons = new LinearLayout(a);
-        buttons.setOrientation(LinearLayout.HORIZONTAL);
-        buttons.setGravity(Gravity.CENTER);
+        buttons.setOrientation(LinearLayout.VERTICAL);
+        buttons.setGravity(Gravity.CENTER_HORIZONTAL);
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-2, -2);
         bp.topMargin = (int) (44 * dp);
         col.addView(buttons, bp);
 
-        tutorialBtn = pill("Tutorial", rgb(accent), 0xFF151107, 0);
-        Button enterBtn = pill("Enter", 0xE61A1A1A, Color.WHITE, 0x55FFFFFF);
-        LinearLayout.LayoutParams g = new LinearLayout.LayoutParams(-2, (int) (48 * dp));
-        g.rightMargin = (int) (6 * dp);
-        LinearLayout.LayoutParams g2 = new LinearLayout.LayoutParams(-2, (int) (48 * dp));
-        g2.leftMargin = (int) (6 * dp);
-        buttons.addView(tutorialBtn, g);
-        buttons.addView(enterBtn, g2);
+        // Go: a round fingerprint button, the one way in
+        FrameLayout go = new FrameLayout(a);
+        GradientDrawable gd = new GradientDrawable();
+        gd.setShape(GradientDrawable.OVAL);
+        gd.setColor(rgb(accent));
+        go.setBackground(gd);
+        go.setContentDescription("Go");
+        go.addView(new Fingerprint(a, 0x4D151107), new FrameLayout.LayoutParams(-1, -1));
+        TextView goText = new TextView(a);
+        goText.setText("go");
+        goText.setTextColor(0xFF151107);
+        goText.setTextSize(24);
+        goText.setTypeface(goText.getTypeface(), android.graphics.Typeface.BOLD);
+        goText.setGravity(Gravity.CENTER);
+        go.addView(goText, new FrameLayout.LayoutParams(-1, -1));
+        buttons.addView(go, new LinearLayout.LayoutParams((int) (88 * dp), (int) (88 * dp)));
+        go.setOnClickListener(v -> choose(MODE_GO));
+
+        // the arrow under it opens Resume / Tutorial / Eco mode
+        TextView arrow = new TextView(a);
+        arrow.setText("\u2304");
+        arrow.setTextColor(0xD9FFFFFF);
+        arrow.setTextSize(26);
+        arrow.setGravity(Gravity.CENTER);
+        arrow.setContentDescription("More options");
+        buttons.addView(arrow, new LinearLayout.LayoutParams((int) (64 * dp), (int) (40 * dp)));
+        menu = new LinearLayout(a);
+        menu.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable md = new GradientDrawable();
+        md.setColor(0xF5121212);
+        md.setCornerRadius(16 * dp);
+        md.setStroke((int) Math.max(1, dp), 0x33FFFFFF);
+        menu.setBackground(md);
+        menu.setPadding((int) (6 * dp), (int) (6 * dp), (int) (6 * dp), (int) (6 * dp));
+        menu.setVisibility(View.GONE);
+        menu.addView(menuItem("Resume", () -> choose(MODE_RESUME)));
+        menu.addView(menuItem("Tutorial", () -> choose(MODE_TUTORIAL)));
+        android.widget.Switch ecoSw = new android.widget.Switch(a);
+        ecoSw.setText("Eco mode");
+        ecoSw.setTextColor(Color.WHITE);
+        ecoSw.setTextSize(16);
+        ecoSw.setChecked(eco);
+        ecoSw.setPadding((int) (14 * dp), 0, (int) (14 * dp), 0);
+        ecoSw.setOnCheckedChangeListener((v, on) -> listener.onEco(on));
+        menu.addView(ecoSw, new LinearLayout.LayoutParams((int) (230 * dp), (int) (44 * dp)));
+        buttons.addView(menu, new LinearLayout.LayoutParams(-2, -2));
+        arrow.setOnClickListener(v -> {
+            boolean open = menu.getVisibility() != View.VISIBLE;
+            menu.setVisibility(open ? View.VISIBLE : View.GONE);
+            arrow.setRotation(open ? 180f : 0f);
+        });
         buttons.setAlpha(0f);
-        buttons.setEnabled(false);
-        tutorialBtn.setOnClickListener(v -> choose(true));
-        enterBtn.setOnClickListener(v -> choose(false));
         buttons.setVisibility(View.INVISIBLE);
 
         loading = new TextView(a);
@@ -180,7 +228,43 @@ class NativeSplash extends FrameLayout {
         return b;
     }
 
+    private TextView menuItem(String text, Runnable r) {
+        TextView t = new TextView(act);
+        t.setText(text);
+        t.setTextColor(Color.WHITE);
+        t.setTextSize(16);
+        t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setPadding((int) (14 * dp), 0, (int) (14 * dp), 0);
+        t.setMinHeight((int) (44 * dp));
+        t.setWidth((int) (230 * dp));
+        t.setOnClickListener(v -> r.run());
+        return t;
+    }
+
+    /** Concentric broken arcs: a drawn fingerprint, faint behind the word on the Go button. */
+    private static class Fingerprint extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Fingerprint(Activity a, int color) {
+            super(a);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setColor(color);
+            p.setStrokeWidth(2.4f * a.getResources().getDisplayMetrics().density);
+        }
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            float cx = getWidth() / 2f, cy = getHeight() * 0.56f, u = getWidth() / 88f;
+            float[] r = {8, 14, 20, 26, 32};
+            float[] start = {200, 190, 205, 195, 210};
+            float[] sweep = {300, 280, 290, 270, 250};
+            for (int i = 0; i < r.length; i++) {
+                android.graphics.RectF o = new android.graphics.RectF(cx - r[i] * u, cy - r[i] * u, cx + r[i] * u, cy + r[i] * u);
+                c.drawArc(o, start[i], sweep[i], false, p);
+            }
+        }
+    }
+
     private void startVideo(Surface surface) {
+        if (eco) { reveal(); return; }
         try {
             video = new MediaPlayer();
             AssetFileDescriptor afd = act.getAssets().openFd("brand/assets/splash-cymatics-native.mp4");
@@ -204,12 +288,13 @@ class NativeSplash extends FrameLayout {
     private void reveal() {
         if (revealed || finished) return;
         revealed = true;
+        revealedAt = android.os.SystemClock.uptimeMillis();
         listener.onRevealed();
-        black.animate().alpha(0f).setDuration(700).withEndAction(() -> black.setVisibility(View.GONE)).start();
-        logo.animate().alpha(1f).setStartDelay(350).setDuration(700).start();
-        buttons.setVisibility(View.VISIBLE);
-        buttons.setTranslationY(10 * dp);
-        buttons.animate().alpha(1f).translationY(0f).setStartDelay(1000).setDuration(500).start();
+        black.animate().alpha(0f).setDuration(eco ? 0 : 700).withEndAction(() -> black.setVisibility(View.GONE)).start();
+        logo.animate().alpha(1f).setStartDelay(eco ? 0 : 350).setDuration(eco ? 0 : 700).start();
+        postDelayed(this::showLoading, eco ? 0 : 1000);   // "updating..." until the page has loaded behind us, then Go
+        maybeShowChoice();
+        if (eco) { applyTint(1f); return; }
         ValueAnimator va = ValueAnimator.ofFloat(0f, 1f);
         va.setDuration(3000);
         va.setInterpolator(new AccelerateDecelerateInterpolator());
@@ -227,15 +312,15 @@ class NativeSplash extends FrameLayout {
         tv.setLayerPaint(tintPaint);
     }
 
-    private void choose(boolean tutorial) {
-        if (chosen || finished) return;
+    private void choose(int mode) {
+        if (chosen || finished || !pageReady) return;
         chosen = true;
-        chosenTutorial = tutorial;
+        chosenMode = mode;
         releaseVideo();   // the phone has very few H.264 decoders: give ours back now so the first song's player can have it
-        if (!tutorial && enterSound != null && soundReady) enterSound.start();
+        if (mode != MODE_TUTORIAL && enterSound != null && soundReady) enterSound.start();
         buttons.animate().cancel();
         buttons.animate().alpha(0f).setStartDelay(0).setDuration(200).withEndAction(() -> buttons.setVisibility(View.INVISIBLE)).start();
-        if (pageReady) finish(false); else showLoading();
+        finish(false);
     }
 
     /** A newer app exists: offer it under Enter. Tapping installs it now (Android's own confirm screen, if it wants one, opens at once). */
@@ -272,7 +357,22 @@ class NativeSplash extends FrameLayout {
     /** Page has its Enter/Tutorial wired up. */
     void pageReady() {
         pageReady = true;
-        if (chosen) finish(false);
+        maybeShowChoice();
+    }
+
+    /** Go fades in once the page is ready and "updating..." has been on screen long enough to read. */
+    private void maybeShowChoice() {
+        if (!revealed || !pageReady || choiceShown || finished) return;
+        choiceShown = true;
+        long wait = Math.max(0, (eco ? 0 : 2200) - (android.os.SystemClock.uptimeMillis() - revealedAt));
+        postDelayed(() -> {
+            if (finished) return;
+            loading.animate().cancel();
+            loading.setVisibility(View.INVISIBLE);
+            buttons.setVisibility(View.VISIBLE);
+            buttons.setTranslationY(eco ? 0 : 10 * dp);
+            buttons.animate().alpha(1f).translationY(0f).setStartDelay(0).setDuration(eco ? 0 : 500).start();
+        }, wait);
     }
 
     /** Safety net: only if the page never became ready. A ready page waits for the visitor as long as they like. */
@@ -291,7 +391,7 @@ class NativeSplash extends FrameLayout {
         loading.animate().alpha(1f).setDuration(250).start();
         postDelayed(new Runnable() {
             @Override public void run() {
-                if (finished) return;
+                if (finished || choiceShown) return;
                 SpannableString sp = new SpannableString(LINE);
                 sp.setSpan(new ForegroundColorSpan(0x00FFFFFF), LINE.length() - 3 + (dots++ % 4), LINE.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 loading.setText(sp);
@@ -303,7 +403,7 @@ class NativeSplash extends FrameLayout {
     private void finish(boolean locked) {
         if (finished) return;
         finished = true;
-        if (!locked) listener.onChoose(chosenTutorial);
+        if (!locked) listener.onChoose(chosenMode);
         animate().alpha(0f).setStartDelay(locked ? 0 : 150).setDuration(locked ? 200 : 400).withEndAction(() -> {
             release();
             if (getParent() != null) ((android.view.ViewGroup) getParent()).removeView(this);
