@@ -12986,12 +12986,12 @@ Add entries in this shape:
 - **Notes:** Test: node scripts/test-home-order.js. setView('search') still works and means Home with the field focused. Esc leaves the page on desktop widths. Not verified: real phone keyboard, Hindi UI strings for the new Made for you subtitles (English only for now), a user with many playlists at 768 px.
 
 ### library-fullscreen-polish: Library: full-width view fixes (home page fits, art fades, thumbs trimmed, filter menu, thumbs load one at a time) (Geethub #872, #865, #866, #867, #863, #883, #882)
-- **Status:** in-progress
+- **Status:** review
 - **Priority:** medium
 - **Description:** #872: when library is fully extended, the home page should accommodate the slimmer size it's squished to | #865: when library is fully extended, the song art doesn't fade on song change - it just switches suddenly | #866: remove extra info from thumbs in library | #867: library: filter menu is looking glitchy on desktop when the playlist tab is active | #863: load library thumbs one at a time so it doesn't freeze the app. do it quickly but with less stress on the gpu
 - **Touches:** index.html
 - **Branch:** lane `library-home-queue` (own app worktree; HQ-style batch 2026-11-30)
-- **Notes:** Synced from Geethub #872, #865, #866, #867, #863 on 2026-11-16. Also synced 2026-11-30: #883: "Library" title left-aligned with the lists below; #882: desktop: filter tab words stretch past their container.
+- **Notes:** Synced from Geethub #872, #865, #866, #867, #863 on 2026-11-16. Also synced 2026-11-30: #883: "Library" title left-aligned with the lists below; #882: desktop: filter tab words stretch past their container. Built 2026-12-17 on `claude/library-home-queue-42e0b5` (release 595, not deployed): #872, #867, #863, #883, #882 done; #866 already on main. Folded in Geethub #913 (filter buttons are one lit bar like the player art selector, words stay inside) and #911 (region and genre artist names show in full, no ellipsis). NOT done: #865 (art fade when the library is expanded) shares the art swapper with `art-fade-and-color`; recheck after that lane merges.
 
 ### art-fade-and-color: Art fades to the next song's art on skip; UI always switches to the new song's color (Geethub #853, #837, #845, #899)
 - **Status:** in-progress
@@ -13067,12 +13067,12 @@ Add entries in this shape:
   2026-12-14 radio-land (v594): the v584/v586 radio work was already on main. Shipped: #820 (flags on country search rows and Artists from X) and #858 dice + Near me buttons (verified on localhost: flags show, dice flies to a station and opens its page, Near me asks for location only on press, no console errors or gpu-watchdog warnings). #819 (Play songs from here playlist builder) REJECTED by the owner and removed completely (rmPlayRegion, its button, its release-note line); the older Songs from here search button stays. Still open and not built: #817 (what is playing on a station), #825 and #821 (browse pages in the middle section, footer player). Radio Garden features still not built: recent stations history, share a station link, next/previous station within a region.
 
 ### top-artists-photos: Top artists show the artist's photo, not album covers (Geethub #848)
-- **Status:** in-progress
+- **Status:** review
 - **Priority:** medium
 - **Description:** #848: top artists should show the artists' photos not their album covers
 - **Touches:** index.html
 - **Branch:** lane `library-home-queue` (own app worktree; HQ-style batch 2026-11-30)
-- **Notes:** Synced from Geethub #848 on 2026-11-16.
+- **Notes:** Synced from Geethub #848 on 2026-11-16. Already on main (release 568); verified present 2026-12-17.
 
 ### prev-song-delay: Previous song takes 30s and starts mid-song; current song should fade out sooner (Geethub #846)
 - **Status:** in-progress
@@ -13091,20 +13091,20 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #844 on 2026-11-16. Also synced 2026-11-30: #886: remove DJ mode from the player window until it is developed (conflicts with building markers now; decide). Owner decision 2026-11-30: build the markers. Do not hide DJ mode; move its entry point off the player so it takes no player UI space for now (resolves the #886 conflict).
 
 ### home-page-polish: Home page: top-song spacing, artist-name centering, drop All/Playlist buttons, hover clipping, playlist list alphabetical (Geethub #843, #842, #841, #840, #839, #875)
-- **Status:** in-progress
+- **Status:** review
 - **Priority:** medium
 - **Description:** #843: home page: top songs list items: the artist is too close beneath the title. | #842: home page: top artists' names are not center aligned beneath the thumb pic | #841: home page: "all" and "playlist" buttons are unnecessary under the search bar. | #840: home page: on:hover the buttons are clipped by the mask | #839: "add to playlist" list should be in alphabetical order (liked should stay at the top)
 - **Touches:** index.html
 - **Branch:** lane `library-home-queue` (own app worktree; HQ-style batch 2026-11-30)
-- **Notes:** Synced from Geethub #843, #842, #841, #840, #839 on 2026-11-16. Also synced 2026-11-30: #875: recently played on home shows songs, not playlists.
+- **Notes:** Synced from Geethub #843, #842, #841, #840, #839 on 2026-11-16. Also synced 2026-11-30: #875: recently played on home shows songs, not playlists. Built 2026-12-17 (release 595, not deployed): #875 Recently played shows songs; #843, #842, #841, #840, #839 already on main. Folded in Geethub #917: top artist and top album names centered under their art, long names wrap to two lines.
 
 ### queue-library-actions: Queue/library: stray trailer in queue, double-click plays, cmd/ctrl-click plays next, queue auto-scrolls to now playing, unheart does not skip (Geethub #836, #827, #826, #824, #822)
-- **Status:** in-progress
+- **Status:** review
 - **Priority:** medium
 - **Description:** #836: avengers doomsday official trailer started playing in the middle of a queue. why?? | #827: double-clicking something in the library should start playing it immediately | #826: cmd/ctrl clicking a song, playlist episode, album, or playlist should play it next on queue | #824: queue: the list should always slide after some time of no scrolling to put now playing at the top and the previously played should be above now playing - not at the bottom of the list | #822: when you heart a song then unheart it, it skips to the next song and erases it from the queue. it shouldn't do that
 - **Touches:** index.html
 - **Branch:** lane `library-home-queue` (own app worktree; HQ-style batch 2026-11-30)
-- **Notes:** Synced from Geethub #836, #827, #826, #824, #822 on 2026-11-16.
+- **Notes:** Synced from Geethub #836, #827, #826, #824, #822 on 2026-11-16. Already on main (release 568: #826, #824, #822; #836 is worker-side); #827 double-click plays, built 2026-12-17 (release 595, not deployed).
 
 ### cassette-splash-polish: Cassette and splash: remove star, peel hint, reel hover grow, subtitle pops after EBBLESS (Geethub #813, #812, #811, #810, #894)
 - **Status:** merged
@@ -13195,12 +13195,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #885 on 2026-11-30. Done: on phones `#queue-panel` uses `translateX(100%)` to `0` (same size, still above the bottom nav) instead of rising from the bottom; swipe-to-dismiss is now a swipe right from the handle or header (rows keep their own sideways swipes). Checked at 375px: open transition animates translateX, scrim tap and swipe right both close. History and library sheets unchanged (not asked). sw.js v582 plus WHATS_NEW 582.
 
 ### unliked-playlist-hidden-884: No "unliked" playlist until the person has thumbed down a song (Geethub #884)
-- **Status:** in-progress
+- **Status:** review
 - **Priority:** medium
 - **Description:** #884: hide the unliked playlist until at least one thumbs-down exists.
 - **Touches:** index.html
 - **Branch:** lane `library-home-queue` (own app worktree; HQ-style batch 2026-11-30)
-- **Notes:** Synced from Geethub #884 on 2026-11-30.
+- **Notes:** Synced from Geethub #884 on 2026-11-30. Built 2026-12-17 (release 595, not deployed); browser-tested.
 
 ### splash-resume-881: Splash page gets a Resume button that opens the app and plays at once (Geethub #881)
 - **Status:** merged
@@ -13211,12 +13211,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #881 on 2026-11-30. Already shipped in v578 (T-0010): splash shows Resume instead of Enter when a saved queue exists, and `splashResume()` enters the app and calls `resumePlayback()` in the same tap. No code change; re-checked at 375px that the Resume button shows and Enter hides with `can-resume`, and `scripts/test-first-play.js` passes. Real playback from the tap not re-tested here (needs a saved queue on a real device). Owner to confirm this matches what #881 wanted, or say what is still missing.
 
 ### youtube-playlist-add-880: Adding a YouTube playlist link asks "Add playlist" (saves to library), not "Add to playlist" (Geethub #880)
-- **Status:** in-progress
+- **Status:** review
 - **Priority:** medium
 - **Description:** #880: for a YouTube playlist link the prompt should be "add playlist" so it saves to the library; the rest of the flow is fine.
 - **Touches:** index.html
 - **Branch:** lane `library-home-queue` (own app worktree; HQ-style batch 2026-11-30)
-- **Notes:** Synced from Geethub #880 on 2026-11-30.
+- **Notes:** Synced from Geethub #880 on 2026-11-30. Built 2026-12-17 (release 595, not deployed); source-tested, shows "Add playlist" for playlist links.
 
 ### mobile-title-marquee-877: Mobile: title marquee spans the full width, as wide as the duration numbers (Geethub #877)
 - **Status:** merged

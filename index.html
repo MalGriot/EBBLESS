@@ -557,6 +557,10 @@ video.lib-bg-video.is-playing{opacity:1}
 #view-home .hm-card.is-artist img,#view-home .hm-card.is-artist .hm-ph{border-radius:50%}
 #view-home .hm-card.is-artist{text-align:center}   /* #842 */
 #view-home .hm-card.is-artist .hm-n,#view-home .hm-card.is-artist .hm-s{text-align:center}
+/* #917: top artist and top album names sit centered under their art; a long name wraps to two lines instead of running into the next tile */
+#view-home .hm-card.is-centered,#view-home .hm-card.is-artist{text-align:center}
+#view-home .hm-card.is-centered .hm-n,#view-home .hm-card.is-centered .hm-s{text-align:center}
+#view-home .hm-card.is-centered .hm-n,#view-home .hm-card.is-artist .hm-n{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;line-height:1.25}
 #view-home .hm-ph{display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;color:var(--faint)}
 #view-home .hm-n{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #view-home .hm-s{font-size:11.5px;color:var(--faint-2);margin-top:-4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -821,6 +825,9 @@ body.onb-active .paste-guide{display:none}
 @media (min-width:860px){.lib-filter-more{display:none!important}}   /* #774: desktop has room, no chevron squeezing the pills */
 .lib-filter-btn{position:relative;flex:1 1 auto;min-width:0;white-space:nowrap;height:32px;padding:0 clamp(3px,2.4cqw,12px);border-radius:16px;border:1px solid var(--border-2);
   font-size:clamp(8.5px,4.2cqw,12.5px);font-weight:600;color:var(--faint);transition:background var(--dur-ui) var(--ease-out),color var(--dur-ui) var(--ease-out)}
+/* #913: the filters are one bar with the picked one lit, like the player's art selector (.visual-tabs); words never run past their button */
+.lib-filter{gap:2px;padding:3px;border-radius:20px;background:var(--panel-2)}
+.lib-filter-btn{border:0;background:transparent;border-radius:16px;overflow:hidden;text-overflow:clip}
 .lib-filter-btn:hover{color:var(--text)}
 .lib-filter-btn.is-active{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#151107)}   /* lit pills follow the UI color (#495) */
 .lib-head-actions{flex:1;min-width:0}
@@ -839,10 +846,10 @@ body.onb-active .paste-guide{display:none}
   .lib-top>.queue-head{grid-column:1;grid-row:1;padding:0;min-height:26px}   /* #883: the title lines up with the lists below, no 20px indent */   /* #758: title centers on the 26px action row, like the Queue title beside Discover */
   .lib-top>.section-label-row{grid-column:2;grid-row:1;align-self:center}
   .lib-top{padding-top:10px}
-  body.split-desktop .lib-filter{gap:10px}   /* #758: same 10px spacing between pills as between Discover and the Queue icon buttons */
+  body.split-desktop .lib-filter{gap:2px}   /* #913: one bar, buttons sit close together (#758 spacing replaced) */
   body.split-desktop .lib-filter-btn{height:26px}   /* #758: pills match the 26px Discover / icon buttons in the Queue header */
   /* #882/#867: the pills keep their words inside them: natural width, and they wrap to a second row in the narrow library instead of squeezing */
-  body.split-desktop .lib-filter{flex-wrap:wrap;row-gap:8px}
+  body.split-desktop .lib-filter{flex-wrap:wrap;row-gap:2px}
   body.split-desktop .lib-filter-btn{flex:0 0 auto;min-width:auto;padding:0 12px;font-size:12.5px}
 }
 .lib-menu-head{padding:8px 10px 4px;font-size:11px;font-weight:600;color:var(--faint-2);letter-spacing:.02em}
@@ -856,7 +863,7 @@ body.onb-active .paste-guide{display:none}
   #libSearchToggle svg{width:18px;height:18px}
   .lib-filter-btn{height:32px;text-align:center}   /* #495: tighter pills so all five share one row; they wrap only on very narrow screens */
   .lib-filter-btn::after{content:"";position:absolute;inset:-6px 0}
-  .lib-filter{padding:5px 0;gap:6px}
+  .lib-filter{padding:3px;gap:2px}   /* #913 */
   .lib-pillrow .lib-sort-btn{width:36px;height:36px}
   .lib-sort-menu .art-style-opt{min-height:44px}
 }
@@ -1294,7 +1301,7 @@ html.reduce-motion .lib-grid:not(.is-list) .lib-card .info .name{display:block;w
 .fm-artist{position:relative}
 .fm-artist-open{display:block;width:100%;text-align:center;color:var(--text)}
 .fm-artist-open img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;background:var(--panel-2)}
-.fm-artist-name{display:block;margin-top:6px;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fm-artist-name{display:block;margin-top:6px;font-size:12.5px;font-weight:600;line-height:1.25;white-space:normal;overflow-wrap:anywhere}   /* #911: the whole name shows, on as many lines as it needs, never cut with ... */
 .fm-add{position:absolute;right:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--on-accent,#151107);font-size:20px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center}
 .rec-artists .fm-add{width:22px;height:22px;font-size:15px}
 /* results skeleton (static shapes, no animation) and the retry state */
@@ -24016,8 +24023,8 @@ function renderHome(){
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   let cur = null;
   const section = (title) => { const sec = mk('section', 'hm-sec'); sec.appendChild(mk('h2', '', title)); cur.appendChild(sec); return sec; };
-  const card = (name, sub, src, onClick, round) => {
-    const b = mk('button', 'hm-card' + (round ? ' is-artist' : '')); b.type = 'button'; b.title = name;
+  const card = (name, sub, src, onClick, round, center) => {
+    const b = mk('button', 'hm-card' + (round ? ' is-artist' : '') + (center ? ' is-centered' : '')); b.type = 'button'; b.title = name;
     let cover;
     if (src){ cover = document.createElement('img'); cover.loading = 'lazy'; cover.alt = ''; attachCardArt(cover, src); }
     else { cover = mk('div', 'hm-ph', (name || '?').charAt(0).toUpperCase()); }
@@ -24054,7 +24061,7 @@ function renderHome(){
   const top = (kind, limit) => lib.filter(x => libSectionOf(x.pl) === kind && x.pl.tracks.length && plays(x.pl) > 0).sort((a, b) => plays(b.pl) - plays(a.pl)).slice(0, limit);
   const topCards = (title, kind) => {
     const list = top(kind, 10);
-    if (list.length) row(section(title), list.map(x => card(x.pl.name, playsText(plays(x.pl)), coverOf(x.pl), () => toggleLibraryPlaylistPanel(x.id))));
+    if (list.length) row(section(title), list.map(x => card(x.pl.name, playsText(plays(x.pl)), coverOf(x.pl), () => toggleLibraryPlaylistPanel(x.id), false, kind === 'album')));
   };
   const parts = {
     // #875: the songs you played last, newest first (one tap plays), not the playlists they came from
@@ -27416,6 +27423,13 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 595, date: '2026-12-17', items: [
+    'Library: the filter buttons (All, Playlists, Artists and the rest) are one bar with the picked one lit, like the player\'s art buttons, and their words stay inside.',
+    'Library: double-click a thumb to play it, big libraries fill in their thumbs a few at a time, and Home fits the slimmer library pane.',
+    'Home: top artist and top album names are centered under their pictures and wrap instead of running into the next one. Recently played lists songs, not playlists.',
+    'Browse by region and by genre: artist names show in full instead of ending in dots.',
+    'The Unliked playlist only appears once you have thumbed a song down. Pasting a YouTube playlist link now offers Add playlist.',
+  ] },
   { version: 594, date: '2026-12-14', items: [
     'Radio: a station page now shows its art across the whole top section instead of a small square.',
     'Radio map: a dice button plays a random station from anywhere, and a Near me button finds stations around you (it only asks for your location when you tap it).',
