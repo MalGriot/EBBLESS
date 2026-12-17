@@ -13002,12 +13002,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #853, #837, #845 on 2026-11-16. Also synced 2026-11-30: #899: desktop: UI colors switch without fading, at least the background should fade.
 
 ### album-page-rework: Album page: one album page, more info, play any track or the whole album in one click, album art and song-menu album open it (Geethub #869, #857, #856, #807, #898, #897, #896, #895)
-- **Status:** in-progress
+- **Status:** review
 - **Priority:** medium
 - **Description:** #869: the two types of album page... | #857: alsbum page needs more info and you should be able to play any of the tracks in one click or start the album in one click | #856: clicking album art should open the album page | #807: song menu: album should be clickable and take you to the album page
 - **Touches:** index.html
 - **Branch:** lane `album-page` (own app worktree; HQ-style batch 2026-11-30)
-- **Notes:** Synced from Geethub #869, #857, #856, #807 on 2026-11-16. Also synced 2026-11-30: #898: album page should carry the same info as the song page (year, credits, trivia); #897: library-album page and non-library album page differ; use the library format for all; #896: play/shuffle on album page waits a long time; load the first song at once and fade in; #895: clicking the album art opens the album window.
+- **Notes:** Synced from Geethub #869, #857, #856, #807 on 2026-11-16. Also synced 2026-11-30: #898: album page should carry the same info as the song page (year, credits, trivia); #897: library-album page and non-library album page differ; use the library format for all; #896: play/shuffle on album page waits a long time; load the first song at once and fade in; #895: clicking the album art opens the album window. Review 2026-12-17: built on branch claude/album-page-1614ea (main merged in). One album page for library and non-library albums, Play/Shuffle load the first song and fade over, song-menu Album and player-cover tap open it, Info section (released, label, genre, credits, trivia). Checked on localhost at 1280 and 390 wide with In Rainbows; credits loaded from MusicBrainz. Trivia for In Rainbows came from Wikipedia and described the From the Basement video, a loose match worth watching. Not re-checked this round: song tap playing the album from that song, Shuffle random start, Add to library. See docs/album-page-2026-11.md.
 
 ### official-video-and-video-section: Official video option on video select (dup of #781, already ready) plus a Videos section/tab (next to podcasts, saved from YouTube/Vimeo) (Geethub #870, #868, #814, #889, #888)
 - **Status:** merged
@@ -13131,12 +13131,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #808 on 2026-11-16. The 4 second hold after a manual scroll already shipped on 2026-11-16 (commit 533248b) for synced lyrics. This lane adds the same hold to untimed lyrics auto-scroll (index.html lyricsAutoScrollTick). Checked in the preview with simulated lines; not tested with a real unsynced song.
 
 ### song-page-duration: Song page: duration and plays laid out better (Geethub #832)
-- **Status:** in-progress
+- **Status:** review
 - **Priority:** medium
 - **Description:** #832: song page: duration and plays should be displayed differently. they are awkward where they are
 - **Touches:** index.html
 - **Branch:** lane `album-page` (own app worktree; HQ-style batch 2026-11-30)
-- **Notes:** Synced from Geethub #832 on 2026-11-16.
+- **Notes:** Synced from Geethub #832 on 2026-11-16. Review 2026-12-17: length and plays now sit in the meta line over the cover ("Song · 3:21 · Played 4 times"), the stat boxes are gone. Same branch as album-page-rework.
 
 ### desktop-fullscreen-queue-lyrics: Desktop fullscreen: Q queue replaces the right-side line queue; lyrics sit on the left with no grey background (Geethub #901, #900)
 - **Status:** merged
@@ -13249,3 +13249,19 @@ Add entries in this shape:
 - **Touches:** index.html (playlist menu)
 - **Branch:** `claude/serene-mclaren-87f726` (v583, not merged, not deployed)
 - **Notes:** Synced from Geethub #903 on 2026-12-11. Issue has no extra details. Pairs with the import side (Import your music). Playlist menu now has Export songs: Copy as text, Save as CSV file, Save as M3U file. CSV quotes every field and defuses formulas, M3U strips line breaks and only adds a YouTube link for real 11-character ids; formatting test is scripts/test-playlist-export.js (in check.sh). Verified on localhost: menu and CSV download (blob content checked). Not verified: Copy as text with real clipboard, M3U file opened in another app, Android WebView download, Liked Songs menu. Only user playlists and Liked Songs get the item.
+
+### podcast-episode-description-908: Podcast episode window shows the episode description (Geethub #908)
+- **Status:** review
+- **Priority:** medium
+- **Description:** #908: Show the episode description in the podcast episode window.
+- **Touches:** index.html, worker/src/index.js, worker/src/pod-text.js
+- **Branch:** `claude/album-page-1614ea` (not merged)
+- **Notes:** Built 2026-12-17. The episode's song page shows the show notes as plain text (no Lyrics tab for episodes). The worker's /podepisode now returns `notes` (cache key pod9), so the WORKER MUST BE DEPLOYED for it to show; until then the page says "No episode description found." Fetched once per session, not saved with the episode. Worker test added. Checked on localhost with a mocked /podepisode response.
+
+### radio-random-portal-icon-907: Radio map: random-station button icon is a swirl like a portal, and it skips talk stations (Geethub #907)
+- **Status:** review
+- **Priority:** medium
+- **Description:** #907: Change the random-station button icon to a portal-like swirl. Random pick should avoid talk radio stations.
+- **Touches:** index.html
+- **Branch:** `claude/album-page-1614ea` (not merged)
+- **Notes:** Built 2026-12-17. Swirl icon (three nested arcs and an arrow) replaces the dice square. The random pick skips stations whose tags or name say talk, news, sports, politics, religion, weather and similar; it falls back to all stations if that leaves none. Icon seen at large and button size; the pick filter tested on sample stations, not on live station data.

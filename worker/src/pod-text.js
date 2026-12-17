@@ -194,3 +194,16 @@ export function cuesToLines(cues) {
 export function parseTranscript(text, kind) {
   return cuesToLines(kind === 'json' ? parseTranscriptJson(text) : parseTimedText(text));
 }
+
+// One episode's show notes as plain text (#908): paragraph and line breaks kept, tags and entities dropped, capped.
+// Only /podepisode asks for it, so the 300-episode /podcast payload does not grow.
+export function episodeNotes(item) {
+  const pick = (tag) => { const m = String(item || '').match(new RegExp('<' + tag + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + tag + '>', 'i')); return m ? m[1].replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, '$1') : ''; };
+  const raw = pick('content:encoded') || pick('itunes:summary') || pick('description');
+  const flat = raw
+    .replace(/&lt;\/(p|div|li|h[1-6])&gt;|&lt;br\s*\/?&gt;/gi, '\n').replace(/&lt;[^&]*?&gt;/g, '')
+    .replace(/<\/(p|div|li|h[1-6])>|<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]+>/g, '');
+  return decodeEntities(flat)
+    .replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 2000);
+}

@@ -20,3 +20,4 @@ node scripts/test-first-timer-start.js --no-browser >/dev/null
 node scripts/test-comeback-email.js >/dev/null
 node scripts/test-playlist-export.js >/dev/null
 node scripts/test-flux-close.js >/dev/null
+node scripts/test-album-page.js >/dev/null

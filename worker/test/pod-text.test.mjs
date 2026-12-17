@@ -2,7 +2,7 @@
 // Dependency-free: run with `npm test` in worker/ (node --test).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clockToSeconds, descriptionChapters, itemPodText, parseChaptersJson, parseTranscript } from '../src/pod-text.js';
+import { episodeNotes, clockToSeconds, descriptionChapters, itemPodText, parseChaptersJson, parseTranscript } from '../src/pod-text.js';
 
 test('clockToSeconds reads clock, comma and bare-seconds forms', () => {
   assert.equal(clockToSeconds('01:02:03.500'), 3723.5);
@@ -97,4 +97,13 @@ test('itemPodText falls back to show-notes chapters only without a chapters file
   const desc = '<description>&lt;p&gt;00:00 Intro&lt;br&gt;05:00 Story&lt;/p&gt;</description>';
   assert.deepEqual(itemPodText('<item>' + desc + '</item>'), { chapters: [{ t: 0, title: 'Intro' }, { t: 300, title: 'Story' }] });
   assert.deepEqual(itemPodText('<item><podcast:chapters url="https://x.test/c.json" />' + desc + '</item>'), { chaptersUrl: 'https://x.test/c.json' });
+});
+
+test('episodeNotes: plain text show notes from escaped or CDATA html, breaks kept, capped', () => {
+  const a = '<item><description><![CDATA[<p>Hello &amp; welcome.</p><p>Line two<br/>three</p>]]></description></item>';
+  assert.equal(episodeNotes(a), 'Hello & welcome.\nLine two\nthree');
+  const b = '<item><description>&lt;p&gt;Escaped &amp; fine&lt;/p&gt;</description></item>';
+  assert.equal(episodeNotes(b), 'Escaped & fine');
+  assert.equal(episodeNotes('<item><title>t</title></item>'), '');
+  assert.equal(episodeNotes('<item><description>' + 'a'.repeat(5000) + '</description></item>').length, 2000);
 });

@@ -3517,6 +3517,7 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
   border-bottom:2px solid transparent;margin-bottom:-1px}
 .song-page-tabs .btn-ghost.is-active{background:transparent;color:var(--text);border-bottom-color:var(--accent)}
 .song-page-lyrics{padding:4px 2px 24px}
+.pod-ep-notes{padding:4px 2px 24px;font-size:15px;line-height:1.55;color:var(--text);white-space:pre-line;overflow-wrap:anywhere}
 .song-page-lyric{font-size:17px;font-weight:600;line-height:1.4;padding:4px 0;color:var(--text);overflow-wrap:anywhere}
 .song-page-lyric.is-gap{min-height:14px}
 .song-page-link{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
@@ -12678,10 +12679,15 @@ async function rmPinLoad(pin){
     if (far > 60000){ try { rmMap.easeTo({ center: [pin.lng, pin.lat], zoom: far > 250000 ? 5 : 7, duration: 500 }); } catch(e){} }   // nothing close: pull back to where the nearest ones are
   }
 }
+const RM_TALK_RE = /\b(talk|news|sports?|politic\w*|spoken|speech|podcast|religio\w*|sermon|preach\w*|gospel talk|christian talk|call[- ]?in|weather|traffic|npr|bbc world|public affairs|comedy|audiobook\w*|education\w*)\b/i;
+function rmIsMusicStation(st){ return !(st.tags.some(t => RM_TALK_RE.test(t)) || RM_TALK_RE.test(st.name)); }
 // Radio Garden's dice: tune to a random station anywhere, fly the map to it and open its page (one tap)
 function rmRandomStation(){
-  const all = [...rmSt.values()].filter(st => st.lat != null && rmHttps(st.url));
-  if (!all.length){ showToast('Stations are still loading. Try again in a moment.'); return; }
+  const withPin = [...rmSt.values()].filter(st => st.lat != null && rmHttps(st.url));
+  if (!withPin.length){ showToast('Stations are still loading. Try again in a moment.'); return; }
+  // #907: the dice picks music, so talk, news and sports stations are skipped (falls back to everything if that leaves nothing)
+  const musicOnly = withPin.filter(rmIsMusicStation);
+  const all = musicOnly.length ? musicOnly : withPin;
   let st = all[Math.floor(Math.random() * all.length)];
   if (liveSt && all.length > 1 && st.id === liveSt.id) st = all[(all.indexOf(st) + 1) % all.length];
   try { if (rmMap) rmMap.easeTo({ center: [st.lng, st.lat], zoom: 6, duration: 700 }); } catch(e){}
@@ -13076,7 +13082,7 @@ function rmMount(top){
   wrap.innerHTML = '<div class="rm-banner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M7 8l10-5"/><circle cx="16" cy="14" r="2.6"/><path d="M6.5 12.5h4M6.5 15.5h4"/></svg><div><b>Live radio</b><span>Every dot is a real radio station. Tap a place, then tune in.</span></div></div>' +
     '<form class="rm-find" role="search" aria-label="Search radio stations"><input type="search" name="q" class="rm-q" placeholder="Search a town, zip code or radio station" aria-label="Search a town, zip code, region or radio station" maxlength="60" autocomplete="off" enterkeyhint="search" spellcheck="false"><div class="rm-found-msg" role="status" aria-live="polite"></div><ul class="rm-found"></ul></form>' +
     '<div class="rm-wrap"><div class="rm-map" tabindex="0" aria-label="Map. Arrow keys move, plus and minus zoom. The list below the map has the same stations."></div>' +
-    '<div class="rm-ctl" role="group" aria-label="Map zoom"><button type="button" data-rm="in" aria-label="Zoom in">+</button><button type="button" data-rm="out" aria-label="Zoom out">−</button><button type="button" data-rm="reset" aria-label="Show whole world">◎</button><button type="button" data-rm="random" aria-label="Play a random station"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="9" cy="15" r="1" fill="currentColor"/></svg></button><button type="button" data-rm="near" aria-label="Stations near me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="8"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg></button><button type="button" data-rm="pin" aria-label="Drop a pin: then tap the map, or tap again to drop it at the centre" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.5" r="3.2"/><path d="M12 10c-3.2 0-5.2 1.7-5.2 3.8V16h2v6h6.4v-6h2v-2.2C17.2 11.7 15.2 10 12 10z"/></svg></button></div>' +
+    '<div class="rm-ctl" role="group" aria-label="Map zoom"><button type="button" data-rm="in" aria-label="Zoom in">+</button><button type="button" data-rm="out" aria-label="Zoom out">−</button><button type="button" data-rm="reset" aria-label="Show whole world">◎</button><button type="button" data-rm="random" aria-label="Play a random station"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7a5 5 0 1 0 5 5"/><path d="M12 11a1.5 1.5 0 1 0 1.5 1.5"/><path d="M17 3.5l4 .5-.5 4"/></svg></button><button type="button" data-rm="near" aria-label="Stations near me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="8"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg></button><button type="button" data-rm="pin" aria-label="Drop a pin: then tap the map, or tap again to drop it at the centre" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.5" r="3.2"/><path d="M12 10c-3.2 0-5.2 1.7-5.2 3.8V16h2v6h6.4v-6h2v-2.2C17.2 11.7 15.2 10 12 10z"/></svg></button></div>' +
     '<div class="rm-status" role="status" aria-live="polite" hidden></div></div>' +
     '<div class="rm-here" hidden><div class="rm-here-head"><h2>Radio stations in view</h2><button type="button" class="rm-clear" hidden>Clear pin</button></div><ul></ul></div>';
   top.appendChild(wrap);
@@ -17917,7 +17923,10 @@ async function albumInfoApple(title, artist, appleId){
   const out = { sources: /^https:\/\/(music|itunes)\.apple\.com\//.test(link) ? [{ name: 'Apple Music', url: link }] : [] };
   if (hit.releaseDate) out.date = String(hit.releaseDate).slice(0, 10);
   if (hit.primaryGenreName) out.genres = [String(hit.primaryGenreName)];
-  const label = String(hit.copyright || '').replace(/^\s*(?:℗|©|\(p\)|\(c\))?\s*(?:\d{4})?[\s,]*/i, '').trim().slice(0, 80);
+  let label = String(hit.copyright || '').replace(/^\s*(?:℗|©|\(p\)|\(c\))?\s*(?:\d{4})?[\s,]*/i, '').trim();
+  const lic = label.match(/under\s+(?:exclusive\s+)?licen[cs]e\s+to\s+(.+)$/i);   // "XL Recordings Ltd under exclusive license to Domino" -> the licensee
+  if (lic) label = lic[1].trim();
+  label = label.replace(/\.$/, '').slice(0, 80);
   if (label) out.label = label;
   return out;
 }
@@ -18101,10 +18110,33 @@ function openSongPage(t, plId, trackIdx){
   showTab('info');
   const infoStatus = document.createElement('div'); infoStatus.className = 'currents-status'; infoStatus.textContent = 'Loading info...';
   infoPane.appendChild(infoStatus);
+  if (isPodcastTrack(t)){
+    tabs.style.display = 'none';   // no lyrics tab for an episode
+    // #908: an episode's info is its show notes from the feed, not song credits
+    const noEp = () => { if (openLibraryPanelId === id){ infoStatus.textContent = 'No episode description found.'; infoStatus.style.animation = 'none'; } };
+    podEpisodeNotes(t).then(txt => {
+      if (openLibraryPanelId !== id) return;
+      if (!txt){ noEp(); return; }
+      const d = document.createElement('div'); d.className = 'pod-ep-notes'; d.textContent = txt;
+      infoStatus.replaceWith(d);
+    }).catch(noEp);
+    return;
+  }
   fetchSongInfo(t.title, t.artist).then(c => {
     if (openLibraryPanelId !== id) return;
     if (c) infoStatus.replaceWith(buildSongInfoEl(c, { artist: t.artist, title: t.title, backFn: () => openSongPage(t, plId, trackIdx) })); else infoStatus.textContent = 'No extra info found.', infoStatus.style.animation = 'none';
   }).catch(() => { if (openLibraryPanelId === id){ infoStatus.textContent = 'No extra info found.'; infoStatus.style.animation = 'none'; } });
+}
+// An episode's show notes (#908): fetched from the worker (/podepisode) once per session, not saved with the episode
+const podNotesCache = new Map();
+function podEpisodeNotes(t){
+  const key = t.videoId || t.title;
+  if (podNotesCache.has(key)) return Promise.resolve(podNotesCache.get(key));
+  const q = { title: t.title || '', audio: isAudioVideoId(t.videoId) ? audioUrlOf(t.videoId) : '' };
+  if (t.feed) q.feed = t.feed; else if (t.channel) q.show = t.channel; else return Promise.resolve('');
+  return fetch(BACKEND + '/podepisode?' + new URLSearchParams(q).toString())
+    .then(r => r.ok ? r.json() : null)
+    .then(d => { const n = d && typeof d.notes === 'string' ? d.notes.slice(0, 2000) : ''; if (n) podNotesCache.set(key, n); return n; });
 }
 // Lyrics for a song page: plain lines, no timing (the player's own Lyrics view is the synced one). Same lookup as the player.
 function loadSongPageLyrics(t, pane, stillOpen){
