@@ -21876,7 +21876,7 @@ let relinkDragCtx = null; // { list, t } of the open matching-links window
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
     const art = e.target.closest && e.target.closest('#artworkWrap');
     if (art && !e.target.closest('button')){ art.draggable = true; return; }
-    const pick = e.target.closest && e.target.closest('#relinkCandidates .search-pick, .as-row .search-pick');
+    const pick = e.target.closest && e.target.closest('#relinkCandidates .search-pick, ' + PICK_DRAG_SEL);
     if (pick){ pick.draggable = true; return; }
     const row = rowOf(e.target);
     if (!row || e.target.closest('.handle, button')) return;
@@ -21896,9 +21896,9 @@ let relinkDragCtx = null; // { list, t } of the open matching-links window
       return;
     }
     // a result from the Add songs view drags as that exact source (#548)
-    const asPick = e.target.closest && e.target.closest('.as-row .search-pick');
+    const asPick = e.target.closest && e.target.closest(PICK_DRAG_SEL);
     if (asPick && asPick.draggable){
-      const c = addSongsResults[parseInt(asPick.dataset.i, 10)];
+      const c = dragCandOf(asPick);
       if (!c){ e.preventDefault(); return; }
       dragTrack = addSongsCandidateToTrack(c); dragFromLib = false; dragSrcPl = null;
       e.dataTransfer.effectAllowed = 'copy';
@@ -22098,14 +22098,14 @@ let relinkDragCtx = null; // { list, t } of the open matching-links window
     if (e.defaultPrevented) return;
     drag = null;
     // #916: a link choice (matching-links window or Add songs result) drags to the queue as that song with that link
-    const lp = e.target.closest && e.target.closest('#relinkCandidates .search-pick, .as-row .search-pick');
+    const lp = e.target.closest && e.target.closest('#relinkCandidates .search-pick, ' + PICK_DRAG_SEL);
     if (lp && lp.draggable){
       const i = parseInt(lp.dataset.i, 10);
       let t = null;
       if (lp.closest('#relinkCandidates')){
         const c = relinkDragCtx && relinkDragCtx.list[i], src = relinkDragCtx && relinkDragCtx.t;
         if (c && src) t = { title: src.title, artist: src.artist, videoId: c.videoId, matchedTitle: c.title || '', channel: c.channel || '', duration: c.duration || 0, art: src.art || null, plays: 0 };
-      } else if (addSongsResults[i]) t = addSongsCandidateToTrack(addSongsResults[i]);
+      } else { const c = dragCandOf(lp); if (c) t = addSongsCandidateToTrack(c); }
       if (t && t.videoId) drag = { kind: 'track', track: t };
       return;
     }
@@ -22546,6 +22546,12 @@ async function resolveTracksFromLink(input, onProgress){
    before the first tap of this add session.
    ========================================================================= */
 let addSongsSnap = null;
+let searchDragList = [];  // song rows of the open search-results window, so one can be dragged out of it (#916)
+const PICK_DRAG_SEL = '.as-row .search-pick, #searchResultsList .search-pick.is-song';
+function dragCandOf(pick){
+  const i = parseInt(pick.dataset.i, 10);
+  return pick.closest('.as-row') ? addSongsResults[i] : searchDragList[i];
+}
 let addSongsResults = [];  // what the Add songs view lists now, so a result can be dragged out of it (#548)
 function addSongsCandidateToTrack(c){
   const sc = isSoundCloudVideoId(c.videoId);
@@ -23021,7 +23027,7 @@ function stageSearchResults(results, query, seq){
       const sl = SEARCH_SOURCE_LABEL[r.source] || r.source;
       const ssub = [r.channel, r.duration ? formatTime(r.duration) : '', sl].filter(Boolean).join(' \u00b7 ');
       const sim = r.image || (r.source === 'youtube' ? refreshLinkCandidateThumb(r.videoId) : '');
-      return searchPickRowHtml(i, sim, r.title || '(untitled)', escapeHtml(ssub), r.source === 'youtube' ? 'is-video' : '');
+      return searchPickRowHtml(i, sim, r.title || '(untitled)', escapeHtml(ssub), (r.source === 'youtube' ? 'is-video ' : '') + 'is-song');
     }
     const label = SEARCH_SOURCE_LABEL[r.source] || r.source;
     const sub = [r.subtitle, label].filter(Boolean).join(' · ');
@@ -23030,8 +23036,9 @@ function stageSearchResults(results, query, seq){
   importStage.innerHTML =
     '<button type="button" class="pick-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.4 5L5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z"/></svg></button>' +
     '<div class="step"' + seqAttr + '>Results for &ldquo;' + escapeHtml(query) + '&rdquo;</div>' + tabsHtml +
-    '<div class="search-results">' + (rows || '<div class="msg" style="color:var(--faint-2);font-size:13px;padding:14px 4px">Nothing found here. Try another tab.</div>') + '</div>' +
+    '<div class="search-results" id="searchResultsList">' + (rows || '<div class="msg" style="color:var(--faint-2);font-size:13px;padding:14px 4px">Nothing found here. Try another tab.</div>') + '</div>' +
     '<button class="btn-ghost" id="searchBackBtn" style="width:100%">Cancel</button>';
+  searchDragList = shownList;
   importStage.querySelectorAll('.src-tab').forEach(b => b.addEventListener('click', async () => {
     const tab = b.dataset.tab, st = srcTabState;
     if (tab === st.tab) return;
@@ -27865,6 +27872,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 598, date: '2026-12-18', items: [
+    'Search: on a computer, you can now drag a song from the search results onto the queue or onto a playlist in your library, the same way as links and Add songs results.',
+  ] },
   { version: 597, date: '2026-12-17', items: [
     'Link choices: on a computer, drag a link from the matching-links window or the Add songs results onto the queue to add that song with that link. Dropping on your library still works as before.',
   ] },
