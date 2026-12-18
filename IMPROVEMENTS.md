@@ -13542,12 +13542,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #930 on 2026-12-18. Issue has no extra detail. Built 2026-12-19 (release 601): dot on the DJ button plus faint ticks above the progress bar when the song has marks and DJ is off.
 
 ### dj-two-track-mode-931: DJ mode: play two tracks at once with markers (Geethub #931)
-- **Status:** ready
+- **Status:** in-progress
 - **Priority:** medium
 - **Description:** #931: DJ mode where you play 2 tracks with markers at the same time.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #931 on 2026-12-18. Owner detail: use poiuytrewq as the second track's marker keys. Related to older #244.
+- **Branch:** claude/cool-tereshkova-c9504e (nothing built yet)
+- **Notes:** Synced from Geethub #931 on 2026-12-18. Owner detail: use poiuytrewq as the second track's marker keys. Related to older #244. Findings 2026-12-19, not built: (1) The engine already has two decks (`decks[0]` active, `decks[1]` standby) and SoundCloud already uses a normal lane plus a credentialless lane so two SC widgets can coexist, but the standby deck is held muted and paused on purpose: probe on localhost (SC.Widget on sc-deck-b, play()) fired PLAY then PAUSE within 6 ms, so the engine (or SC) pauses it at once. (2) Every deck consumer assumes one audible track: ad-mute guard, preloading, auto-advance on end, crossfade, loudness, Media Session, the single now-playing UI and queue. A second audible deck means a separate "deck 2" player outside `decks[]` (like `scPool`) with its own load, volume and marker store, plus a mixer UI (crossfader or two volumes). (3) YouTube: two iframes can play at once on desktop after a user gesture; mobile browsers and iOS often pause one when another starts (iOS is out of scope), Android Chrome unverified. (4) Keys: DJ mode already owns digits 1-9, 0 and L; poiuytrewq collides with the app's p, l, k, o, i, m, f shortcuts, so deck 2 keys would only be live while two-track mode is on. Plan if built: a second pool-style player picked via a "Load on deck 2" song option, own marker list keyed `deck2`, volume slider as the mixer, all existing auto-advance and ad guards bypassed for it. Size: large, needs its own lane and owner decision on scope (SC only first? YouTube only?).
 
 ### upgrade-funnel-tier-gated-features: Upgrade funnel: offer the upgrade when someone tries a feature outside their plan tier
 - **Status:** draft
