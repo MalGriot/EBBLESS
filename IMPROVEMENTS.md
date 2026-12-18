@@ -13374,12 +13374,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #921 on 2026-12-17. Same screens as #916 and #922. Built 2026-12-19: the Video link screen now has the close X inside the window and the same faint art backdrop as search results (it carries .pick-x, which turns on the shared backdrop and hides the old X behind the container). One shared look: .link-grid on both lists.
 
 ### marquee-on-hover-920: Queue and library: marquee the title and artist on hover (Geethub #920)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #920: In the queue and library, hovering a row should scroll (marquee) a cut-off title and artist.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #920 on 2026-12-17. Animate only transform (GPU budget); stop on mouse leave. Library done on branch claude/clever-galileo-e96bb4 (v598): library titles/counts scroll only on card hover; eco shows the full title in a wrapped block on hover. Touch: holding a card's cut-off title/count shows the full title (replaces the card menu only when held on that text; holding elsewhere still opens the menu). Queue rows (.q-row, .q-now) still scroll constantly and still need the same hover-only treatment.
+- **Branch:** claude/stoic-sanderson-59972c
+- **Notes:** Synced from Geethub #920 on 2026-12-17. Animate only transform (GPU budget); stop on mouse leave. Library done on branch claude/clever-galileo-e96bb4 (v598): library titles/counts scroll only on card hover; eco shows the full title in a wrapped block on hover. Touch: holding a card's cut-off title/count shows the full title (replaces the card menu only when held on that text; holding elsewhere still opens the menu). Queue rows (.q-row, .q-now) still scroll constantly and still need the same hover-only treatment. Built 2026-12-19 (v602, branch claude/stoic-sanderson-59972c): queue rows (.q-row, .q-now) title and artist scroll only on real hover (shared libMarqueeHover, mqSweep skips them); eco shows the full-title block on hover; touch holds the title (queue long-press shows it instead of the menu only on that text). Checked on localhost with a mock row at desktop: idle at rest, scrolls on hover, stops on leave, eco block shows. Touch hold not exercised on a real touch device.
 
 ### thumbs-down-not-a-song-919: Thumbs-down reason: Not actually a song (Geethub #919)
 - **Status:** ready
@@ -13566,20 +13566,20 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 from the owner's question (slider vs whole-screen slide); whole-screen chosen over a slider handle (least clicks, works with mouse, symmetrical with hold-Home). GPU budget: translateY only, sheet follows the finger on touch, pause splash visuals once covered, no blur. Related: hold-home-to-splash (shipped 600), eco-mode splash switch.
 
 ### song-title-artist-miniplayer-935: Miniplayer: song title and artist stretch closer to the edges and slide as a marquee (Geethub #935)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #935: In the miniplayer the song title and artist should stretch closer to the edges and slide (marquee) when too long.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #935 on 2026-12-19. Bug. Related to the library/queue hover marquee (#920). Marquee must animate transform only and idle when not needed.
+- **Branch:** claude/stoic-sanderson-59972c
+- **Notes:** Synced from Geethub #935 on 2026-12-19. Bug. Related to the library/queue hover marquee (#920). Marquee must animate transform only and idle when not needed. Built 2026-12-19 (v602): footer padding/gap tightened (14->10 left, 8 right, gap 12->10, meta pulled 4px closer to the buttons) so title/artist stretch to the edges; the existing marquee slides long ones (verified running at 1024 and 375 wide).
 
 ### miniplayer-volume-slider-934: Miniplayer volume slider (Geethub #934)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #934: The miniplayer should have a volume slider.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #934 on 2026-12-19. Issue has no extra detail.
+- **Branch:** claude/stoic-sanderson-59972c
+- **Notes:** Synced from Geethub #934 on 2026-12-19. Issue has no extra detail. Built 2026-12-19 (v602): speaker button (mute/unmute) plus 84px slider in the footer, mouse devices at 700px+ only. Drives the app master volume (voiceVolPct, same as Voice DJ), saved in ebbless:miniVol. Touch phones: hidden, system volume buttons rule (iOS ignores setVolume anyway; the 7-second volume-zero pause would also fight a slider). Live radio is not affected (uses its own audio element). Verified slider click, mute and unmute with real clicks; not heard with real audio.
 
 ### dj-marker-shades-933: DJ markers each get a different shade from the main color to a secondary color (Geethub #933)
 - **Status:** ready
@@ -13590,9 +13590,9 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #933 on 2026-12-19. Owner idea; builds on the DJ marker work shipped in release 601.
 
 ### shift-f-main-player-size-932: Shift + F returns to the main player size (Geethub #932)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #932: Shift + F returns the player to its main size.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #932 on 2026-12-19. Related to the desktop player fullscreen toggle.
+- **Branch:** claude/stoic-sanderson-59972c
+- **Notes:** Synced from Geethub #932 on 2026-12-19. Related to the desktop player fullscreen toggle. Built 2026-12-19 (v602): Shift+F steps out of fLUX full screen, lyrics full screen, flow, desktop fullscreen and browser fullscreen to the main player, toast 'Main player size'; does nothing if already main. Plain F unchanged. Verified flow close with a real Shift+F; browser fullscreen path not testable in the preview pane.

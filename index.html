@@ -2732,8 +2732,8 @@ svg.load-spin{animation:load-spin .9s linear infinite}
 body:has(#mini-bar:not([hidden])) #match-status{margin-bottom:56px}
 
 /* ---------- mini bar ---------- */
-#mini-bar{position:fixed;left:0;right:0;bottom:0;z-index:42;display:flex;align-items:center;gap:12px;
-  padding:8px 14px;background:var(--panel);border-top:1px solid var(--border);cursor:pointer;
+#mini-bar{position:fixed;left:0;right:0;bottom:0;z-index:42;display:flex;align-items:center;gap:10px;
+  padding:8px 8px 8px 10px;background:var(--panel);border-top:1px solid var(--border);cursor:pointer;   /* #935: title and artist reach closer to the edges */
   transform:translateY(0);transition:transform var(--dur-surface) var(--ease-in-out),bottom var(--dur-surface) var(--ease-in-out)}
 #mini-bar[hidden]{display:none}
 /* #503: results / add-playlist windows (#import-overlay, z 60) leave the footer player visible: it sits above the window, and the window stops above it */
@@ -2741,10 +2741,14 @@ body:not(.split-desktop):has(#mini-bar:not([hidden])) #import-overlay.is-open{bo
 @media (max-width:859.98px){body:not(.split-desktop):has(#mini-bar:not([hidden])) #import-overlay.is-open{bottom:calc(57px + var(--nav-h) + var(--safe-b))}}
 body:not(.split-desktop):has(#import-overlay.is-open) #mini-bar{z-index:61}
 #mini-bar img{width:38px;height:38px;border-radius:5px;object-fit:cover;flex:none;background:var(--panel-2)}
-#mini-bar .meta{min-width:0;flex:1}
+#mini-bar .meta{min-width:0;flex:1;margin-right:-4px}
 #mini-bar .title{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mini-bar .artist{font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mini-bar .mini-ctl{flex:none;display:flex;align-items:center;gap:0}
+/* #934: footer volume (mouse devices only; touch phones keep the system volume buttons, the slider would fight them) */
+#mini-bar .mini-vol{flex:none;display:none;align-items:center;gap:0;cursor:default}
+@media (hover:hover) and (pointer:fine) and (min-width:700px){#mini-bar .mini-vol{display:flex}}
+#mini-bar .mini-vol input{width:84px;height:16px;margin:0 6px 0 0;accent-color:var(--player-accent,var(--accent));cursor:pointer}
 #mini-bar .mini-line{position:absolute;left:0;right:0;top:0;height:2px;background:var(--border)}
 #mini-bar .mini-line .fill{height:100%;background:var(--player-accent);width:0%}
 @media (max-width:420px){
@@ -6641,6 +6645,10 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
     <div class="meta">
       <div class="title marquee" id="miniTitle"><span>—</span></div>
       <div class="artist marquee" id="miniArtist"><span>—</span></div>
+    </div>
+    <div class="mini-vol" id="miniVol">
+      <button type="button" class="ctl-btn small" id="miniVolBtn" title="Mute" aria-label="Mute"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path id="miniVolWave" d="M14 8.5a5 5 0 0 1 0 7l1.4 1.4a7 7 0 0 0 0-9.8z"/></svg></button>
+      <input type="range" id="miniVolSlider" min="0" max="100" step="1" value="100" aria-label="Volume">
     </div>
     <div class="mini-ctl">
       <button class="ctl-btn small player-like-btn player-decline-btn" id="miniDeclineBtn" title="Not for me: drop from CuRRentSSsss" aria-label="Not for me: drop from CuRRentSSsss" hidden>
@@ -10852,7 +10860,8 @@ function ebbSetEco(on){
    eco mode never scrolls, a cut-off title opens in a wrapped block above its neighbours while hovered.
    The block is one fixed, pointer-events:none element on <body>, so it is never clipped by the card or list and
    moves nothing around it. Nothing runs when nothing is hovered. */
-const LIB_HOVER_LINES = '.lib-card .name:not(.marquee), .lib-card .count:not(.marquee)';
+const LIB_HOVER_LINES = '.lib-card .name:not(.marquee), .lib-card .count:not(.marquee), .q-row .title, .q-row .artist, .q-now .title, .q-now .artist';   // #920: queue rows share the library's hover-only scroll
+const MQ_HOVER_ROW = '.lib-card, .q-row, .q-now';
 function libMarqueeHover(card, on){
   if (!card) return;
   card.querySelectorAll('.is-marquee').forEach(el => {   // title over the thumb and the description line
@@ -10899,7 +10908,7 @@ function libNoHover(){ return !!(window.matchMedia && matchMedia('(hover:none)')
 document.addEventListener('mouseover', (e) => {
   if (libNoHover()) return;   // a tap also fires mouseover on touch: no scrolling there
   const t = e.target; if (!t || !t.closest) return;
-  const card = t.closest('.lib-card');
+  const card = t.closest(MQ_HOVER_ROW);
   if (card && !card.contains(e.relatedTarget)) libMarqueeHover(card, true);
   if (ebbEcoOn()){
     const line = t.closest(LIB_HOVER_LINES);
@@ -10910,7 +10919,7 @@ document.addEventListener('mouseover', (e) => {
 document.addEventListener('mouseout', (e) => {
   if (libNoHover()) return;
   const t = e.target; if (!t || !t.closest) return;
-  const card = t.closest('.lib-card');
+  const card = t.closest(MQ_HOVER_ROW);
   if (card && !card.contains(e.relatedTarget)) libMarqueeHover(card, false);
   if (ecoFullFor && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(LIB_HOVER_LINES))) ecoFullHide();
 }, true);
@@ -26361,7 +26370,7 @@ function setArcSummary(meta){
 /* SET-ARC:END */
 
 const VOICE_STEP = 10;           // in-app volume step, percent
-function voiceSetAppVolume(p){ voiceVolPct = Math.max(0, Math.min(100, p)); reapplyLevel(); volZeroCheck(); }
+function voiceSetAppVolume(p){ voiceVolPct = Math.max(0, Math.min(100, p)); reapplyLevel(); volZeroCheck(); try{ miniVolSync(true); }catch(e){} }
 // Android: the phone's media volume (AudioManager STREAM_MUSIC) by one step, through the native
 // shell. Returns "level/max", or "" when the shell has no such method (older build) or it failed.
 function voiceNativeVolume(dir){
@@ -28065,6 +28074,12 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 602, date: '2026-12-19', items: [
+    'The footer player now has a volume slider and a mute button on a computer. On a phone the volume buttons do the job, so it stays out of the way.',
+    'The footer player: the song title and artist reach closer to the edges, and a long one slides across.',
+    'Press Shift + F to go back to the normal player size from any full screen view.',
+    'Queue: a long song title or artist now scrolls only while you hover over it, like in the library. In Eco mode the full title shows in a box instead, and on a phone you hold it to see the whole thing.',
+  ] },
   { version: 601, date: '2026-12-19', items: [
     'DJ mode: the DJ button in the player now fills in when DJ markers are on, and says on or off to screen readers. In Settings > Customize you can hide the button; it still shows while DJ markers are on.',
     'DJ mode: a song that has DJ markers shows a tiny dot on the DJ button and faint ticks above the progress bar, even with DJ mode off.',
@@ -33706,7 +33721,7 @@ function renderQueuePanel(){
   nowMenuBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
   nowMenuBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleTrackCtxMenu(nowEntry.plId, nowEntry.idx, nowMenuBtn, { inQueue: true, isNow: true }); });
   nowRow.appendChild(nowImg); nowRow.appendChild(nowMeta); nowRow.appendChild(nowMenuBtn); nowRow.appendChild(nowPlayBtn);
-  attachLongPress(nowMeta, () => toggleTrackCtxMenu(nowEntry.plId, nowEntry.idx, nowMenuBtn, { inQueue: true, isNow: true }));
+  attachLongPress(nowMeta, (ev) => { if (libTouchHold(ev)) return; toggleTrackCtxMenu(nowEntry.plId, nowEntry.idx, nowMenuBtn, { inQueue: true, isNow: true }); });   // #920: held on a cut-off title shows it in full
   nowLabel.dataset.qNow = '1';
   /* #729: Now is always the first thing in the list; #730: songs already
      played are faded but have the same actions; #824: they sit above Now, and the list slides back to Now after a pause in scrolling */
@@ -33807,7 +33822,7 @@ function renderQueuePanel(){
     remove.addEventListener('click', () => queueRemoveAt(pos));
 
     row.appendChild(handle); row.appendChild(img); row.appendChild(meta); row.appendChild(menuBtn); row.appendChild(remove);
-    attachLongPress(meta, () => toggleTrackCtxMenu(entry.plId, entry.idx, menuBtn, { inQueue: true }));
+    attachLongPress(meta, (ev) => { if (libTouchHold(ev)) return; toggleTrackCtxMenu(entry.plId, entry.idx, menuBtn, { inQueue: true }); });
     queueBody.appendChild(row);
     wireQueueRowGestures(row, handle);
   });
@@ -37728,7 +37743,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown' && !e.shiftKey) milkNext();
   else if (e.key === 'ArrowUp' && !e.shiftKey) milkPrev();
   else if (e.key === 'Escape'){ if (!$('milkPanel').hidden) $('milkPanel').hidden = true; else closeMilk(); }
-  else if (e.key === 'f' || e.key === 'F'){ if (!e.repeat) milkToggleFs(); }
+  else if (e.key === 'f' || e.key === 'F'){ if (!e.repeat){ if (e.shiftKey) kbMainSize(); else milkToggleFs(); } }   // #932: Shift+F = main size
   else if (e.key === '3'){ if (!e.repeat) closeMilk(); }
   // #791: more visualizer keys. N next look, E favorite, X never show, G mood panel, C song title card
   else if (own && !e.shiftKey && (e.key === 'n' || e.key === 'N')) milkNext();
@@ -40468,11 +40483,11 @@ function mqSweep(){
   if (marqueeReducedMotion()){ if (mqRunning.size) Array.from(mqRunning).forEach(mqStop); return; }
   mqRunning.forEach(el => {
     if (!el.isConnected || !el._mqInner || el._mqInner.parentNode !== el || !mqVisible(el)){ mqStop(el); return; }
-    if (el._mqKey !== mqKey(el)){ mqStop(el); if (!el.closest('.lib-card') || el.closest('.lib-card:hover')) mqStart(el); }
+    if (el._mqKey !== mqKey(el)){ mqStop(el); if (!el.closest(MQ_HOVER_ROW) || el.closest('.lib-card:hover, .q-row:hover, .q-now:hover')) mqStart(el); }
   });
   const todo = [];
   document.querySelectorAll(MQ_SEL).forEach(el => {
-    if (!el._mqInner && !el.closest('.lib-card') && el.clientWidth && el.scrollWidth - el.clientWidth > 2 && mqVisible(el)) todo.push(el);   // library lines scroll on hover only
+    if (!el._mqInner && !el.closest(MQ_HOVER_ROW) && el.clientWidth && el.scrollWidth - el.clientWidth > 2 && mqVisible(el)) todo.push(el);   // library lines scroll on hover only
   });
   todo.forEach(mqStart);
 }
@@ -41699,6 +41714,29 @@ flowPlayBtn.addEventListener('click', () => { if (state.queuePos >= 0 || liveAct
 flowNextBtn.addEventListener('click', () => { liveStop(); playNext(false); });
 flowPrevBtn.addEventListener('click', () => { liveStop(); playPrev(); });
 miniPlayBtn.addEventListener('click', (e) => { e.stopPropagation(); if (state.queuePos >= 0 || liveActive()) userTogglePlayback(); });
+/* #934: footer player volume = the app's own master volume (voiceVolPct, the same one Voice DJ uses). Saved, restored at start. */
+const LS_MINI_VOL = 'ebbless:miniVol';
+let miniVolBefore = 100;
+function miniVolSync(save){
+  const sl = $('miniVolSlider'); if (!sl) return;
+  sl.value = voiceVolPct;
+  $('miniVolWave').style.opacity = voiceVolPct <= 0 ? '0' : '1';
+  $('miniVolBtn').title = $('miniVolBtn').ariaLabel = voiceVolPct <= 0 ? 'Unmute' : 'Mute';
+  if (save) lsSet(LS_MINI_VOL, voiceVolPct);
+}
+(function(){
+  const sl = $('miniVolSlider'), btn = $('miniVolBtn'); if (!sl || !btn) return;
+  const saved = lsGet(LS_MINI_VOL, 100);
+  if (typeof saved === 'number' && saved >= 0 && saved <= 100) voiceVolPct = Math.round(saved);
+  miniVolSync(false);
+  ['click', 'pointerdown', 'touchstart'].forEach(ev => $('miniVol').addEventListener(ev, (e) => e.stopPropagation()));   // the bar itself opens the player
+  sl.addEventListener('input', () => voiceSetAppVolume(+sl.value));
+  sl.addEventListener('change', () => sl.blur());   // so the arrow keys go back to seeking
+  btn.addEventListener('click', () => {
+    if (voiceVolPct > 0){ miniVolBefore = voiceVolPct; voiceSetAppVolume(0); }
+    else voiceSetAppVolume(miniVolBefore || 100);
+  });
+})();
 
 /* ---------- desktop keyboard shortcuts ---------- */
 // Library/Queue/Settings shortcuts click the nav buttons themselves, so they
@@ -41909,6 +41947,17 @@ document.addEventListener('keydown', (e) => {
   else djPress(n, e.shiftKey);
 }, true);
 
+// #932: Shift+F steps out of every bigger view (fLUX full screen, lyrics full screen, immersive flow, the desktop
+// fullscreen and the browser's own fullscreen) back to the normal player. Plain F still toggles in and out as before.
+function kbMainSize(){
+  let did = false;
+  try { if (milk.open && !milk.inline){ closeMilk(); did = true; } } catch(err){}
+  try { if (lyricsFsLayer.classList.contains('is-open')){ closeLyricsFs(); did = true; } } catch(err){}
+  try { if (state.flowOpen){ closeFlow(); did = true; } } catch(err){}
+  try { if (state.deskFsOpen){ closeDesktopFs(); did = true; } } catch(err){}
+  try { if (document.fullscreenElement){ document.exitFullscreen().catch(() => {}); did = true; } } catch(err){}
+  if (did) showToast('Main player size');
+}
 function kbSeekBy(delta){
   if (state.queuePos < 0) return;
   const ad = activeDeck();
@@ -41970,6 +42019,7 @@ document.addEventListener('keydown', (e) => {
       // video mode too: the same EBBLESS fullscreen as the other modes
       // (the video is placed over its art by ytPanelSync)
       if (e.repeat) break;
+      if (e.shiftKey){ kbMainSize(); break; }   // #932: Shift+F always goes back to the main player size
       // #829: on Home, F makes the page itself fullscreen (the browser's fullscreen), F again leaves it
       if (state.currentView === 'home' && !state.flowOpen){
         try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch(err){}
