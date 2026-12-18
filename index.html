@@ -784,11 +784,11 @@ body.onb-active .paste-guide{display:none}
 #view-library{overflow:hidden}
 /* #918: Home on desktop keeps the library window in place; it shows Home's functions (radio, browse by, add songs) and a bar flips back to the library. Solid fills only, nothing animates. */
 #libAppx,#libAppxBar{display:none}
-body.split-desktop.view-home-active:not(.desktop-fs) #view-library{position:relative}
-body.split-desktop.view-home-active #libAppxBar{display:flex;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;gap:2px;padding:3px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border)}
+body.split-desktop:is(.view-home-active,.view-player-active):not(.desktop-fs) #view-library{position:relative}
+body.split-desktop:is(.view-home-active,.view-player-active):not(.desktop-fs) #libAppxBar{display:flex;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;gap:2px;padding:3px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border)}
 #libAppxBar button{font:inherit;font-size:12.5px;font-weight:600;padding:6px 16px;min-height:30px;border-radius:999px;color:var(--faint);background:transparent;border:0;cursor:pointer}
 #libAppxBar button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
-body.split-desktop.view-home-active #libraryListWrap .lib-body{padding-bottom:64px}
+body.split-desktop:is(.view-home-active,.view-player-active):not(.desktop-fs) #libraryListWrap .lib-body{padding-bottom:64px}
 body.lib-appx-on #view-library>.view-scroll{display:none!important}
 body.lib-appx-on #libAppx{display:block;position:absolute;inset:0;overflow-y:auto;padding:calc(var(--topbar-h,52px) * 0 + 18px) var(--vs-pad,24px) 64px}
 #libAppx h2{font-size:18px;font-weight:700;margin:0 0 12px}
@@ -2479,12 +2479,11 @@ text.cs-pen{font:600 17px 'Bradley Hand','Segoe Print','Marker Felt','Comic Sans
 /* balances the like + options buttons on the right so the title stays centered */
 .track-meta .title-row::before{content:'';flex:none;display:none;width:calc(var(--tr-addpl,0px) + var(--tr-speed,0px) - 6px)}
 /* desktop: heart, options and thumbs-down live on the art, so only the opt-in addpl/speed buttons sit beside the title; no spacer when none show */
-@media (min-width:860px){html:is(.adv-show-addpl,.adv-show-speed,.now-podcast) .track-meta .title-row::before{display:block}}
+@media (min-width:860px){html:is(.adv-show-addpl) .track-meta .title-row::before{display:block}}
 /* #728: the spacer is as wide as the buttons on the right - like + options (22px + 6px gap each, less the gap the spacer shares with the title),
    plus each extra that is showing: the CuRRentSSsss thumbs-down (Geethub #358), add to playlist and speed (Advanced settings) */
 .track-meta .title-row:has(.player-decline-btn:not([hidden])){--tr-decline:28px}
 html.adv-show-addpl .track-meta .title-row{--tr-addpl:28px}
-html:is(.adv-show-speed,.now-podcast) .track-meta .title-row{--tr-speed:28px}
 
 .marquee{overflow:hidden;white-space:nowrap;position:relative}
 .marquee>span{display:inline-block;white-space:nowrap}
@@ -2612,7 +2611,17 @@ body.split-desktop .ads-report-btn{margin-bottom:20px}
 @keyframes seekLoadSweep{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 @media (prefers-reduced-motion:reduce){.seek-track.is-loading .rail::after{animation:none;width:100%;opacity:.5}}
 
-.controls-row{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:clamp(8px,3dvh,18px)}
+.controls-row{display:flex;align-items:center;justify-content:center;gap:4px;margin:clamp(8px,3dvh,18px) auto 0;padding:5px 10px;width:fit-content;max-width:100%;border-radius:999px;background:var(--panel-2)}
+/* player-controls-container: heart, speed, DJ and options sit in the same pill as shuffle/prev/play/next/repeat; solid fill, no backdrop blur (GPU budget) */
+.controls-row>*{flex:0 1 auto;min-width:0}
+.controls-row .player-like-btn{width:34px;height:34px;color:var(--faint)}
+.controls-row .player-like-btn svg{width:17px;height:17px}
+.controls-row .player-like-btn:hover{background:var(--panel-3);color:var(--text)}
+.controls-row .player-like-btn.is-liked,.controls-row .player-like-btn.is-liked:hover{color:var(--player-accent)}
+.controls-row .player-speed-btn,.controls-row .player-dj-btn{width:auto;min-width:34px;padding:0 6px;border-radius:17px;font-size:11px;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.controls-row .player-like-btn.is-active{color:var(--player-accent)}
+.controls-row .ctl-btn.main{width:60px;height:60px}
+.controls-row .ctl-btn.main svg{width:24px;height:24px}
 .ctl-btn{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text);
   transition:background var(--dur-ui) var(--ease-out),color var(--dur-ui) var(--ease-out),transform var(--dur-ui) var(--ease-out)}
 .ctl-btn:hover{background:var(--panel-2)}
@@ -3515,7 +3524,7 @@ html.adv-hide-repeat #repeatBtn,html.adv-hide-repeat #miniRepeatBtn,html.adv-hid
 html.adv-hide-like #playerLikeBtn,html.adv-hide-like #miniLikeBtn,html.adv-hide-like #flowLikeBtn,
 html.adv-hide-artist #trackArtist,html.adv-hide-artist #miniArtist,html.adv-hide-artist #flowArtist,
 html.adv-hide-times #timeCur,html.adv-hide-times #timeDur,html.adv-hide-times #flowTimeCur,html.adv-hide-times #flowTimeDur{display:none!important}
-html:not(.adv-show-addpl) #playerAddPlBtn,html:not(.adv-show-speed):not(.now-podcast) #playerSpeedBtn{display:none!important}
+html:not(.adv-show-addpl) #playerAddPlBtn{display:none!important}
 .player-speed-btn{width:auto;min-width:22px;padding:0 4px;border-radius:11px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
 html.adv-shape-square .lib-card:not(.is-artist-card) .art,html.adv-shape-square .lib-card:not(.is-artist-card) .art img,html.adv-shape-square .track-row img,html.adv-shape-square .q-row img{border-radius:0}
 html.adv-shape-circle .lib-card .art,html.adv-shape-circle .lib-card .art img,html.adv-shape-circle .track-row img,html.adv-shape-circle .q-row img{border-radius:50%}
@@ -3814,21 +3823,23 @@ body.split-desktop .install-banner{padding-left:24px;padding-right:12px}
   #mini-bar,#match-status{bottom:calc(var(--nav-h) + var(--safe-b))}
   #mini-bar[data-shown]{display:flex}
   /* one width for the art and its empty-state rows (the title block now matches the time row, #877; first seen #611) */
-  .player-stage{--art-w:min(340px,84vw,max(72px,calc(100dvh - var(--topbar-h) - var(--nav-h) - var(--safe-b) - var(--safe-t) - 332px)))}
+  .player-stage{--art-w:min(340px,84vw,max(72px,calc(100dvh - var(--topbar-h) - var(--nav-h) - var(--safe-b) - var(--safe-t) - 348px)))}
   /* nothing playing: the Find music button takes a row, so the art gives that room back */
-  body:not(.onb-active) .player-stage:has(.track-meta.is-empty){--art-w:min(340px,84vw,max(72px,calc(100dvh - var(--topbar-h) - var(--nav-h) - var(--safe-b) - var(--safe-t) - 392px)))}
+  body:not(.onb-active) .player-stage:has(.track-meta.is-empty){--art-w:min(340px,84vw,max(72px,calc(100dvh - var(--topbar-h) - var(--nav-h) - var(--safe-b) - var(--safe-t) - 408px)))}
   /* the shelf of recent things takes a row too */
-  body:not(.onb-active) .player-stage:has(.track-meta.is-empty .home-shelf:not([hidden])){--art-w:min(340px,84vw,max(72px,calc(100dvh - var(--topbar-h) - var(--nav-h) - var(--safe-b) - var(--safe-t) - 478px)))}
+  body:not(.onb-active) .player-stage:has(.track-meta.is-empty .home-shelf:not([hidden])){--art-w:min(340px,84vw,max(72px,calc(100dvh - var(--topbar-h) - var(--nav-h) - var(--safe-b) - var(--safe-t) - 494px)))}
   .artwork-wrap{width:var(--art-w)}
   /* #877: the title block is as wide as the time numbers row (.transport-full), so a long title marquee gets the full width, not just the art's */
   .track-meta{width:100%;max-width:480px}
   /* heart and options sit in the controls row on phones (playerControlsPlace), so the title row only keeps the opt-in extras */
   .track-meta .title-row::before{display:none}
   .track-meta .title-row:has(.player-decline-btn:not([hidden]))::before{display:block;width:22px}
-  .controls-row .player-like-btn{width:36px;height:36px}
-  .controls-row .player-like-btn svg{width:18px;height:18px}
-  .controls-row .player-like-btn:hover{background:var(--panel-2);color:var(--text)}
-  .controls-row .player-like-btn.is-liked:hover{color:var(--player-accent)}
+  .controls-row{padding:5px 6px;gap:0}
+  .controls-row .player-like-btn{width:32px;height:32px}
+  .controls-row .player-speed-btn,.controls-row .player-dj-btn{width:auto;min-width:32px;padding:0 4px}
+  .controls-row .ctl-btn:not(.main){width:36px;height:36px}
+  .controls-row .ctl-btn.small{width:32px;height:32px}
+  .controls-row .ctl-btn.main{width:56px;height:56px}
   .lib-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ctl-btn{width:44px;height:44px}
   .ctl-btn svg{width:18px;height:18px}
@@ -3904,7 +3915,7 @@ body.split-desktop .install-banner{padding-left:24px;padding-right:12px}
      split-desktop layout, where both panes are always visible - but once
      deskFsOpen (below) hides them, these become the only way to bring one
      back, so they're only shown in that mode. */
-  body.split-desktop:not(.desktop-fs) #topnav [data-view="library"],
+  /* explore-library-tab-on-player: the Library tab stays in the top bar on the main player (a tap brings the library list back); only Queue is hidden */
   body.split-desktop:not(.desktop-fs) #topnav [data-action="toggle-queue"]{display:none}
   /* grid-auto-rows:0 - any #app child that ends up in normal flow without a
      grid placement (e.g. #flow-layer losing its id-based position:fixed,
@@ -5898,8 +5909,6 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
             <button class="player-like-btn" id="playerLikeBtn" title="Add to Liked Songs" aria-label="Add to Liked Songs">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-6.7-4.35-9.55-8.36C.6 10.28 1.1 6.9 3.6 5.1c2.16-1.56 4.9-1.1 6.4.8L12 8l2-2.1c1.5-1.9 4.24-2.36 6.4-.8 2.5 1.8 3 5.18 1.15 7.54C18.7 16.65 12 21 12 21z"/></svg>
             </button>
-            <!-- Advanced settings: shown only when picked under Player buttons (#469) -->
-            <button class="player-like-btn player-speed-btn" id="playerSpeedBtn" title="Playback speed" aria-label="Playback speed: 1x">1x</button>
             <button class="player-like-btn" id="playerAddPlBtn" title="Add to playlist" aria-label="Add to playlist">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h12M3 12h12M3 18h7M18 13v8M14 17h8"/></svg>
             </button>
@@ -5931,6 +5940,7 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
             <span class="t tnum" id="timeDur">0:00</span>
           </div>
           <div class="controls-row">
+            <button class="player-like-btn player-speed-btn" id="playerSpeedBtn" title="Playback speed" aria-label="Playback speed: 1x">1x</button>
             <button class="ctl-btn small" id="shuffleBtn" title="Shuffle" aria-label="Shuffle" aria-pressed="false">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zM14.83 13.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
             </button>
@@ -5949,6 +5959,7 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
               <span class="one" id="repeatOneBadge" hidden>1</span>
             </button>
+            <button class="player-like-btn player-dj-btn" id="playerDjBtn" type="button" title="DJ markers" aria-label="DJ markers" aria-pressed="false">DJ</button>
           </div>
           <!-- sends window.ebblessAdLog to /tester-report; YouTube tracks only (ytPanelBtnSync) -->
           <button type="button" class="ads-report-btn" id="adsReportBtn" title="Hearing an ad? Tap to send us what the player saw" hidden>Ads playing?</button>
@@ -15017,7 +15028,10 @@ function libAppxSync(){
   const b = document.body;
   let pageOpen = false;
   try { pageOpen = !!(asEl && !asEl.hidden); } catch(e){}
-  const on = b.classList.contains('view-home-active') && !libAppxOff && !libAppxDrag && !pageOpen;
+  // Home opens on Explore unless the listener picked Library; on the player the library stays until they pick Explore (explore-library-tab-on-player)
+  let pickedExplore = false;
+  try { pickedExplore = localStorage.getItem('ebbless.libAppx') === '1'; } catch(e){}
+  const on = (b.classList.contains('view-home-active') ? !libAppxOff : b.classList.contains('view-player-active') && !b.classList.contains('desktop-fs') && pickedExplore) && !libAppxDrag && !pageOpen;
   if (on) libAppxBuild();
   b.classList.toggle('lib-appx-on', on);
   const bar = document.getElementById('libAppxBar');
@@ -15087,6 +15101,7 @@ function setView(name){
   if (name === 'player' && state.queuePos >= 0) awardMilestone('progress');
   document.body.classList.toggle('view-settings-active', name === 'settings');
   document.body.classList.toggle('view-home-active', name === 'home' && document.body.classList.contains('split-desktop'));
+  document.body.classList.toggle('view-player-active', name === 'player' && document.body.classList.contains('split-desktop'));   // explore-library-tab-on-player
   if (name === 'home' && typeof renderHome === 'function') renderHome();
   libAppxSync();
   if (state.deskFsOpen) csStackSync();
@@ -15266,6 +15281,7 @@ document.querySelectorAll('#topnav .nav-btn[data-view], #bottom-nav button[data-
     // Settings if it's showing instead.
     if (btn.dataset.view === 'library' && document.body.classList.contains('split-desktop')){
       if (state.currentView === 'settings') setView(state.preSettingsView);
+      closeLibraryPlaylistPanel();   // explore-library-tab-on-player: back to the library list
       return;
     }
     if (btn.dataset.view === 'player' && typeof setVisualMode === 'function') setVisualMode('art');
@@ -15277,18 +15293,11 @@ document.querySelectorAll('#topnav .nav-btn[data-view], #bottom-nav button[data-
     setView(btn.dataset.view);
   });
 });
-// #703 / #905: holding the footer Home button (it was Search) opens search and starts the mic (the same micBtn the search bar uses; a tap is unchanged)
-(function(){
-  const searchNavBtn = bottomNav.querySelector('button[data-view="home"]');
-  if (!searchNavBtn) return;
-  attachLongPress(searchNavBtn, () => {
-    leaveFullscreen(true);
-    setView('search');
-    const mic = $('micBtn');
-    if (!mic || mic.hidden){ showToast('Voice search is not available here'); return; }
-    if (!mic.classList.contains('is-listening')) mic.click();
-  });
-})();
+// hold-home-to-splash: holding either Home button (footer or top bar) returns to the splash; a tap is unchanged.
+// This replaces the #703 / #905 hold-for-voice-search (the search bar's own mic button still starts it).
+document.querySelectorAll('#bottom-nav button[data-view="home"], #topnav .nav-btn[data-view="home"]').forEach(btn => {
+  attachLongPress(btn, () => { leaveFullscreen(true); returnToSplash(); }, { mouse: true });
+});
 document.querySelectorAll('[data-action="toggle-queue"]').forEach(btn => btn.addEventListener('click', () => {
   closeHubPages();
   // mobile/tablet: the queue slides up over fullscreen instead of leaving it
@@ -19982,9 +19991,23 @@ function attachSwipeReveal(row, o){
 // hold completes, cancels it and lets the tap behave normally (opening the
 // playlist); a completed long-press suppresses the click that would
 // otherwise follow touchend so the playlist panel doesn't also open.
-function attachLongPress(el, onLongPress){
+function attachLongPress(el, onLongPress, opts){
   const HOLD_MS = 500, MOVE_TOLERANCE = 10;
   let timer = null, startX = 0, startY = 0, fired = false;
+  // opts.mouse: a held left mouse button counts too (nav buttons on desktop); the click that ends a hold is swallowed
+  if (opts && opts.mouse){
+    el.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      fired = false; startX = e.clientX; startY = e.clientY;
+      clearTimeout(timer);
+      timer = setTimeout(() => { timer = null; fired = true; onLongPress(e); }, HOLD_MS);
+    });
+    el.addEventListener('mousemove', (e) => {
+      if (timer && Math.hypot(e.clientX - startX, e.clientY - startY) > MOVE_TOLERANCE){ clearTimeout(timer); timer = null; }
+    });
+    ['mouseup', 'mouseleave'].forEach(n => el.addEventListener(n, () => { if (timer){ clearTimeout(timer); timer = null; } }));
+    el.addEventListener('click', (e) => { if (fired){ fired = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  }
   el.addEventListener('touchstart', (e) => {
     fired = false;
     const t = e.touches[0];
@@ -27967,6 +27990,12 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 600, date: '2026-12-18', items: [
+    'The main player buttons now sit together in one rounded bar with the big play button in the middle: heart, playback speed, shuffle and previous on the left, next, repeat, DJ markers and more options on the right. Playback speed is always there now, no setting needed.',
+    'Hold the Home button and you go back to the splash. A tap still goes Home. Voice search still starts from the microphone in the search bar.',
+    'Hold Discover in the queue and similar songs load into your queue right away. A tap still switches Discover on and off.',
+    'On a computer, the Library button stays in the top bar on the player, and the Explore and Library switch under the left window is there on the player too.',
+  ] },
   { version: 599, date: '2026-12-18', items: [
     'New Incognito switch in Settings, under Privacy & data. Turn it on and EBBLESS stops all tracking: beta usage counts, your listening recap, taste learning, the shared tag pool, and shared song shapes. Music keeps playing. It is off by default.',
     'Personalized listening now also controls your listening recap. Turn it off and the recap is not recorded or synced to your account. The switch text now says exactly what it does.',
@@ -32634,6 +32663,17 @@ discoverToggleBtn.addEventListener('click', () => {
     showToast(removeDiscoverFromQueue() ? 'Discover off - discovered songs removed' : 'Discover off');
   }
 });
+
+// hold-discovery-loads-links: holding Discover turns it on if needed and loads similar songs into the queue right now (a tap still toggles)
+attachLongPress(discoverToggleBtn, () => {
+  const originPlId = discoverOriginId();
+  if (!originPlId || state.queuePos < 0){ discoverStartFromLibrary(); return; }
+  setDiscoverOn(originPlId, true);
+  renderDiscoverToggle();
+  discoverEmptyTs = 0;
+  showToast('Loading similar songs now');
+  extendQueueWithDiscover(originPlId);
+}, { mouse: true });
 
 /* ---------- Swell: the daily discovery drop ---------- */
 function isSameLocalDay(tsA, tsB){
@@ -37832,7 +37872,7 @@ const ADV_PSHOW = ['addpl','speed'];
 const ADV_SPEEDS = [1, 1.25, 1.5, 0.75];
 // Speed shows by default while a podcast plays (spoken word is where it matters); music only if turned on in Settings.
 function nowIsPodcast(){ const e = state.queue[state.queuePos]; return !!(e && isPodcastPlaylistId(e.plId)); }
-function advSpeed(){ const v = +advPrefs().speed; return ADV_SPEEDS.includes(v) && ((advPrefs().pshow && advPrefs().pshow.includes('speed')) || nowIsPodcast()) ? v : 1; }
+function advSpeed(){ const v = +advPrefs().speed; return ADV_SPEEDS.includes(v) ? v : 1; }
 function advApplySpeed(ad){
   if (!ad || !ad.player || !ad.player.setPlaybackRate || !ad.player.getPlaybackRate || ad.kind === 'cast' || ad.adMutedAt > 0) return;
   const want = advSpeed();
@@ -39188,23 +39228,16 @@ const playerCtlMQ = window.matchMedia('(max-width:859.98px)');
 const playerLikeEl = $('playerLikeBtn'), playerMoreEl = $('playerMoreBtn'), playerAddPlEl = $('playerAddPlBtn'), playerDeclineEl = $('playerDeclineBtn');
 function playerControlsPlace(){
   const phone = playerCtlMQ.matches;
-  playerLikeEl.classList.toggle('art-fs-btn', !phone);
-  playerLikeEl.classList.toggle('art-like-btn', !phone);
+  // player-controls-container: heart, speed, DJ and options always sit in the controls pill (heart + speed left, DJ + options right), phone and desktop
+  [playerLikeEl, playerMoreEl].forEach(el => el.classList.remove('art-fs-btn', 'art-like-btn', 'art-more-btn'));
+  $('shuffleBtn').before($('playerSpeedBtn'));
+  $('playerSpeedBtn').before(playerLikeEl);
+  $('repeatBtn').after($('playerDjBtn'));
+  $('playerDjBtn').after(playerMoreEl);
   playerDeclineEl.classList.toggle('art-fs-btn', !phone);
   playerDeclineEl.classList.toggle('art-decline-btn', !phone);
-  playerMoreEl.classList.toggle('art-fs-btn', !phone);
-  playerMoreEl.classList.toggle('art-more-btn', !phone);
-  if (phone){
-    $('shuffleBtn').before(playerLikeEl);
-    $('repeatBtn').after(playerMoreEl);
-    $('trackTitle').after(playerDeclineEl);
-  } else {
-    // #692: decline, heart and options all sit on the art (decline first so the heart's sibling rule can step it over)
-    const artBox = $('fsBtn').parentElement;
-    artBox.appendChild(playerDeclineEl);
-    artBox.appendChild(playerLikeEl);
-    artBox.appendChild(playerMoreEl);
-  }
+  if (phone) $('trackTitle').after(playerDeclineEl);
+  else $('fsBtn').parentElement.appendChild(playerDeclineEl);   // #692: decline sits on the art on desktop
 }
 playerCtlMQ.addEventListener('change', playerControlsPlace);
 playerControlsPlace();
@@ -41704,11 +41737,13 @@ function djRender(force){
 function djToggle(on){
   djOn = on === undefined ? !djOn : !!on;
   const b = $('djBtn'); if (b){ b.setAttribute('aria-checked', String(djOn)); b.classList.toggle('is-active', djOn); }
+  const pb = $('playerDjBtn'); if (pb){ pb.setAttribute('aria-pressed', String(djOn)); pb.classList.toggle('is-active', djOn); }
   document.body.classList.toggle('dj-on', djOn);
   showToast(djOn ? 'DJ markers on: 1 to 9 set or jump, Shift+1 to 9 clear, 0 restarts' : 'DJ markers off');
   djRender(true);
 }
 $('djBtn').addEventListener('click', () => djToggle());
+$('playerDjBtn').addEventListener('click', () => djToggle());
 setInterval(() => { if (djOn) djRender(); }, 1000);
 // runs before the app's own shortcuts so the digits mean markers, not looks, while DJ markers are on
 document.addEventListener('keydown', (e) => {
