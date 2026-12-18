@@ -13558,12 +13558,12 @@ Add entries in this shape:
 - **Notes:** Draft only, not built. Needs: list of gated features per tier, the upgrade path (Patreon today), copy that follows docs/BRAND-MESSAGING.md (never "everything is open", never promise unshipped perks).
 
 ### splash-slide-up-to-enter: Splash slides up to enter, and back down on hold-Home
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** The whole splash screen is a sheet: swipe up from anywhere (or tap Go) and it slides up off the screen into the app. Holding Home slides it back down. Go stays as the tap fallback and plays the same slide. A small "swipe up" cue shows on the splash.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Added 2026-12-18 from the owner's question (slider vs whole-screen slide); whole-screen chosen over a slider handle (least clicks, works with mouse, symmetrical with hold-Home). GPU budget: translateY only, sheet follows the finger on touch, pause splash visuals once covered, no blur. Related: hold-home-to-splash (shipped 600), eco-mode splash switch.
+- **Branch:** claude/awesome-feynman-615a73
+- **Notes:** Added 2026-12-18 from the owner's question (slider vs whole-screen slide); whole-screen chosen over a slider handle (least clicks, works with mouse, symmetrical with hold-Home). GPU budget: translateY only, sheet follows the finger on touch, pause splash visuals once covered, no blur. Related: hold-home-to-splash (shipped 600), eco-mode splash switch. Built 2026-12-19 (release 602). Once the choice shows, #splash gets is-slide: is-hidden then slides it up (translateY only, visibility flips after the slide so the existing video pause applies, no blur); first-load fade-out paths stay a fade. Pointer drag (finger or mouse) follows the pointer, commits past 22% of the height or a quick flick by pressing Go (same path as a tap), otherwise snaps back; wheel down also enters; a static "swipe up" cue sits under Go. returnToSplash (hold-Home) parks the sheet up top then slides it down. Verified in headless Chrome at 1280 and 375: snap-back, long drag enters, Go tap slides, hold-Home returns it; drags used synthetic pointer events (no real touchscreen). Found and fixed an infinite MutationObserver loop while testing.
 
 ### song-title-artist-miniplayer-935: Miniplayer: song title and artist stretch closer to the edges and slide as a marquee (Geethub #935)
 - **Status:** ready

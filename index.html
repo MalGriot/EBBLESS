@@ -4372,6 +4372,12 @@ body.split-desktop .install-banner{padding-left:24px;padding-right:12px}
   transition:opacity 420ms var(--ease-out),visibility 420ms var(--ease-out),background 4s linear;
 }
 #splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+/* splash-slide-up-to-enter: once the choice has shown, the splash is a sheet. Leaving slides it up (transform only), coming back slides it down;
+   visibility flips after the slide so nothing is composited while it is covered (the splash video pauses on is-hidden). No blur. */
+#splash.is-slide{touch-action:none;transition:transform 520ms var(--ease-out),visibility 0s linear 0s,background 4s linear}
+#splash.is-slide.is-hidden{opacity:1;transform:translateY(-100%);transition:transform 520ms var(--ease-out),visibility 0s linear 520ms,background 4s linear}
+.splash-swipe{position:relative;z-index:2;margin-top:8px;font-size:12px;letter-spacing:.12em;text-transform:lowercase;color:rgba(255,255,255,.7);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
+.splash-swipe svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #splash .splash-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:grayscale(1) contrast(1.15) brightness(.9);opacity:0}
 /* Safari drops a <video>'s poster once media loads even when autoplay is
    blocked, leaving just the tint - so the still lives on its own layer and
@@ -5298,6 +5304,7 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
       <button id="splashBringMusic" type="button">Import your music</button>
       <button id="splashEco" type="button" role="switch" aria-checked="false">Eco mode<span class="splash-eco-sw" aria-hidden="true"></span></button>
     </div>
+    <div class="splash-swipe" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg><span>swipe up</span></div>
   </div>
   <div class="splash-status" role="status"><span class="splash-spin" aria-hidden="true"></span><span>updating...</span></div>
   <a class="splash-support" href="https://www.patreon.com/cw/EBBLESS" target="_blank" rel="noopener">Support EBBLESS</a>
@@ -15481,12 +15488,60 @@ function ebbWakeWebSplash(){
     if (!v.getAttribute('src') && !v.classList.contains('bl-video')) v.src = v.getAttribute('data-src').replace('.mp4', '-alpha.webm');
   });
 }
+// splash-slide-up-to-enter: the whole splash is a sheet. Swipe up from anywhere (finger or mouse drag, or scroll down) and it follows the
+// pointer, then slides off into the app by pressing Go. Go stays the tap fallback and plays the same slide. translateY only.
+(function(){
+  const sp = $('splash');
+  if (!sp) return;
+  const canSlide = () => sp.classList.contains('is-choice') && !sp.classList.contains('is-hidden') &&
+    !(sp.classList.contains('is-updating') && !sp.classList.contains('is-upd-done')) && !!$('splashSkipTutorial');
+  // mark the splash a sheet as soon as its choice shows (the first-load fade-out paths never get here, so they stay a fade)
+  new MutationObserver(() => { if (sp.classList.contains('is-choice') && !sp.classList.contains('is-hidden') && !sp.classList.contains('is-slide')) sp.classList.add('is-slide'); }).observe(sp, { attributes: true, attributeFilter: ['class'] });
+  let d = null, swallow = false;
+  const holdClick = () => { swallow = true; setTimeout(() => { swallow = false; }, 350); };   // the release after a drag is not a tap
+  const enter = () => { const b = $('splashSkipTutorial'); if (b) b.click(); };
+  sp.addEventListener('pointerdown', (e) => {
+    if (e.button || !canSlide() || e.target.closest('#splashMenu, #splashMoreBtn, .splash-support, a, input')) return;
+    d = { id: e.pointerId, y0: e.clientY, t0: e.timeStamp, dy: 0, on: false };
+  });
+  sp.addEventListener('pointermove', (e) => {
+    if (!d || d.id !== e.pointerId) return;
+    const dy = Math.min(0, e.clientY - d.y0);
+    if (!d.on){ if (dy > -10) return; d.on = true; try { sp.setPointerCapture(e.pointerId); } catch (_) {} sp.style.transition = 'none'; }
+    d.dy = dy; sp.style.transform = 'translateY(' + dy + 'px)';
+  });
+  const end = (e, ok) => {
+    if (!d || d.id !== e.pointerId) return;
+    const m = d; d = null;
+    if (!m.on) return;
+    const fast = (m.y0 - e.clientY) / Math.max(1, e.timeStamp - m.t0) > 0.5;
+    if (ok && (-m.dy > innerHeight * 0.22 || (fast && -m.dy > 40))){
+      enter();                                  // same path as tapping Go: it adds is-hidden, which slides the sheet the rest of the way
+      holdClick();
+      requestAnimationFrame(() => { sp.style.transition = ''; sp.style.transform = ''; });
+    } else {
+      holdClick();
+      sp.style.transition = 'transform 260ms var(--ease-out)'; sp.style.transform = '';
+      setTimeout(() => { sp.style.transition = ''; }, 300);
+    }
+  };
+  sp.addEventListener('pointerup', (e) => end(e, true));
+  sp.addEventListener('pointercancel', (e) => end(e, false));
+  sp.addEventListener('click', (e) => { if (swallow){ e.stopPropagation(); e.preventDefault(); } }, true);
+  let wheelAt = 0;
+  sp.addEventListener('wheel', (e) => { if (e.deltaY > 30 && canSlide() && Date.now() - wheelAt > 800 && !e.target.closest('#splashMenu')){ wheelAt = Date.now(); enter(); } }, { passive: true });
+})();
 function returnToSplash(){
   const splashEl = $('splash');
   if (!splashEl || !splashEl.classList.contains('is-hidden')) return;
   syncSplashEntry();
   ebbWakeWebSplash();
   splashEl.classList.remove('is-install');
+  // slide back down from the top: park it up there (still hidden), then let go
+  splashEl.style.transition = 'none';
+  splashEl.classList.add('is-slide');
+  void splashEl.offsetHeight;
+  splashEl.style.transition = '';
   splashEl.classList.add('is-active', 'is-choice', 'is-return');
   splashEl.classList.remove('is-hidden');
   const video = splashEl.querySelector('video.splash-video');
@@ -28128,6 +28183,7 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
   { version: 602, date: '2026-12-19', items: [
+    'Start screen: the whole screen is now a sheet. Swipe up from anywhere (or tap Go) and it slides up into the app. Hold Home and it slides back down.',
     'Song page > Lyrics: Add lyrics (or Edit my lyrics) opens a text box. Tap Stamp line while the song plays to put the time on each line, and they follow along in the player\'s Lyrics view. Your lyrics are saved on this device and used before any found online.',
     'Playlist, album, artist and station pages: you can now select and copy their text (titles, song counts, artist bios and facts). Song rows, buttons and art still tap and drag as before.',
     'Thumbs-down: a new reason, Not a song, for podcasts, mixes or sound effects. It keeps the item out of your picks without counting against the artist or genre.',
