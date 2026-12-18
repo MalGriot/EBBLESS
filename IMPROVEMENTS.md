@@ -13294,12 +13294,12 @@ Add entries in this shape:
 - **Notes:** Built 2026-12-17. Desktop only (split layout). While Home is open the library window keeps its place and size and shows Explore: a Radio tile, Browse by (genre, region, vibe), Add songs (Add songs, Import, From this device) and Music map, each opening the same page as the Home buttons. A pill bar at the bottom of the window (Explore | Library) flips to the normal library; the choice is remembered. Drag stays easy: the window flips to the library by itself while the Add songs page is open and for the length of any drag (dragend/drop restore it). Chosen over hiding the library or giving Home the room: the pane never moves, so nothing jumps. Seen at 1400 wide: Explore, flip to Library, Add songs open, no console errors or gpu-watchdog warnings (static fills, no blur, nothing animates). Not tried: a real drag from Add songs onto a library card, and the narrower desktop widths. The drag flip waits one tick so the browser can start the drag first. Pane list is separate from #904 (radio nearer the top of Home), not touched.
 
 ### drag-from-link-menu-916: Drag from the link selection screen into the queue or library (Geethub #916)
-- **Status:** review
+- **Status:** ready
 - **Priority:** medium
 - **Description:** #916: Let people drag a found item from the link selection screen straight to the queue or library.
 - **Touches:** index.html
 - **Branch:** `claude/link-screen-drag-6f0961` (release 597, not merged, not deployed)
-- **Notes:** Synced from Geethub #916 on 2026-12-16. Issue has no extra detail. Built 2026-12-17. Screen confirmed with the owner: the "link selection screen" is the matching-links window (#relinkCandidates, opened by Refresh link and by Video in the player; #921 and #922 call it the link screen). Dragging a link into the library already existed (#471): the window goes see-through (body.relink-dragging, static opacity 0, nothing animates) so the library cards underneath take the drop. Layout choice: kept that, no side panel, because on desktop the window only covers the middle pane so the queue and library stay in view. New: the same drag now drops on the queue. A link dropped there adds that song with that link at the spot under the pointer (a one-song hidden list picked:<videoId> holds it, like radio lists, not in the library); with an empty queue it starts playing. Add songs results drag to the queue the same way. The see-through class is now cleared when the window closes, since the dragged row is removed on drop and its dragend never reached the page. Nothing in #921 or #922 is blocked (no layout or style change). Tested on localhost with synthesized drag events only (pointerdown, dragstart, dragover, drop on the queue): queue gained the song at the spot after the playing one with the chosen link, window closed, class cleared, cancel path restores it. Not tested: a real mouse drag, dropping on the library or a library playlist (existing code, untouched), narrow desktop widths where the queue is not beside the player. No gpu-watchdog warnings.
+- **Notes:** Synced from Geethub #916 on 2026-12-16. Issue has no extra detail. Built 2026-12-17. Screen confirmed with the owner: the "link selection screen" is the matching-links window (#relinkCandidates, opened by Refresh link and by Video in the player; #921 and #922 call it the link screen). Dragging a link into the library already existed (#471): the window goes see-through (body.relink-dragging, static opacity 0, nothing animates) so the library cards underneath take the drop. Layout choice: kept that, no side panel, because on desktop the window only covers the middle pane so the queue and library stay in view. New: the same drag now drops on the queue. A link dropped there adds that song with that link at the spot under the pointer (a one-song hidden list picked:<videoId> holds it, like radio lists, not in the library); with an empty queue it starts playing. Add songs results drag to the queue the same way. The see-through class is now cleared when the window closes, since the dragged row is removed on drop and its dragend never reached the page. Nothing in #921 or #922 is blocked (no layout or style change). REOPENED 2026-12-18: owner reports it does not work. After searching (Add songs), links cannot be dragged from the link window to the queue or the library. Needs a real-mouse test and fix. Earlier: tested on localhost with synthesized drag events only (pointerdown, dragstart, dragover, drop on the queue): queue gained the song at the spot after the playing one with the chosen link, window closed, class cleared, cancel path restores it. Not tested: a real mouse drag, dropping on the library or a library playlist (existing code, untouched), narrow desktop widths where the queue is not beside the player. No gpu-watchdog warnings.
 
 ### discover-instant-queue-915: Discover can be switched on so it instantly loads the queue (Geethub #915)
 - **Status:** merged
@@ -13381,3 +13381,90 @@ Add entries in this shape:
 - **Branch:** (none yet)
 - **Notes:** Synced from Geethub #919 on 2026-12-17. Issue has no extra detail; confirm what it should do beyond tagging the reason.
 
+### eco-mode-stops-animations-main: Eco mode stops animations on the main page
+- **Status:** draft
+- **Priority:** medium
+- **Description:** Eco mode must stop the currents and swirl thumbs and the cursor animation on the main page (the cymatics canvases and custom cursor keep running).
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Added 2026-12-18 by the owner. Reported 2026-12-18. Hidden/eco means stopped (GPU budget).
+
+### hold-home-to-splash: Holding the home button returns you to the splash
+- **Status:** draft
+- **Priority:** medium
+- **Description:** Holding the home button should return to the splash screen.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Added 2026-12-18 by the owner. 
+
+### eco-mode-in-settings: Eco mode should be in settings
+- **Status:** draft
+- **Priority:** medium
+- **Description:** Move or add the eco mode toggle in Settings.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Added 2026-12-18 by the owner. 
+
+### explore-library-tab-on-player: Explore/library tab visible on the main player view
+- **Status:** draft
+- **Priority:** medium
+- **Description:** The explore/library tab should stay visible even in main player mode.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Added 2026-12-18 by the owner. 
+
+### hold-discovery-loads-links: Holding Discovery loads links immediately
+- **Status:** draft
+- **Priority:** medium
+- **Description:** Holding the Discovery button should load links right away.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Added 2026-12-18 by the owner. Related to #915 (Discover instant queue).
+
+### library-sort-glow-over-dropdown: Library: sort-by dropdown shows playlist thumb bevel glow on top
+- **Status:** draft
+- **Priority:** medium
+- **Description:** In the library, the bevel glow of the playlist thumbs beneath the Sort by dropdown draws on top of the dropdown.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Added 2026-12-18 by the owner. Likely a stacking order (z-index) issue.
+
+### library-search-next-to-plus: Library: search button next to the plus sign
+- **Status:** draft
+- **Priority:** medium
+- **Description:** Move the search library button so it sits next to the plus sign.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Added 2026-12-18 by the owner. Overlaps library-sort-below-recents; same area.
+
+### tooltip-1s-app-style: Hover tooltips: show at 1 second and match the app design
+- **Status:** draft
+- **Priority:** medium
+- **Description:** The hover alt text explaining a button should pop up after 1 second and match the app design.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Added 2026-12-18 by the owner. 
+
+### playback-speed-inline-with-play: Playback speed button inline with the play buttons
+- **Status:** draft
+- **Priority:** medium
+- **Description:** Put the playback speed button in line with the play buttons.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Added 2026-12-18 by the owner. Overlaps player-controls-container.
+
+### player-controls-container: Main player play buttons in a container, big play in the center
+- **Status:** draft
+- **Priority:** medium
+- **Description:** Main player play buttons go in a container like the art style buttons, but bigger, with the big play button in the center and the other buttons on either side: three dots, heart, playback speed, DJ mode, etc.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Added 2026-12-18 by the owner. Overlaps playback-speed-inline-with-play; do together.
+
+### library-sort-below-recents: Library: sort by below the recents row, filter tabs on one line above
+- **Status:** draft
+- **Priority:** medium
+- **Description:** In the library, move the Sort by button below the recents row. This frees room for the filter tabs to sit on one line above recents.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Added 2026-12-18 by the owner. Overlaps library-search-next-to-plus and library-sort-glow-over-dropdown; same area.
