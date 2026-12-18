@@ -13334,12 +13334,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #912 on 2026-12-16. Read full issue body before building; it was cut off at sync. Built (release 596): the splash only shows on the first launch after an update (the newest What's new number differs from the one stored as `ebbless:splashVersion`), saying "updating..." with a spinner until the page has loaded (at least 1.8 s), then a round fingerprint "go" button. The arrow under it opens Resume (plays the last song), Tutorial, Import your music and an Eco mode switch. With no update the splash is skipped and the app opens on the player/library at once. Eco mode (`ebbless:eco`): Motion set to Reduced (stops every CSS animation), splash/library background videos and the ambient canvases hidden, background and card videos paused, mouse ripples off; turning it off restores the earlier Motion setting. Browser-checked on localhost (update path, no-update path, menu, eco switch). Android app too: the native splash (`NativeSplash.java`) now shows only on the first launch after an APK update (versionCode kept in prefs), says "updating..." until the page reports ready, then shows the same round fingerprint Go button with an arrow menu (Resume, Tutorial, Eco mode); Eco there skips the splash video and fades and stays in sync with the page through `EbbNative.eco`. With no APK update the app opens straight on the page, which still shows its own web splash after a site update. Compile-checked only (javac against android-36, no full Gradle build). Not done / untested: any of the Android splash on a real phone or emulator; a real low-RAM phone; the cymatics/visualizer canvases in the player are not stopped by Eco mode.
 
 ### mobile-search-left-of-plus-906: Mobile: search library button sits left of the plus button (Geethub #906)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #906: Move the library search button to the left of the plus-sign button.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #906 on 2026-12-16. Issue has no extra detail.
+- **Branch:** `claude/zen-hugle-1c2733` (not merged, release 600)
+- **Notes:** Synced from Geethub #906 on 2026-12-16. Issue has no extra detail. Built 2026-12-18 with library-search-next-to-plus: the in-library search button was always hidden (search lived in the title and top bar), so it is now shown, left of the plus, on phone and desktop alike.
 
 ### mobile-search-is-home-905: Mobile: the search button becomes the home button (Geethub #905)
 - **Status:** merged
@@ -13430,20 +13430,20 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. Related to #915 (Discover instant queue).
 
 ### library-sort-glow-over-dropdown: Library: sort-by dropdown shows playlist thumb bevel glow on top
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** In the library, the bevel glow of the playlist thumbs beneath the Sort by dropdown draws on top of the dropdown.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Added 2026-12-18 by the owner. Likely a stacking order (z-index) issue.
+- **Branch:** `claude/zen-hugle-1c2733` (not merged, release 600)
+- **Notes:** Added 2026-12-18 by the owner. Likely a stacking order (z-index) issue. Built 2026-12-18: the thumb bevel (.lib-card .art::after) is z-index 5, same as the menu; the sort row is now z-index 10, isolated. No blur added.
 
 ### library-search-next-to-plus: Library: search button next to the plus sign
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** Move the search library button so it sits next to the plus sign.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Added 2026-12-18 by the owner. Overlaps library-sort-below-recents; same area.
+- **Branch:** `claude/zen-hugle-1c2733` (not merged, release 600)
+- **Notes:** Added 2026-12-18 by the owner. Overlaps library-sort-below-recents; same area. Built 2026-12-18 (see mobile-search-left-of-plus-906). Release 600.
 
 ### tooltip-1s-app-style: Hover tooltips: show at 1 second and match the app design
 - **Status:** ready
@@ -13470,12 +13470,12 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. Overlaps playback-speed-inline-with-play; do together.
 
 ### library-sort-below-recents: Library: sort by below the recents row, filter tabs on one line above
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** In the library, move the Sort by button below the recents row. This frees room for the filter tabs to sit on one line above recents.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Added 2026-12-18 by the owner. Overlaps library-search-next-to-plus and library-sort-glow-over-dropdown; same area.
+- **Branch:** `claude/zen-hugle-1c2733` (not merged, release 600)
+- **Notes:** Added 2026-12-18 by the owner. Overlaps library-search-next-to-plus and library-sort-glow-over-dropdown; same area. Built 2026-12-18: Sort button moved to its own right-aligned row under Recents; filter tabs now have the full line.
 
 ### song-page-title-cutoff-923: Song page: the title never gets cut off with dots (Geethub #923)
 - **Status:** ready

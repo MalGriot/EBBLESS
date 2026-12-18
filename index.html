@@ -849,12 +849,13 @@ body.lib-appx-on #libAppx{display:block;position:absolute;inset:0;overflow-y:aut
 .lib-filter-btn:hover{color:var(--text)}
 .lib-filter-btn.is-active{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#151107)}   /* lit pills follow the UI color (#495) */
 .lib-head-actions{flex:1;min-width:0}
-.lib-head-actions #libSearchToggle{margin-left:auto}
+.lib-head-actions #libSearchToggle{margin-left:0}   /* search sits next to the plus, left of it, on every width */
+.lib-sortrow{display:flex;justify-content:flex-end;margin:6px 0 4px;position:relative;z-index:10;isolation:isolate}   /* sort below Recents; above the thumb bevels (.lib-card .art::after is z-index 5), which sit in the same stacking context as this row */
+.lib-sortrow .lib-sort-btn{width:30px;height:30px}
 .lib-view-btn svg{width:16px;height:16px}
 /* #607: pills and the View icon share one row; compact pills; title sits lower, thumbs tighter under it */
 .lib-pillrow{display:flex;align-items:center;gap:6px;margin-top:12px}
 .lib-pillrow .lib-filter{flex:1 1 auto;min-width:0;margin-top:0}
-.lib-pillrow .lib-sort{flex:none}
 .lib-filter-btn{height:28px;padding:0 clamp(3px,1.8cqw,9px)}
 #libBarLabel{margin-top:18px;margin-bottom:2px}
 #libraryGrid{margin-top:8px}
@@ -882,7 +883,7 @@ body.lib-appx-on #libAppx{display:block;position:absolute;inset:0;overflow-y:aut
   .lib-filter-btn{height:32px;text-align:center}   /* #495: tighter pills so all five share one row; they wrap only on very narrow screens */
   .lib-filter-btn::after{content:"";position:absolute;inset:-6px 0}
   .lib-filter{padding:3px;gap:2px}   /* #913 */
-  .lib-pillrow .lib-sort-btn{width:36px;height:36px}
+  .lib-sortrow .lib-sort-btn{width:36px;height:36px}
   .lib-sort-menu .art-style-opt{min-height:44px}
 }
 /* Geethub #577 (phones): no "Library" title, filter pills on top, list rows show
@@ -5357,14 +5358,14 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
         <div class="queue-head"><h2><button type="button" class="lib-title-btn" id="libTitleBtn" aria-controls="libSearchBox" aria-expanded="false" title="Search your library">Library<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button></h2></div>
         <div class="section-label-row">
           <div class="lib-head-actions">
+            <button type="button" class="view-toggle-btn lib-sort-btn lib-tb-btn" id="libSearchToggle" title="Search your library" aria-label="Search your library" aria-controls="libSearchBox" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+            </button>
             <button type="button" class="view-toggle-btn lib-sort-btn lib-tb-btn" id="newPlaylistBtn" aria-label="New playlist" title="New playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
             <button type="button" class="view-toggle-btn lib-sort-btn lib-tb-btn" id="libBringBtn" aria-label="Import your music" title="Import your music from Spotify, YouTube Music and more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 19h14"/></svg></button>
             <button type="button" class="view-toggle-btn lib-sort-btn lib-tb-btn" id="uploadSongsBtn" aria-label="Add your songs" title="Add your songs from this device"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></button>
             <button type="button" class="view-toggle-btn lib-sort-btn lib-tb-btn" id="driveSongsBtn" aria-label="Add your songs from Google Drive" title="Add your songs from Google Drive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5 4.5 4.5 0 0 1 17.5 18H7zM12 11v6m-3-3 3 3 3-3"/></svg></button>
             <input type="file" id="uploadFileInput" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus" multiple hidden>
-            <button type="button" class="view-toggle-btn lib-sort-btn lib-tb-btn" id="libSearchToggle" hidden title="Search your library" aria-label="Search your library" aria-controls="libSearchBox" aria-expanded="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
-            </button>
             <!-- one "View" menu holds sort order and layout (was a sort icon
                  plus three tiny layout icons) -->
           </div>
@@ -5386,6 +5387,13 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
           <button type="button" class="lib-filter-btn hidden" data-filter="sets" id="libFilterSets">Sets</button>
           <button type="button" class="lib-filter-more hidden" id="libFilterMore" aria-label="Show more filters"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.6 16.6L13.2 12 8.6 7.4 10 6l6 6-6 6z"/></svg></button>
         </div>
+        </div>
+        <div class="section-label lib-bar-label hidden" id="libBarLabel" role="button" tabindex="0"></div>
+        </div>
+        <div class="lib-body">
+        <div class="section-label home-shelf-label" id="libShelfLabel" hidden>Recents</div>
+        <div class="home-shelf home-shelf-lib" id="libShelf" hidden></div>
+        <div class="lib-sortrow">
         <div class="lib-sort">
               <button type="button" class="view-toggle-btn lib-sort-btn lib-tb-btn lib-view-btn" id="libSortBtn" title="View: sort and layout" aria-label="View: sort and layout" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2" fill="var(--bg,#000)"/><circle cx="15" cy="12" r="2" fill="var(--bg,#000)"/><circle cx="8" cy="17" r="2" fill="var(--bg,#000)"/></svg></button>
               <div class="art-style-menu lib-sort-menu" id="libSortMenu">
@@ -5435,11 +5443,6 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
               </div>
             </div>
         </div>
-        <div class="section-label lib-bar-label hidden" id="libBarLabel" role="button" tabindex="0"></div>
-        </div>
-        <div class="lib-body">
-        <div class="section-label home-shelf-label" id="libShelfLabel" hidden>Recents</div>
-        <div class="home-shelf home-shelf-lib" id="libShelf" hidden></div>
         <div class="lib-sec">
         <div class="section-label-row hidden" id="libraryPlaylistsHead">
           <div class="section-label">Playlists</div>
@@ -27967,6 +27970,10 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 600, date: '2026-12-18', items: [
+    'Library: the Sort by button now sits below your Recents row, so the filter tabs get the whole line above. Search sits right next to the plus button, on phones and computers.',
+    'Library: the Sort by menu now opens above the playlist covers, with no glow showing through it.',
+  ] },
   { version: 599, date: '2026-12-18', items: [
     'New Incognito switch in Settings, under Privacy & data. Turn it on and EBBLESS stops all tracking: beta usage counts, your listening recap, taste learning, the shared tag pool, and shared song shapes. Music keeps playing. It is off by default.',
     'Personalized listening now also controls your listening recap. Turn it off and the recap is not recorded or synced to your account. The switch text now says exactly what it does.',
