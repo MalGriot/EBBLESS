@@ -13556,3 +13556,11 @@ Add entries in this shape:
 - **Touches:** index.html, worker
 - **Branch:** (none yet)
 - **Notes:** Draft only, not built. Needs: list of gated features per tier, the upgrade path (Patreon today), copy that follows docs/BRAND-MESSAGING.md (never "everything is open", never promise unshipped perks).
+
+### splash-slide-up-to-enter: Splash slides up to enter, and back down on hold-Home
+- **Status:** draft
+- **Priority:** medium
+- **Description:** The whole splash screen is a sheet: swipe up from anywhere (or tap Go) and it slides up off the screen into the app. Holding Home slides it back down. Go stays as the tap fallback and plays the same slide. A small "swipe up" cue shows on the splash.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Added 2026-12-18 from the owner's question (slider vs whole-screen slide); whole-screen chosen over a slider handle (least clicks, works with mouse, symmetrical with hold-Home). GPU budget: translateY only, sheet follows the finger on touch, pause splash visuals once covered, no blur. Related: hold-home-to-splash (shipped 600), eco-mode splash switch.
