@@ -319,6 +319,12 @@ body{
    on hold. Paired with the global 'contextmenu' prevention below. */
 img,.track-row,.lib-card,.q-row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 input,textarea{-webkit-user-select:text;user-select:text}
+/* #927: text on the pages that open over the library (playlist, album, artist, station lists) can be selected and copied.
+   Rows, buttons, art and the drag handle stay unselectable so taps, holds and drags work as before. */
+#libpl-panel{-webkit-user-select:text;user-select:text}
+#libpl-panel :is(.queue-drag-handle,button,a,.track-row,.q-row,.lib-card,.libpl-art-box,.libpl-quick,.album-pick,.libpl-close-tab){-webkit-user-select:none;user-select:none}
+#libpl-panel :is(.queue-head h2,.lh-title,.lh-meta,.artist-info p,.artist-info dd){cursor:text}
+#browsePage :is(h1,h2,h3,h4,p,dt,dd){-webkit-user-select:text;user-select:text}
 button{font-family:inherit;background:none;border:none;color:inherit;cursor:pointer;padding:0}
 button:disabled{opacity:.4;cursor:default}
 a{color:inherit}
@@ -2602,6 +2608,9 @@ body.split-desktop .ads-report-btn{margin-bottom:20px}
 .dj-mark::after{content:'';position:absolute;left:50%;top:100%;width:2px;height:9px;margin-left:-1px;background:var(--dj-c,var(--accent));border-radius:1px}
 .dj-mark:hover{transform:translateX(-50%) scale(1.15)}
 .seek-track{flex:1;height:14px;display:flex;align-items:center;cursor:pointer;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+.seek-tip{position:fixed;left:0;top:0;z-index:60;pointer-events:none;padding:4px 8px;border-radius:6px;background:#17140d;color:#fff;border:1px solid rgba(255,255,255,.18);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;display:none}
+.seek-tip.is-on{display:block}
+.seek-tip small{font-weight:600;color:var(--accent);margin-left:6px}
 .seek-track .rail{width:100%;height:3px;border-radius:2px;background:var(--border);position:relative;overflow:hidden}
 .seek-track .fill{position:absolute;left:0;top:0;bottom:0;width:0%;background:var(--player-accent);border-radius:2px}
 /* podcast chapter boundaries (#241): small gaps cut into the rail */
@@ -2922,6 +2931,7 @@ body.queue-open #bottom-nav button[data-view].is-active{color:var(--faint-2)}
 /* #721 album page: full-width cover with a curved bottom, meta + big title over it, a round Play button hanging off the curve,
    numbered rows. Only album pages (is-album); playlists, artist pages and song pages keep the old layout. */
 .libpl-hero{display:none}
+#libpl-panel.is-hero .libpl-hero :is(.lh-title,.lh-meta){pointer-events:auto;width:fit-content;max-width:100%;-webkit-user-select:text;user-select:text;cursor:text}
 /* quick actions: round buttons ringed and washed in the UI color (the three player refs all tint everything in one color), a soft static glow, the "more" button last */
 .libpl-quick{display:flex;gap:12px;padding:2px 20px 8px;align-items:center}
 .libpl-quick button{width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--accent);
@@ -3602,6 +3612,10 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .pod-ep-notes{padding:4px 2px 24px;font-size:15px;line-height:1.55;color:var(--text);white-space:pre-line;overflow-wrap:anywhere}
 .song-page-lyric{font-size:17px;font-weight:600;line-height:1.4;padding:4px 0;color:var(--text);overflow-wrap:anywhere}
 .song-page-lyric.is-gap{min-height:14px}
+.song-page-acts .btn-ghost.is-primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#151107)}
+.lyr-edit{display:block;width:100%;box-sizing:border-box;min-height:200px;resize:vertical;padding:10px 12px;border-radius:12px;border:1px solid var(--border-2);background:var(--panel-2);color:var(--text);font:inherit;font-size:15px;line-height:1.5}
+.lyr-edit:focus{outline:2px solid var(--accent);outline-offset:1px}
+.lyr-edit-hint{margin-top:8px;font-size:12px;line-height:1.5;color:var(--faint)}
 .song-page-link{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 /* #754: artist name(s) on album and song pages, one tappable chip per artist */
 .page-artists{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:6px 10px 0}
@@ -4377,6 +4391,12 @@ body.split-desktop .install-banner{padding-left:24px;padding-right:12px}
   transition:opacity 420ms var(--ease-out),visibility 420ms var(--ease-out),background 4s linear;
 }
 #splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+/* splash-slide-up-to-enter: once the choice has shown, the splash is a sheet. Leaving slides it up (transform only), coming back slides it down;
+   visibility flips after the slide so nothing is composited while it is covered (the splash video pauses on is-hidden). No blur. */
+#splash.is-slide{touch-action:none;transition:transform 520ms var(--ease-out),visibility 0s linear 0s,background 4s linear}
+#splash.is-slide.is-hidden{opacity:1;transform:translateY(-100%);transition:transform 520ms var(--ease-out),visibility 0s linear 520ms,background 4s linear}
+.splash-swipe{position:relative;z-index:2;margin-top:8px;font-size:12px;letter-spacing:.12em;text-transform:lowercase;color:rgba(255,255,255,.7);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
+.splash-swipe svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #splash .splash-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:grayscale(1) contrast(1.15) brightness(.9);opacity:0}
 /* Safari drops a <video>'s poster once media loads even when autoplay is
    blocked, leaving just the tint - so the still lives on its own layer and
@@ -5303,6 +5323,7 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
       <button id="splashBringMusic" type="button">Import your music</button>
       <button id="splashEco" type="button" role="switch" aria-checked="false">Eco mode<span class="splash-eco-sw" aria-hidden="true"></span></button>
     </div>
+    <div class="splash-swipe" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg><span>swipe up</span></div>
   </div>
   <div class="splash-status" role="status"><span class="splash-spin" aria-hidden="true"></span><span>updating...</span></div>
   <a class="splash-support" href="https://www.patreon.com/cw/EBBLESS" target="_blank" rel="noopener">Support EBBLESS</a>
@@ -15498,12 +15519,60 @@ function ebbWakeWebSplash(){
     if (!v.getAttribute('src') && !v.classList.contains('bl-video')) v.src = v.getAttribute('data-src').replace('.mp4', '-alpha.webm');
   });
 }
+// splash-slide-up-to-enter: the whole splash is a sheet. Swipe up from anywhere (finger or mouse drag, or scroll down) and it follows the
+// pointer, then slides off into the app by pressing Go. Go stays the tap fallback and plays the same slide. translateY only.
+(function(){
+  const sp = $('splash');
+  if (!sp) return;
+  const canSlide = () => sp.classList.contains('is-choice') && !sp.classList.contains('is-hidden') &&
+    !(sp.classList.contains('is-updating') && !sp.classList.contains('is-upd-done')) && !!$('splashSkipTutorial');
+  // mark the splash a sheet as soon as its choice shows (the first-load fade-out paths never get here, so they stay a fade)
+  new MutationObserver(() => { if (sp.classList.contains('is-choice') && !sp.classList.contains('is-hidden') && !sp.classList.contains('is-slide')) sp.classList.add('is-slide'); }).observe(sp, { attributes: true, attributeFilter: ['class'] });
+  let d = null, swallow = false;
+  const holdClick = () => { swallow = true; setTimeout(() => { swallow = false; }, 350); };   // the release after a drag is not a tap
+  const enter = () => { const b = $('splashSkipTutorial'); if (b) b.click(); };
+  sp.addEventListener('pointerdown', (e) => {
+    if (e.button || !canSlide() || e.target.closest('#splashMenu, #splashMoreBtn, .splash-support, a, input')) return;
+    d = { id: e.pointerId, y0: e.clientY, t0: e.timeStamp, dy: 0, on: false };
+  });
+  sp.addEventListener('pointermove', (e) => {
+    if (!d || d.id !== e.pointerId) return;
+    const dy = Math.min(0, e.clientY - d.y0);
+    if (!d.on){ if (dy > -10) return; d.on = true; try { sp.setPointerCapture(e.pointerId); } catch (_) {} sp.style.transition = 'none'; }
+    d.dy = dy; sp.style.transform = 'translateY(' + dy + 'px)';
+  });
+  const end = (e, ok) => {
+    if (!d || d.id !== e.pointerId) return;
+    const m = d; d = null;
+    if (!m.on) return;
+    const fast = (m.y0 - e.clientY) / Math.max(1, e.timeStamp - m.t0) > 0.5;
+    if (ok && (-m.dy > innerHeight * 0.22 || (fast && -m.dy > 40))){
+      enter();                                  // same path as tapping Go: it adds is-hidden, which slides the sheet the rest of the way
+      holdClick();
+      requestAnimationFrame(() => { sp.style.transition = ''; sp.style.transform = ''; });
+    } else {
+      holdClick();
+      sp.style.transition = 'transform 260ms var(--ease-out)'; sp.style.transform = '';
+      setTimeout(() => { sp.style.transition = ''; }, 300);
+    }
+  };
+  sp.addEventListener('pointerup', (e) => end(e, true));
+  sp.addEventListener('pointercancel', (e) => end(e, false));
+  sp.addEventListener('click', (e) => { if (swallow){ e.stopPropagation(); e.preventDefault(); } }, true);
+  let wheelAt = 0;
+  sp.addEventListener('wheel', (e) => { if (e.deltaY > 30 && canSlide() && Date.now() - wheelAt > 800 && !e.target.closest('#splashMenu')){ wheelAt = Date.now(); enter(); } }, { passive: true });
+})();
 function returnToSplash(){
   const splashEl = $('splash');
   if (!splashEl || !splashEl.classList.contains('is-hidden')) return;
   syncSplashEntry();
   ebbWakeWebSplash();
   splashEl.classList.remove('is-install');
+  // slide back down from the top: park it up there (still hidden), then let go
+  splashEl.style.transition = 'none';
+  splashEl.classList.add('is-slide');
+  void splashEl.offsetHeight;
+  splashEl.style.transition = '';
   splashEl.classList.add('is-active', 'is-choice', 'is-return');
   splashEl.classList.remove('is-hidden');
   const video = splashEl.querySelector('video.splash-video');
@@ -18564,15 +18633,61 @@ function podEpisodeNotes(t){
 // Lyrics for a song page: plain lines, no timing (the player's own Lyrics view is the synced one). Same lookup as the player.
 function loadSongPageLyrics(t, pane, stillOpen){
   pane.innerHTML = '<div class="currents-status">Loading lyrics...</div>';
+  songPageLyricsEditBtn(t, pane, stillOpen, false);   // #928: adding your own does not wait for the online lookup
   const dur = t.srcDuration || t.duration || 0;
   const got = t.videoId ? fetchLyrics(t) : lrclibDirect(t.title, t.artist, dur);
   Promise.resolve(got).then(data => {
-    if (!stillOpen()) return;
+    if (!stillOpen() || pane.querySelector('.lyr-edit')) return;   // the editor is open: leave it alone
     const lines = (data && data.lines) || [];
     pane.innerHTML = '';
-    if (!lines.length){ const e = document.createElement('div'); e.className = 'lyrics-empty'; e.textContent = (data && data.emptyText) || 'No lyrics found for this song.'; pane.appendChild(e); return; }
+    if (!lines.length){ const e = document.createElement('div'); e.className = 'lyrics-empty'; e.textContent = (data && data.emptyText) || 'No lyrics found for this song.'; pane.appendChild(e); }
     lines.forEach(ln => { const d = document.createElement('div'); d.className = 'song-page-lyric' + (ln.text ? '' : ' is-gap'); d.textContent = ln.text || ''; pane.appendChild(d); });
-  }).catch(() => { if (stillOpen()) pane.innerHTML = '<div class="lyrics-empty">Couldn\'t load lyrics for this song.</div>'; });
+    songPageLyricsEditBtn(t, pane, stillOpen, !!(data && data.own));
+  }).catch(() => { if (stillOpen() && !pane.querySelector('.lyr-edit')){ pane.innerHTML = '<div class="lyrics-empty">Couldn\'t load lyrics for this song.</div>'; songPageLyricsEditBtn(t, pane, stillOpen, false); } });
+}
+// #928: add or edit your own lyrics on the song page. Stamp line puts the playhead time at the start of the line
+// the cursor is on and moves to the next one, so one pass through the song syncs it.
+function songPageLyricsEditBtn(t, pane, stillOpen, own){
+  if (!t || !t.videoId) return;
+  const row = document.createElement('div'); row.className = 'song-page-acts'; row.style.marginTop = '14px';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-ghost';
+  b.textContent = own ? 'Edit my lyrics' : 'Add lyrics';
+  b.addEventListener('click', () => songPageLyricsEditor(t, pane, stillOpen));
+  row.appendChild(b); pane.appendChild(row);
+}
+function songPageLyricsEditor(t, pane, stillOpen){
+  pane.innerHTML = '';
+  const ta = document.createElement('textarea'); ta.className = 'lyr-edit'; ta.rows = 12; ta.maxLength = USER_LYRICS_MAX_CHARS;
+  ta.setAttribute('aria-label', 'Lyrics for ' + (t.title || 'this song')); ta.placeholder = 'Type or paste the lyrics, one line per row.\nPlay the song and tap Stamp line to time each row.';
+  ta.value = userLyricsText(t.videoId);
+  const bar = document.createElement('div'); bar.className = 'song-page-acts'; bar.style.marginTop = '10px';
+  const mk = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-ghost'; b.textContent = label; b.addEventListener('click', fn); bar.appendChild(b); return b; };
+  const stampBtn = mk('Stamp line', () => {
+    const ct = currentTrack(), ad = activeDeck();
+    if (!ct || ct.videoId !== t.videoId || !ad.player || !ad.player.getCurrentTime){ showToast('Play this song to time the lines'); return; }
+    const v = ta.value, at = ta.selectionStart;
+    const ls = v.lastIndexOf('\n', at - 1) + 1;
+    let le = v.indexOf('\n', at); if (le < 0) le = v.length;
+    const line = v.slice(ls, le).replace(USER_LYRIC_STAMP, '');
+    const stamped = userLyricsStamp(ad.player.getCurrentTime() || 0) + ' ' + line;
+    ta.value = v.slice(0, ls) + stamped + v.slice(le) + (le >= v.length ? '\n' : '');
+    const next = ls + stamped.length + 1;
+    ta.setSelectionRange(next, next); ta.focus();
+  });
+  stampBtn.title = 'Adds the song time to the start of the line you are on';
+  mk('Save', () => {
+    userLyricsSave(t.videoId, ta.value);
+    lyricsState.videoId = null;   // the lyrics view re-reads
+    if (visualMode === 'lyrics'){ const ct = currentTrack(); if (ct && ct.videoId === t.videoId) maybeLoadLyrics(); }
+    lyricsBtnSync();
+    showToast(ta.value.trim() ? 'Lyrics saved' : 'Lyrics removed');
+    if (stillOpen()) loadSongPageLyrics(t, pane, stillOpen);
+  }).classList.add('is-primary');
+  mk('Cancel', () => { if (stillOpen()) loadSongPageLyrics(t, pane, stillOpen); });
+  pane.appendChild(ta); pane.appendChild(bar);
+  const hint = document.createElement('div'); hint.className = 'lyr-edit-hint';
+  hint.textContent = 'Saved on this device only. A line that starts with a time, like [1:05.3], syncs in the player\'s Lyrics view. Clear the box and Save to remove your lyrics.';
+  pane.appendChild(hint);
 }
 async function loadArtistAlbumsInto(panelId, name, standalone){
   const lib = getCachedPlaylist(panelId);
@@ -20139,6 +20254,8 @@ function attachLongPress(el, onLongPress, opts){
 // can still Cut/Copy/Paste via the native menu there.
 document.addEventListener('contextmenu', (e) => {
   if (e.target.closest && e.target.closest('input,textarea,[contenteditable="true"]')) return;
+  // #927: plain text on detail pages keeps the native Copy menu (rows, buttons, art and links keep their own menus)
+  if (e.target.closest && e.target.closest('#libpl-panel, #browsePage') && !e.target.closest('.track-row,.q-row,.lib-card,button,a,img,canvas,.libpl-art-box,.queue-drag-handle,.rm-map')) return;
   e.preventDefault();
 });
 
@@ -28105,6 +28222,11 @@ const WHATS_NEW = [
     'Queue: a long song title or artist now scrolls only while you hover over it, like in the library. In Eco mode the full title shows in a box instead, and on a phone you hold it to see the whole thing.',
     'DJ mode: each marker now has its own shade, from the song\'s color on marker 1 toward red on marker 9.',
     'DJ mode: two songs at once. With DJ markers on, open a song\'s menu and pick Load on deck 2. It plays alongside the main song (SoundCloud or YouTube, any mix), with its own strip: play, eject, a position bar with markers and a volume slider for each deck. Keys P O I U Y T R E W set or jump to deck 2 markers, Q restarts it, Shift clears one. These keys only work while deck 2 has a song.',
+    'Start screen: the whole screen is now a sheet. Swipe up from anywhere (or tap Go) and it slides up into the app. Hold Home and it slides back down.',
+    'Song page > Lyrics: Add lyrics (or Edit my lyrics) opens a text box. Tap Stamp line while the song plays to put the time on each line, and they follow along in the player\'s Lyrics view. Your lyrics are saved on this device and used before any found online.',
+    'Playlist, album, artist and station pages: you can now select and copy their text (titles, song counts, artist bios and facts). Song rows, buttons and art still tap and drag as before.',
+    'Thumbs-down: a new reason, Not a song, for podcasts, mixes or sound effects. It keeps the item out of your picks without counting against the artist or genre.',
+    'Progress bar: point at it with a mouse, or touch it, and a small bubble shows the exact time you are choosing. Drag up off the bar while scrubbing to go finer: 4x, 16x, then 64x slower, and the bubble shows tenths of a second.',
   ] },
   { version: 601, date: '2026-12-19', items: [
     'DJ mode: the DJ button in the player now fills in when DJ markers are on, and says on or off to screen readers. In Settings > Customize you can hide the button; it still shows while DJ markers are on.',
@@ -31575,7 +31697,7 @@ function addDeclineTags(videoId, tags){
 // only, local + profile-synced with the rest of LS_DECLINED). The reason
 // sharpens matching: "artist" counts the artist twice, "genre" counts the
 // song's tags twice; the others are kept as context.
-const DECLINE_REASONS = [['artist', "Not this artist"], ['genre', 'Not my genre'], ['heard', 'Heard it too much'], ['mood', 'Wrong mood'], ['quality', 'Sounds bad']];
+const DECLINE_REASONS = [['artist', "Not this artist"], ['genre', 'Not my genre'], ['heard', 'Heard it too much'], ['mood', 'Wrong mood'], ['quality', 'Sounds bad'], ['notsong', 'Not a song']];
 function setDeclineReason(videoId, code){
   if (!DECLINE_REASONS.some(r => r[0] === code)) return;
   const d = declinedStore();
@@ -31585,6 +31707,14 @@ function setDeclineReason(videoId, code){
   const a = primaryArtistKey(e.a);
   if (code === 'artist' && a) d.a[a] = (d.a[a] || 0) + 1;
   if (code === 'genre') (e.g || []).forEach(x => { d.g[x] = (d.g[x] || 0) + 1; });
+  // #919: a podcast, mix or sound effect says nothing about taste. It stays out of
+  // picks (it is still in d.v), but the artist and genre counts the thumbs-down added are taken back out.
+  if (code === 'notsong'){
+    const dec = (map, k) => { if (map[k] > 1) map[k]--; else delete map[k]; };
+    if (a) dec(d.a, a);
+    (e.g || []).forEach(x => dec(d.g, x));
+    if (e.g && e.g.length) recordListenSignal({ videoId, tags: e.g }, 3);   // gated by Personalized listening and Incognito inside
+  }
   lsSet(LS_DECLINED, d);
   tasteMemo = null;
 }
@@ -31617,8 +31747,10 @@ function removeDecline(videoId){
   if (!e) return;
   const dec = (map, k) => { if (map[k] > 1) map[k]--; else delete map[k]; };
   const a = primaryArtistKey(e.a);
-  if (a) dec(d.a, a);
-  (e.g || []).forEach(x => dec(d.g, x));
+  if (e.r !== 'notsong'){   // a "not a song" reason already took these counts back out (#919)
+    if (a) dec(d.a, a);
+    (e.g || []).forEach(x => dec(d.g, x));
+  }
   if (e.r === 'artist' && a) dec(d.a, a);
   if (e.r === 'genre') (e.g || []).forEach(x => dec(d.g, x));
   delete d.v[videoId];
@@ -39444,7 +39576,49 @@ async function lrclibDirect(title, artist, dur){
   return lines.length ? { synced: false, source: 'lrclib', lines } : null;
 }
 
+// #928: lyrics a listener typed in. Device-local on purpose (not in the profile sync): { videoId: { x: text, ts } },
+// 100 songs and 10000 characters each at most. A line may start with a stamp like [1:05.3], which syncs it in the lyrics view.
+const LS_USER_LYRICS = 'ebbless:userLyrics';
+const USER_LYRICS_MAX_CHARS = 10000, USER_LYRICS_MAX_SONGS = 100;
+function userLyricsText(videoId){
+  const d = lsGet(LS_USER_LYRICS, null);
+  const e = d && typeof d === 'object' && videoId ? d[videoId] : null;
+  return e && typeof e.x === 'string' ? e.x : '';
+}
+function userLyricsSave(videoId, text){
+  if (!videoId) return;
+  const d = lsGet(LS_USER_LYRICS, null), all = d && typeof d === 'object' && !Array.isArray(d) ? d : {};
+  text = String(text || '').replace(/\r\n?/g, '\n').slice(0, USER_LYRICS_MAX_CHARS);
+  if (!text.trim()) delete all[videoId]; else all[videoId] = { x: text, ts: Date.now() };
+  const ids = Object.keys(all);
+  if (ids.length > USER_LYRICS_MAX_SONGS) ids.sort((x, y) => (all[x].ts || 0) - (all[y].ts || 0)).slice(0, ids.length - USER_LYRICS_MAX_SONGS).forEach(k => delete all[k]);
+  lsSet(LS_USER_LYRICS, all);
+  lyricsCache.delete(videoId);
+}
+const USER_LYRIC_STAMP = /^\s*\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]\s*/;
+function userLyricsParse(text){
+  const lines = [];
+  String(text || '').replace(/\r\n?/g, '\n').split('\n').forEach(raw => {
+    let rest = raw, t = null, m;
+    while ((m = USER_LYRIC_STAMP.exec(rest))){
+      if (t === null) t = +m[1] * 60 + +m[2] + (m[3] ? +('0.' + m[3]) : 0);
+      rest = rest.slice(m[0].length);
+    }
+    lines.push({ t, text: rest.trim() });
+  });
+  while (lines.length && !lines[lines.length - 1].text && lines[lines.length - 1].t === null) lines.pop();
+  const synced = lines.filter(l => l.t !== null).length >= 2;
+  if (!synced) lines.forEach(l => { l.t = null; });
+  else { let run = 0; lines.forEach(l => { run = l.t === null ? run : Math.max(run, l.t); l.t = run; }); }   // unstamped rows follow the row above, so the highlight never stalls
+  return { lines, synced, own: true };
+}
+function userLyricsStamp(sec){
+  sec = Math.max(0, sec || 0);
+  const m = Math.floor(sec / 60), r = sec - m * 60;
+  return '[' + m + ':' + (r < 10 ? '0' : '') + r.toFixed(1) + ']';
+}
 async function fetchLyrics(t){
+  { const own = userLyricsText(t.videoId); if (own.trim()) return userLyricsParse(own); }   // #928: the listener's own lyrics come first
   if (lyricsCache.has(t.videoId)) return lyricsCache.get(t.videoId);
   const params = new URLSearchParams({ videoId: t.videoId, title: t.title || '', artist: t.artist || '' });
   // Track length (seconds) lets the worker pick the right version (album
@@ -40189,6 +40363,7 @@ function lyricsBtnSync(){
   if (t && t.videoId){
     if (isPodcastTrack(t)) ok = podHasText(t) || capCanGen(t);
     else if (isNativeVideoId(t.videoId)) ok = false;
+    else if (userLyricsText(t.videoId).trim()) ok = true;   // #928: own lyrics are not in lyricsCache, so don't fetch-and-recheck forever
     else if (lyricsCache.has(t.videoId)) ok = !!(lyricsCache.get(t.videoId).lines || []).length;
     else fetchLyrics(t).then(() => { const ct = currentTrack(); if (ct && ct.videoId === t.videoId) lyricsBtnSync(); }).catch(() => {});
   }
@@ -46025,6 +46200,23 @@ function paintSeekDrag(){
   const dur = seekDeckDuration();
   paintSeekUI(0, dur);
 }
+// #926: one small bubble above the bar: exact time at the cursor, and the zoom level while fine-scrubbing.
+let seekTipEl = null;
+function seekTipShow(trackEl, pct, zoom){
+  const dur = seekDeckDuration();
+  if (!dur) return;
+  if (!seekTipEl){ seekTipEl = document.createElement('div'); seekTipEl.className = 'seek-tip'; seekTipEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(seekTipEl); }
+  const t = dur * pct;
+  let txt = formatTime(t);
+  if (zoom > 1) txt += '.' + String(Math.floor((t % 1) * 10));
+  seekTipEl.textContent = txt;
+  if (zoom > 1){ const sm = document.createElement('small'); sm.textContent = zoom + 'x finer'; seekTipEl.appendChild(sm); }
+  const r = trackEl.getBoundingClientRect(), w = seekTipEl.offsetWidth || 60;
+  const x = Math.min(innerWidth - w - 4, Math.max(4, r.left + r.width * pct - w / 2));
+  seekTipEl.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(r.top - 30) + 'px)';
+  seekTipEl.classList.add('is-on');
+}
+function seekTipHide(){ if (seekTipEl) seekTipEl.classList.remove('is-on'); }
 // Tap-to-seek for the picture-in-picture mini player's bar.
 function seekFromClientX(trackEl, clientX){
   const ad = activeDeck();
@@ -46042,6 +46234,7 @@ function endSeekDrag(e, commit){
   const {el, pct} = seekDrag;
   seekDrag = null;
   el.classList.remove('dragging');
+  seekTipHide();
   if (seekDragRaf){ cancelAnimationFrame(seekDragRaf); seekDragRaf = 0; }
   const ad = activeDeck();
   if (commit && ad.player && ad.player.seekTo){
@@ -46061,15 +46254,28 @@ function endSeekDrag(e, commit){
     e.preventDefault();
     try { el.setPointerCapture(e.pointerId); } catch (_){}
     seekHold = null;
-    seekDrag = {el, id: e.pointerId, pct: seekPctAt(el, e.clientX)};
+    seekDrag = {el, id: e.pointerId, pct: seekPctAt(el, e.clientX), zoom: 1, ax: e.clientX, apct: seekPctAt(el, e.clientX)};
     el.classList.add('dragging');
     paintSeekDrag();
+    seekTipShow(el, seekDrag.pct, 1);
   });
   el.addEventListener('pointermove', (e) => {
-    if (!seekDrag || seekDrag.id !== e.pointerId) return;
-    seekDrag.pct = seekPctAt(el, e.clientX);
+    if (!seekDrag){
+      // #926: hovering with a mouse shows the exact time under the cursor
+      if (e.pointerType === 'mouse' && !el.classList.contains('is-loading')) seekTipShow(el, seekPctAt(el, e.clientX), 1);
+      return;
+    }
+    if (seekDrag.id !== e.pointerId) return;
+    // #926: drag up off the bar to slow the scrub down (4x, 16x, 64x finer)
+    const r = el.getBoundingClientRect(), up = r.top - e.clientY;
+    const z = up > 150 ? 64 : up > 80 ? 16 : up > 28 ? 4 : 1;
+    if (z !== seekDrag.zoom){ seekDrag.zoom = z; seekDrag.ax = e.clientX; seekDrag.apct = seekDrag.pct; }
+    seekDrag.pct = z === 1 ? seekPctAt(el, e.clientX)
+      : Math.min(1, Math.max(0, seekDrag.apct + (e.clientX - seekDrag.ax) / (r.width || 1) / z));
+    seekTipShow(el, seekDrag.pct, z);
     if (!seekDragRaf) seekDragRaf = requestAnimationFrame(paintSeekDrag);
   });
+  el.addEventListener('pointerleave', () => { if (!seekDrag) seekTipHide(); });
   el.addEventListener('pointerup', (e) => endSeekDrag(e, true));
   el.addEventListener('pointercancel', (e) => endSeekDrag(e, false));
   el.addEventListener('lostpointercapture', (e) => endSeekDrag(e, false));

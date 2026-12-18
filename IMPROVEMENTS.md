@@ -13382,12 +13382,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #920 on 2026-12-17. Animate only transform (GPU budget); stop on mouse leave. Library done on branch claude/clever-galileo-e96bb4 (v598): library titles/counts scroll only on card hover; eco shows the full title in a wrapped block on hover. Touch: holding a card's cut-off title/count shows the full title (replaces the card menu only when held on that text; holding elsewhere still opens the menu). Queue rows (.q-row, .q-now) still scroll constantly and still need the same hover-only treatment. Built 2026-12-19 (v602, branch claude/stoic-sanderson-59972c): queue rows (.q-row, .q-now) title and artist scroll only on real hover (shared libMarqueeHover, mqSweep skips them); eco shows the full-title block on hover; touch holds the title (queue long-press shows it instead of the menu only on that text). Checked on localhost with a mock row at desktop: idle at rest, scrolls on hover, stops on leave, eco block shows. Touch hold not exercised on a real touch device.
 
 ### thumbs-down-not-a-song-919: Thumbs-down reason: Not actually a song (Geethub #919)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #919: Add a thumbs-down reason "not actually a song" (for things like podcasts, mixes, sound effects mistaken for songs).
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #919 on 2026-12-17. Issue has no extra detail; confirm what it should do beyond tagging the reason.
+- **Branch:** claude/awesome-feynman-615a73
+- **Notes:** Synced from Geethub #919 on 2026-12-17. Issue has no extra detail; confirm what it should do beyond tagging the reason. Built 2026-12-19 (release 602): new reason code notsong in DECLINE_REASONS. It stays in the thumbs-down list (out of picks) but gives back the artist and genre counts the thumbs-down added, and reverses the taste signal (recordListenSignal, which already respects Personalized listening and Incognito). No new data stored: same LS_DECLINED entry, reason code only. Covered by scripts/test-decline-notsong.js; chip row not clicked live (needs a CuRRentSSsss pick).
 
 ### eco-mode-stops-animations-main: Eco mode stops animations on the main page
 - **Status:** merged
@@ -13502,28 +13502,28 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #925 on 2026-12-18. Issue has no extra detail. Built 2026-12-19 (release 601): Loop button and L key loop from the marker at or before the playhead to the next marker or song end.
 
 ### progress-bar-zoom-926: Progress bar zoom with exact time at the cursor (Geethub #926)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #926: Zoom in on the progress bar and see the exact time the cursor is selecting.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #926 on 2026-12-18. Issue has no extra detail.
+- **Branch:** claude/awesome-feynman-615a73
+- **Notes:** Synced from Geethub #926 on 2026-12-18. Issue has no extra detail. Built 2026-12-19 (release 602): hover or touch shows a time bubble; drag up off the bar while scrubbing for 4x/16x/64x finer scrubbing with tenths. Verified on localhost desktop with real hover and drag plus scripted touch pointer events.
 
 ### copy-text-detail-pages-927: Highlight and copy text on detail pages (Geethub #927)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #927: Let people highlight and copy text on artist, album, playlist, radio station and other detail pages (the pages over the library window).
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #927 on 2026-12-18. Owner detail: copy titles or any other text to paste elsewhere.
+- **Branch:** claude/awesome-feynman-615a73
+- **Notes:** Synced from Geethub #927 on 2026-12-18. Owner detail: copy titles or any other text to paste elsewhere. Built 2026-12-19 (release 602): #libpl-panel (playlist, album, artist and other detail pages) is user-select:text; rows, buttons, links, art and the drag handle stay none. The hero title and count take pointer events so they can be selected. The global contextmenu block lets plain text on those pages (and #browsePage headings and paragraphs, which covers the radio page text) keep the native Copy menu. Song titles inside rows are not selectable: rows are natively draggable and long-press, so selecting there would fight those gestures. Verified on localhost desktop: double-click selects hero title, row tap still plays.
 
 ### song-lyrics-add-928: Add lyrics to a song in the app (Geethub #928)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #928: A text box on the song page to add and save lyrics.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #928 on 2026-12-18. Owner detail: also add timestamps conveniently so they can sync at least a little in the lyrics view.
+- **Branch:** claude/awesome-feynman-615a73
+- **Notes:** Synced from Geethub #928 on 2026-12-18. Owner detail: also add timestamps conveniently so they can sync at least a little in the lyrics view. Built 2026-12-19 (release 602). Stored on this device only (ebbless:userLyrics, not profile synced, 100 songs x 10000 chars), so no cloud route; privacy.html section 2 lists it. Song page > Lyrics tab has Add lyrics / Edit my lyrics (shown at once, not after the online lookup), a text box, Stamp line (puts the playhead time on the cursor line and moves to the next), Save. Own lyrics win over online ones in fetchLyrics, so the player Lyrics view syncs from the stamps (unstamped rows follow the row above). Fixed a loop in lyricsBtnSync found while testing. Verified in headless Chrome (open song page, add, save, reopen) and by real clicks for stamping; scripts/test-user-lyrics.js. Not done: an Add lyrics shortcut inside the player Lyrics view, and mobile touch typing.
 
 ### shazam-from-links-929: Identify the song in a video or reel from a link (Geethub #929)
 - **Status:** draft
@@ -13558,12 +13558,12 @@ Add entries in this shape:
 - **Notes:** Draft only, not built. Needs: list of gated features per tier, the upgrade path (Patreon today), copy that follows docs/BRAND-MESSAGING.md (never "everything is open", never promise unshipped perks).
 
 ### splash-slide-up-to-enter: Splash slides up to enter, and back down on hold-Home
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** The whole splash screen is a sheet: swipe up from anywhere (or tap Go) and it slides up off the screen into the app. Holding Home slides it back down. Go stays as the tap fallback and plays the same slide. A small "swipe up" cue shows on the splash.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Added 2026-12-18 from the owner's question (slider vs whole-screen slide); whole-screen chosen over a slider handle (least clicks, works with mouse, symmetrical with hold-Home). GPU budget: translateY only, sheet follows the finger on touch, pause splash visuals once covered, no blur. Related: hold-home-to-splash (shipped 600), eco-mode splash switch.
+- **Branch:** claude/awesome-feynman-615a73
+- **Notes:** Added 2026-12-18 from the owner's question (slider vs whole-screen slide); whole-screen chosen over a slider handle (least clicks, works with mouse, symmetrical with hold-Home). GPU budget: translateY only, sheet follows the finger on touch, pause splash visuals once covered, no blur. Related: hold-home-to-splash (shipped 600), eco-mode splash switch. Built 2026-12-19 (release 602). Once the choice shows, #splash gets is-slide: is-hidden then slides it up (translateY only, visibility flips after the slide so the existing video pause applies, no blur); first-load fade-out paths stay a fade. Pointer drag (finger or mouse) follows the pointer, commits past 22% of the height or a quick flick by pressing Go (same path as a tap), otherwise snaps back; wheel down also enters; a static "swipe up" cue sits under Go. returnToSplash (hold-Home) parks the sheet up top then slides it down. Verified in headless Chrome at 1280 and 375: snap-back, long drag enters, Go tap slides, hold-Home returns it; drags used synthetic pointer events (no real touchscreen). Found and fixed an infinite MutationObserver loop while testing.
 
 ### song-title-artist-miniplayer-935: Miniplayer: song title and artist stretch closer to the edges and slide as a marquee (Geethub #935)
 - **Status:** review
