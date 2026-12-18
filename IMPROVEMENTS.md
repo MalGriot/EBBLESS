@@ -13350,11 +13350,11 @@ Add entries in this shape:
 - **Notes:** Built 2026-12-17. Phone bottom bar: the Search button is now Home (house icon). Brainstorm against least clicks: Home already has the search box at the very top and the old tap went to Home with the field focused, so search stays one tap plus typing; the tap no longer pops the keyboard (a Home button should not), and holding the button still opens search with the mic (#703 kept). A second tap on Home goes back to the player, same as the wide-screen Home button. The wide-screen top Search button is unchanged. Not touched: #906 (search left of the plus in the library). Seen at 375x812: Home button lit on Home, search box on top. Onboarding step that pointed at the old Search button now points at Home.
 
 ### radio-features-near-top-904: Radio and other functions easier to find, closer to the top of Home (Geethub #904)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #904: Radio and similar functions should be easy to find, activate and learn about, placed nearer the top of Home.
 - **Touches:** index.html
-- **Branch:** (none yet)
+- **Branch:** claude/nervous-cray-25d30e
 - **Notes:** Synced from Geethub #904 on 2026-12-16. Related to #918.
 
 ### search-link-screen-922: Search bar link screen: one row only, should look like the Video screen in the player (Geethub #922)
@@ -13406,11 +13406,11 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. 
 
 ### eco-mode-in-settings: Eco mode should be in settings
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** Move or add the eco mode toggle in Settings.
 - **Touches:** index.html
-- **Branch:** (none yet)
+- **Branch:** claude/nervous-cray-25d30e
 - **Notes:** Added 2026-12-18 by the owner. 
 
 ### explore-library-tab-on-player: Explore/library tab visible on the main player view
@@ -13446,11 +13446,11 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. Overlaps library-sort-below-recents; same area.
 
 ### tooltip-1s-app-style: Hover tooltips: show at 1 second and match the app design
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** The hover alt text explaining a button should pop up after 1 second and match the app design.
 - **Touches:** index.html
-- **Branch:** (none yet)
+- **Branch:** claude/nervous-cray-25d30e
 - **Notes:** Added 2026-12-18 by the owner. 
 
 ### playback-speed-inline-with-play: Playback speed button inline with the play buttons
@@ -13478,11 +13478,11 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. Overlaps library-search-next-to-plus and library-sort-glow-over-dropdown; same area.
 
 ### song-page-title-cutoff-923: Song page: the title never gets cut off with dots (Geethub #923)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #923: Song page title is cut off by ...; this should never happen.
 - **Touches:** index.html
-- **Branch:** (none yet)
+- **Branch:** claude/nervous-cray-25d30e
 - **Notes:** Synced from Geethub #923 on 2026-12-18. Bug. Related to the library title hover/hold expand (release 598).
 
 ### dj-mode-on-indicator-924: DJ mode: clear, accessible button showing it is on (Geethub #924)

@@ -578,6 +578,14 @@ video.lib-bg-video.is-playing{opacity:1}
 #view-home .hm-map svg{flex:none;width:34px;height:34px}
 #view-home .hm-map b{display:block;font-size:17px}
 #view-home .hm-map span{font-size:12.5px;opacity:.85}
+/* tooltip-1s: one shared hover tooltip (desktop mouse only). A single fixed element, only its opacity changes, no blur. */
+#ebbTip{position:fixed;left:0;top:0;z-index:2147483000;max-width:260px;padding:7px 11px;border-radius:10px;background:var(--panel-3);color:var(--text);border:1px solid var(--border);font-size:12.5px;line-height:1.35;font-weight:500;box-shadow:0 4px 14px rgba(0,0,0,.4);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s linear}
+#ebbTip.is-on{opacity:1;visibility:visible}
+#view-home .hm-quick{display:flex;gap:8px;overflow-x:auto;margin:0 0 20px;padding-bottom:2px;scrollbar-width:none}
+#view-home .hm-quick::-webkit-scrollbar{display:none}
+#view-home .hm-quick-chip{flex:none;padding:9px 16px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+#view-home .hm-quick-chip:hover{border-color:var(--accent)}
+#view-home .hm-quick-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* Radio tile on Home: opens the radio map and stations (static, no animation) */
 #view-home .hm-radio{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border-radius:16px;color:#fff;text-align:left;cursor:pointer;background:linear-gradient(120deg,rgba(194,87,31,.66),rgba(107,29,63,.84)),url(brand/assets/liquid/liquid-1.jpg) center/cover,linear-gradient(120deg,#c2571f,#6b1d3f);border:0;font:inherit}
 #view-home .hm-radio svg{flex:none;width:34px;height:34px}
@@ -2906,6 +2914,7 @@ body:has(#artworkWrap.is-playing) #libpl-panel.is-open .np-bars i{animation-play
 #libpl-panel.is-album:not(.is-artist-info) .np-bars{margin-right:16px}
 #libpl-panel.is-hero .queue-head{position:absolute;top:18px;left:0;right:0;z-index:4;background:transparent;border:0;pointer-events:none;justify-content:flex-end}
 #libpl-panel.is-hero .queue-head h2,#libpl-panel.is-hero .queue-head .libpl-play{display:none}
+#libpl-panel.is-artist-info .queue-head h2{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 #libpl-panel.is-hero .queue-head .close-btn{pointer-events:auto;background:rgba(0,0,0,.45);color:#fff;border-radius:50%;margin-right:12px}
 #libpl-panel.is-hero .libpl-art-wrap{position:relative;padding:0 0 34px}
 #libpl-panel.is-hero .libpl-art-box{max-width:none;margin:0;border-radius:0;overflow:visible}
@@ -2914,7 +2923,7 @@ body:has(#artworkWrap.is-playing) #libpl-panel.is-open .np-bars i{animation-play
   background:linear-gradient(to bottom,rgba(0,0,0,.28),rgba(0,0,0,0) 28%,rgba(0,0,0,0) 48%,rgba(0,0,0,.72))}
 #libpl-panel.is-hero .libpl-hero{display:block;position:absolute;z-index:2;left:20px;right:104px;bottom:50px;color:#fff;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 .lh-meta{font-size:12px;opacity:.85}
-.lh-title{font-size:28px;font-weight:800;line-height:1.1;margin-top:4px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lh-title{font-size:28px;font-weight:800;line-height:1.1;margin-top:4px;overflow-wrap:anywhere}   /* #923: a title is never cut off; it wraps and grows upward from the bottom edge */
 #libpl-panel.is-hero .libpl-art-play{inset:auto 22px -30px auto;width:64px;height:64px;z-index:3;background:none;opacity:1;padding:0;align-items:center;justify-content:center}
 #libpl-panel.is-hero .libpl-art-play span{width:64px;height:64px;box-shadow:0 0 0 5px var(--bg),0 6px 18px rgba(0,0,0,.45)}
 #libpl-panel.is-hero .libpl-art-play svg{width:26px;height:26px;margin-left:3px}
@@ -6318,6 +6327,13 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
             <div class="desc">Reduced stills most animations.</div>
           </div>
           <div class="adv-chips" role="group" aria-label="Motion"><button type="button" class="btn-ghost" data-adv="motion" data-val="full">Full</button><button type="button" class="btn-ghost" data-adv="motion" data-val="reduced">Reduced</button></div>
+        </div>
+        <div class="settings-row settings-row-slider">
+          <div>
+            <div class="label"><svg class="adv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14zM5 19c2-5 5-8 9-10"/></svg>Eco mode</div>
+            <div class="desc">Stops animations, background videos and the moving backdrop to save battery and memory. Same switch as on the start screen.</div>
+          </div>
+          <div class="adv-chips" role="group" aria-label="Eco mode"><button type="button" class="btn-ghost" id="advEcoBtn" data-eco="1" role="switch" aria-checked="false">Off</button></div>
         </div>
         <div class="settings-row settings-row-slider">
           <div>
@@ -10739,6 +10755,34 @@ document.addEventListener('click', (e) => {
   splashResume();
 }, true);
 /* splash-play:end */
+/* tooltip-1s: hover text for buttons shows after 1 second in the app's own style. The native title tooltip is swapped out on hover
+   (title moves to data-tip, and becomes the aria-label when the button has none). Mouse devices only. */
+(function(){
+  if (!window.matchMedia || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  const tip = document.createElement('div'); tip.id = 'ebbTip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
+  let timer = 0, cur = null;
+  const hide = () => { clearTimeout(timer); timer = 0; cur = null; tip.classList.remove('is-on'); };
+  const place = (el) => {
+    const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+    let y = r.bottom + 8; if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 8);
+    tip.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+  };
+  document.addEventListener('mouseover', (e) => {
+    const el = e.target.closest ? e.target.closest('[title],[data-tip]') : null;
+    if (el === cur) return;
+    hide();
+    if (!el) return;
+    const t = el.getAttribute('title');
+    if (t){ el.setAttribute('data-tip', t); el.removeAttribute('title'); if (!el.getAttribute('aria-label') && !el.textContent.trim()) el.setAttribute('aria-label', t); }
+    const text = el.getAttribute('data-tip'); if (!text) return;
+    cur = el;
+    timer = setTimeout(() => { if (cur !== el || !el.isConnected) return; tip.textContent = text; place(el); tip.classList.add('is-on'); }, 1000);
+  }, true);
+  document.addEventListener('mouseout', (e) => { if (cur && (!e.relatedTarget || !cur.contains(e.relatedTarget))) hide(); }, true);
+  ['mousedown', 'keydown', 'scroll', 'wheel', 'blur'].forEach(ev => addEventListener(ev, hide, true));
+})();
+
 /* Splash menu (#912): the arrow under Go opens Resume / Tutorial / Import / Eco mode. Eco mode is a device-local switch:
    Motion goes to Reduced (stops every CSS animation), background videos are paused and hidden, the ambient canvases are
    hidden. Turning it off puts the previous Motion setting back. */
@@ -24549,8 +24593,8 @@ function stGenreArt(term){
 // made-for-you move up, and sections with nothing to show are left out by the caller.
 function homeSectionOrder(returning){
   return returning
-    ? ['recent', 'radio', 'artists', 'albums', 'playlists', 'songs', 'genres', 'madeFor', 'vibe', 'add', 'map']
-    : ['radio', 'add', 'madeFor', 'vibe', 'map'];
+    ? ['quick', 'recent', 'radio', 'artists', 'albums', 'playlists', 'songs', 'genres', 'madeFor', 'vibe', 'add', 'map']
+    : ['quick', 'radio', 'add', 'madeFor', 'vibe', 'map'];
 }
 /* home-order:end */
 // #724 Home, now also the search page: what you play most, made-for-you, ways to add songs, and discovery. Songs and playlists/albums are ranked by
@@ -24677,6 +24721,13 @@ function renderHome(){
       b.appendChild(mk('span', 'hm-start-go', '\u25B6'));
       b.addEventListener('click', startHereTap);
       sec.appendChild(b); cur.appendChild(sec);
+    },
+    // #904: one row of one-tap doors to the functions (Radio, Genre, Region, Vibe, Music map, Add songs), right under the search box
+    quick(){
+      const row = mk('div', 'hm-quick'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Jump to');
+      const go = [['Radio', () => openBrowsePage('radio')], ['Genre', () => openBrowsePage('genre')], ['Region', () => openBrowsePage('region')], ['Vibe', () => openBrowsePage('vibe')], ['Music map', () => openMusicMap('')], ['Add songs', () => openAddSongsPage()]];
+      go.forEach(([label, fn]) => { const b = mk('button', 'hm-quick-chip', label); b.type = 'button'; b.addEventListener('click', fn); row.appendChild(b); });
+      cur.appendChild(row);
     },
     vibe(){ renderHomeVibe(cur, mk); },
     // #761: every way to get songs in lives here (Add songs block; its own page is one tap away)
@@ -27967,6 +28018,12 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 600, date: '2026-12-18', items: [
+    'Home: a row of one-tap buttons sits near the top, under the search box: Radio, Genre, Region, Vibe, Music map and Add songs.',
+    'Settings: Eco mode now has its own switch in Settings > Advanced, next to Motion. It is the same switch as on the start screen.',
+    'On a computer, hovering a button for one second now shows a short note about what it does, in the app\'s own style.',
+    'Song page: a long song title now wraps onto more lines instead of being cut off with dots.',
+  ] },
   { version: 599, date: '2026-12-18', items: [
     'New Incognito switch in Settings, under Privacy & data. Turn it on and EBBLESS stops all tracking: beta usage counts, your listening recap, taste learning, the shared tag pool, and shared song shapes. Music keeps playing. It is off by default.',
     'Personalized listening now also controls your listening recap. Turn it off and the recap is not recorded or synced to your account. The switch text now says exactly what it does.',
@@ -37792,6 +37849,11 @@ function dockIconSync(){
    mirror settings that already persist (and sync) elsewhere; accent, motion,
    hidden sections and start volume live in LS_ADV. */
 const advBlock = $('settingsAdvancedBlock');
+function syncEcoSettingsBtn(){   // the Settings copy of the splash Eco switch (one flag: ebbEcoOn)
+  const on = ebbEcoOn(), b = $('advEcoBtn'), sp = $('splashEco');
+  if (b){ b.textContent = on ? 'On' : 'Off'; b.setAttribute('aria-checked', String(on)); b.classList.toggle('is-active', on); }
+  if (sp) sp.setAttribute('aria-checked', String(on));
+}
 function advRender(){
   const p = advPrefs();
   const active = {
@@ -37801,6 +37863,7 @@ function advRender(){
     gdt: advGestureOf('gdt'), glp: advGestureOf('glp'), gtt: advGestureOf('gtt'), glib: ['top','search'].includes(p.glib) ? p.glib : 'none', lhold: p.lhold === 'splash' ? 'splash' : 'mini',
     albsec: p.albsec === 'sections' ? 'sections' : 'flat', shape: p.shape || 'rounded', thumbs: p.thumbs === 'hide' ? 'hide' : 'show', dense: p.dense === 'tight' ? 'tight' : 'regular'
   };
+  syncEcoSettingsBtn();
   const hide = p.hide || [];
   advBlock.querySelectorAll('[data-adv]').forEach(b => {
     const k = b.dataset.adv, v = b.dataset.val;
@@ -38369,6 +38432,8 @@ function advChoose(k, v){
   advRender();
 }
 advBlock.addEventListener('click', (e) => {
+  const eco = e.target.closest('#advEcoBtn');
+  if (eco){ ebbSetEco(!ebbEcoOn()); syncEcoSettingsBtn(); return; }
   const b = e.target.closest('[data-adv]');
   if (b) advChoose(b.dataset.adv, b.dataset.val);
 });
