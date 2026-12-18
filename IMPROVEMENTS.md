@@ -13374,7 +13374,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #921 on 2026-12-17. Same screens as #916 and #922. Built 2026-12-19: the Video link screen now has the close X inside the window and the same faint art backdrop as search results (it carries .pick-x, which turns on the shared backdrop and hides the old X behind the container). One shared look: .link-grid on both lists.
 
 ### marquee-on-hover-920: Queue and library: marquee the title and artist on hover (Geethub #920)
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** #920: In the queue and library, hovering a row should scroll (marquee) a cut-off title and artist.
 - **Touches:** index.html
@@ -13382,7 +13382,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #920 on 2026-12-17. Animate only transform (GPU budget); stop on mouse leave. Library done on branch claude/clever-galileo-e96bb4 (v598): library titles/counts scroll only on card hover; eco shows the full title in a wrapped block on hover. Touch: holding a card's cut-off title/count shows the full title (replaces the card menu only when held on that text; holding elsewhere still opens the menu). Queue rows (.q-row, .q-now) still scroll constantly and still need the same hover-only treatment.
 
 ### thumbs-down-not-a-song-919: Thumbs-down reason: Not actually a song (Geethub #919)
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** #919: Add a thumbs-down reason "not actually a song" (for things like podcasts, mixes, sound effects mistaken for songs).
 - **Touches:** index.html
@@ -13502,7 +13502,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #925 on 2026-12-18. Issue has no extra detail. Built 2026-12-19 (release 601): Loop button and L key loop from the marker at or before the playhead to the next marker or song end.
 
 ### progress-bar-zoom-926: Progress bar zoom with exact time at the cursor (Geethub #926)
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** #926: Zoom in on the progress bar and see the exact time the cursor is selecting.
 - **Touches:** index.html
@@ -13510,7 +13510,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #926 on 2026-12-18. Issue has no extra detail.
 
 ### copy-text-detail-pages-927: Highlight and copy text on detail pages (Geethub #927)
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** #927: Let people highlight and copy text on artist, album, playlist, radio station and other detail pages (the pages over the library window).
 - **Touches:** index.html
@@ -13518,7 +13518,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #927 on 2026-12-18. Owner detail: copy titles or any other text to paste elsewhere.
 
 ### song-lyrics-add-928: Add lyrics to a song in the app (Geethub #928)
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** #928: A text box on the song page to add and save lyrics.
 - **Touches:** index.html
@@ -13547,7 +13547,7 @@ Add entries in this shape:
 - **Description:** #931: DJ mode where you play 2 tracks with markers at the same time.
 - **Touches:** index.html
 - **Branch:** claude/cool-tereshkova-c9504e (nothing built yet)
-- **Notes:** Synced from Geethub #931 on 2026-12-18. Owner detail: use poiuytrewq as the second track's marker keys. Related to older #244. Findings 2026-12-19, not built: (1) The engine already has two decks (`decks[0]` active, `decks[1]` standby) and SoundCloud already uses a normal lane plus a credentialless lane so two SC widgets can coexist, but the standby deck is held muted and paused on purpose: probe on localhost (SC.Widget on sc-deck-b, play()) fired PLAY then PAUSE within 6 ms, so the engine (or SC) pauses it at once. (2) Every deck consumer assumes one audible track: ad-mute guard, preloading, auto-advance on end, crossfade, loudness, Media Session, the single now-playing UI and queue. A second audible deck means a separate "deck 2" player outside `decks[]` (like `scPool`) with its own load, volume and marker store, plus a mixer UI (crossfader or two volumes). (3) YouTube: two iframes can play at once on desktop after a user gesture; mobile browsers and iOS often pause one when another starts (iOS is out of scope), Android Chrome unverified. (4) Keys: DJ mode already owns digits 1-9, 0 and L; poiuytrewq collides with the app's p, l, k, o, i, m, f shortcuts, so deck 2 keys would only be live while two-track mode is on. Plan if built: a second pool-style player picked via a "Load on deck 2" song option, own marker list keyed `deck2`, volume slider as the mixer, all existing auto-advance and ad guards bypassed for it. Size: large, needs its own lane and owner decision on scope (SC only first? YouTube only?).
+- **Notes:** OWNER DECISION 2026-12-19: scope is BOTH SoundCloud and YouTube. Synced from Geethub #931 on 2026-12-18. Owner detail: use poiuytrewq as the second track's marker keys. Related to older #244. Findings 2026-12-19, not built: (1) The engine already has two decks (`decks[0]` active, `decks[1]` standby) and SoundCloud already uses a normal lane plus a credentialless lane so two SC widgets can coexist, but the standby deck is held muted and paused on purpose: probe on localhost (SC.Widget on sc-deck-b, play()) fired PLAY then PAUSE within 6 ms, so the engine (or SC) pauses it at once. (2) Every deck consumer assumes one audible track: ad-mute guard, preloading, auto-advance on end, crossfade, loudness, Media Session, the single now-playing UI and queue. A second audible deck means a separate "deck 2" player outside `decks[]` (like `scPool`) with its own load, volume and marker store, plus a mixer UI (crossfader or two volumes). (3) YouTube: two iframes can play at once on desktop after a user gesture; mobile browsers and iOS often pause one when another starts (iOS is out of scope), Android Chrome unverified. (4) Keys: DJ mode already owns digits 1-9, 0 and L; poiuytrewq collides with the app's p, l, k, o, i, m, f shortcuts, so deck 2 keys would only be live while two-track mode is on. Plan if built: a second pool-style player picked via a "Load on deck 2" song option, own marker list keyed `deck2`, volume slider as the mixer, all existing auto-advance and ad guards bypassed for it. Size: large, needs its own lane and owner decision on scope (SC only first? YouTube only?).
 
 ### upgrade-funnel-tier-gated-features: Upgrade funnel: offer the upgrade when someone tries a feature outside their plan tier
 - **Status:** draft
@@ -13558,7 +13558,7 @@ Add entries in this shape:
 - **Notes:** Draft only, not built. Needs: list of gated features per tier, the upgrade path (Patreon today), copy that follows docs/BRAND-MESSAGING.md (never "everything is open", never promise unshipped perks).
 
 ### splash-slide-up-to-enter: Splash slides up to enter, and back down on hold-Home
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** The whole splash screen is a sheet: swipe up from anywhere (or tap Go) and it slides up off the screen into the app. Holding Home slides it back down. Go stays as the tap fallback and plays the same slide. A small "swipe up" cue shows on the splash.
 - **Touches:** index.html
@@ -13566,7 +13566,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 from the owner's question (slider vs whole-screen slide); whole-screen chosen over a slider handle (least clicks, works with mouse, symmetrical with hold-Home). GPU budget: translateY only, sheet follows the finger on touch, pause splash visuals once covered, no blur. Related: hold-home-to-splash (shipped 600), eco-mode splash switch.
 
 ### song-title-artist-miniplayer-935: Miniplayer: song title and artist stretch closer to the edges and slide as a marquee (Geethub #935)
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** #935: In the miniplayer the song title and artist should stretch closer to the edges and slide (marquee) when too long.
 - **Touches:** index.html
@@ -13574,7 +13574,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #935 on 2026-12-19. Bug. Related to the library/queue hover marquee (#920). Marquee must animate transform only and idle when not needed.
 
 ### miniplayer-volume-slider-934: Miniplayer volume slider (Geethub #934)
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** #934: The miniplayer should have a volume slider.
 - **Touches:** index.html
@@ -13582,7 +13582,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #934 on 2026-12-19. Issue has no extra detail.
 
 ### dj-marker-shades-933: DJ markers each get a different shade from the main color to a secondary color (Geethub #933)
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** #933: Each DJ marker gets a different shade going from the main color to a secondary color (maybe red), based on the track color.
 - **Touches:** index.html
@@ -13590,7 +13590,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #933 on 2026-12-19. Owner idea; builds on the DJ marker work shipped in release 601.
 
 ### shift-f-main-player-size-932: Shift + F returns to the main player size (Geethub #932)
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** #932: Shift + F returns the player to its main size.
 - **Touches:** index.html
