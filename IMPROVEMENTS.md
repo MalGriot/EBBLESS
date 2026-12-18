@@ -13334,7 +13334,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #912 on 2026-12-16. Read full issue body before building; it was cut off at sync. Built (release 596): the splash only shows on the first launch after an update (the newest What's new number differs from the one stored as `ebbless:splashVersion`), saying "updating..." with a spinner until the page has loaded (at least 1.8 s), then a round fingerprint "go" button. The arrow under it opens Resume (plays the last song), Tutorial, Import your music and an Eco mode switch. With no update the splash is skipped and the app opens on the player/library at once. Eco mode (`ebbless:eco`): Motion set to Reduced (stops every CSS animation), splash/library background videos and the ambient canvases hidden, background and card videos paused, mouse ripples off; turning it off restores the earlier Motion setting. Browser-checked on localhost (update path, no-update path, menu, eco switch). Android app too: the native splash (`NativeSplash.java`) now shows only on the first launch after an APK update (versionCode kept in prefs), says "updating..." until the page reports ready, then shows the same round fingerprint Go button with an arrow menu (Resume, Tutorial, Eco mode); Eco there skips the splash video and fades and stays in sync with the page through `EbbNative.eco`. With no APK update the app opens straight on the page, which still shows its own web splash after a site update. Compile-checked only (javac against android-36, no full Gradle build). Not done / untested: any of the Android splash on a real phone or emulator; a real low-RAM phone; the cymatics/visualizer canvases in the player are not stopped by Eco mode.
 
 ### mobile-search-left-of-plus-906: Mobile: search library button sits left of the plus button (Geethub #906)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #906: Move the library search button to the left of the plus-sign button.
 - **Touches:** index.html
@@ -13350,7 +13350,7 @@ Add entries in this shape:
 - **Notes:** Built 2026-12-17. Phone bottom bar: the Search button is now Home (house icon). Brainstorm against least clicks: Home already has the search box at the very top and the old tap went to Home with the field focused, so search stays one tap plus typing; the tap no longer pops the keyboard (a Home button should not), and holding the button still opens search with the mic (#703 kept). A second tap on Home goes back to the player, same as the wide-screen Home button. The wide-screen top Search button is unchanged. Not touched: #906 (search left of the plus in the library). Seen at 375x812: Home button lit on Home, search box on top. Onboarding step that pointed at the old Search button now points at Home.
 
 ### radio-features-near-top-904: Radio and other functions easier to find, closer to the top of Home (Geethub #904)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #904: Radio and similar functions should be easy to find, activate and learn about, placed nearer the top of Home.
 - **Touches:** index.html
@@ -13398,7 +13398,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. Reported 2026-12-18. Hidden/eco means stopped (GPU budget).
 
 ### hold-home-to-splash: Holding the home button returns you to the splash
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** Holding the home button should return to the splash screen.
 - **Touches:** index.html
@@ -13406,7 +13406,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. Built 2026-12-18. Holding either Home button (footer, top bar) calls returnToSplash. attachLongPress got an opts.mouse mode so a held mouse button works on desktop too (touch behaviour unchanged). This REPLACES the #703/#905 hold-Home-for-voice-search; the search bar mic still does it. Checked: desktop mouse hold and phone touch hold bring the splash back; a tap still goes Home. Mouse hold was simulated with dispatched events, not a physical hold.
 
 ### eco-mode-in-settings: Eco mode should be in settings
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** Move or add the eco mode toggle in Settings.
 - **Touches:** index.html
@@ -13414,7 +13414,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. 
 
 ### explore-library-tab-on-player: Explore/library tab visible on the main player view
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** The explore/library tab should stay visible even in main player mode.
 - **Touches:** index.html
@@ -13422,7 +13422,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. Built 2026-12-18. Two things on desktop split layout: the top-bar Library button now stays visible on the player (tap returns the left window to the library list), and the Explore/Library switch (#libAppxBar) now shows on the player too, not just Home. On the player the library stays showing until Explore is picked; the choice is the shared ebbless.libAppx setting. Checked at 1440. Not checked: phones (their bottom nav already shows Library). Another lane (library layout) works near libAppx, so expect a merge look-over.
 
 ### hold-discovery-loads-links: Holding Discovery loads links immediately
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** Holding the Discovery button should load links right away.
 - **Touches:** index.html
@@ -13430,7 +13430,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. Related to #915 (Discover instant queue). Built 2026-12-18. Interpreted 'loads links' as loading the similar songs now. Holding Discover (queue panel) turns it on if off and calls extendQueueWithDiscover at once (skipping the lookahead/retry wait); a tap still toggles. With nothing queued it starts the library Discover radio, as #915 does. Checked: the /similar request fires on hold, the toast shows, the following click does not toggle it off. Not checked: songs landing in the queue (worker returned nothing usable in the pane), touch hold on the Discover button. Confirm 'links' means this.
 
 ### library-sort-glow-over-dropdown: Library: sort-by dropdown shows playlist thumb bevel glow on top
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** In the library, the bevel glow of the playlist thumbs beneath the Sort by dropdown draws on top of the dropdown.
 - **Touches:** index.html
@@ -13438,7 +13438,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. Likely a stacking order (z-index) issue. Built 2026-12-18: the thumb bevel (.lib-card .art::after) is z-index 5, same as the menu; the sort row is now z-index 10, isolated. No blur added.
 
 ### library-search-next-to-plus: Library: search button next to the plus sign
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** Move the search library button so it sits next to the plus sign.
 - **Touches:** index.html
@@ -13446,7 +13446,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. Overlaps library-sort-below-recents; same area. Built 2026-12-18 (see mobile-search-left-of-plus-906). Release 600.
 
 ### tooltip-1s-app-style: Hover tooltips: show at 1 second and match the app design
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** The hover alt text explaining a button should pop up after 1 second and match the app design.
 - **Touches:** index.html
@@ -13454,7 +13454,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. 
 
 ### playback-speed-inline-with-play: Playback speed button inline with the play buttons
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** Put the playback speed button in line with the play buttons.
 - **Touches:** index.html
@@ -13462,7 +13462,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. Overlaps player-controls-container. Built 2026-12-18 with player-controls-container. Speed button moved into the pill and no longer needs the Advanced 'Player buttons' setting (advSpeed no longer gated). A real tap cycles 1x to 1.25x and shows the toast.
 
 ### player-controls-container: Main player play buttons in a container, big play in the center
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** Main player play buttons go in a container like the art style buttons, but bigger, with the big play button in the center and the other buttons on either side: three dots, heart, playback speed, DJ mode, etc.
 - **Touches:** index.html
@@ -13470,7 +13470,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. Overlaps playback-speed-inline-with-play; do together. Built 2026-12-18 (release 600): .controls-row is now a pill (solid panel-2 fill, no blur). Left to right: heart, speed, shuffle, prev, BIG play, next, repeat, DJ, more. Heart and more now sit in the pill on desktop too (they were on the art corner); the decline thumb stays on the art. Art size reserve on phones grew 16px for the taller pill. Checked on localhost (SW and caches cleared) at 1440 and 375: fits, no overflow, clears the bottom nav, no new console warnings. Not checked: record/cassette art styles, podcast mode (+/-15s buttons make 11 buttons in the pill), the hover cymatics/fLUX controls over a playing visualizer, real phone.
 
 ### library-sort-below-recents: Library: sort by below the recents row, filter tabs on one line above
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** In the library, move the Sort by button below the recents row. This frees room for the filter tabs to sit on one line above recents.
 - **Touches:** index.html
@@ -13478,7 +13478,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. Overlaps library-search-next-to-plus and library-sort-glow-over-dropdown; same area. Built 2026-12-18: Sort button moved to its own right-aligned row under Recents; filter tabs now have the full line.
 
 ### song-page-title-cutoff-923: Song page: the title never gets cut off with dots (Geethub #923)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #923: Song page title is cut off by ...; this should never happen.
 - **Touches:** index.html
