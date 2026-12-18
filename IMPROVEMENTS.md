@@ -13294,7 +13294,7 @@ Add entries in this shape:
 - **Notes:** Built 2026-12-17. Desktop only (split layout). While Home is open the library window keeps its place and size and shows Explore: a Radio tile, Browse by (genre, region, vibe), Add songs (Add songs, Import, From this device) and Music map, each opening the same page as the Home buttons. A pill bar at the bottom of the window (Explore | Library) flips to the normal library; the choice is remembered. Drag stays easy: the window flips to the library by itself while the Add songs page is open and for the length of any drag (dragend/drop restore it). Chosen over hiding the library or giving Home the room: the pane never moves, so nothing jumps. Seen at 1400 wide: Explore, flip to Library, Add songs open, no console errors or gpu-watchdog warnings (static fills, no blur, nothing animates). Not tried: a real drag from Add songs onto a library card, and the narrower desktop widths. The drag flip waits one tick so the browser can start the drag first. Pane list is separate from #904 (radio nearer the top of Home), not touched.
 
 ### drag-from-link-menu-916: Drag from the link selection screen into the queue or library (Geethub #916)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #916: Let people drag a found item from the link selection screen straight to the queue or library.
 - **Touches:** index.html
@@ -13382,7 +13382,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #919 on 2026-12-17. Issue has no extra detail; confirm what it should do beyond tagging the reason.
 
 ### eco-mode-stops-animations-main: Eco mode stops animations on the main page
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** Eco mode must stop the currents and swirl thumbs and the cursor animation on the main page (the cymatics canvases and custom cursor keep running).
 - **Touches:** index.html
