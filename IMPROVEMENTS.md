@@ -13382,11 +13382,11 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #919 on 2026-12-17. Issue has no extra detail; confirm what it should do beyond tagging the reason.
 
 ### eco-mode-stops-animations-main: Eco mode stops animations on the main page
-- **Status:** draft
+- **Status:** review
 - **Priority:** medium
 - **Description:** Eco mode must stop the currents and swirl thumbs and the cursor animation on the main page (the cymatics canvases and custom cursor keep running).
 - **Touches:** index.html
-- **Branch:** (none yet)
+- **Branch:** claude/clever-galileo-e96bb4
 - **Notes:** Added 2026-12-18 by the owner. Reported 2026-12-18. Hidden/eco means stopped (GPU budget).
 
 ### hold-home-to-splash: Holding the home button returns you to the splash

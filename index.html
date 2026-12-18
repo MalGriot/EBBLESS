@@ -10745,6 +10745,16 @@ function ebbSetEco(on){
     if (on){ try{ v.pause(); }catch(e){} }
     else if (v.getClientRects().length && v.paused){ const pp = v.play(); if (pp && pp.catch) pp.catch(() => {}); }
   });
+  try{ syncLibraryVideos(); }catch(e){}   // the library thumbnail clips (Currents, Swirl, On/Off Air) follow eco too
+  try{   // scrolling title lines (library cards) pause now, and the ones on screen pick up again when eco goes off
+    document.querySelectorAll('.is-marquee').forEach(el => {
+      const a = el._marqueeAnim; if (!a) return;
+      if (on){ if (a.playState === 'running') a.pause(); }
+      else if (el._marqueeOnScreen !== false && a.playState === 'paused') a.play();
+    });
+    mqSweep();
+  }catch(e){}
+  try{ if (window.ebbCursorRefresh) window.ebbCursorRefresh(); }catch(e){}   // the custom cursor goes back to the system one while eco is on
 }
 document.addEventListener('playing', (e) => {
   if (ebbEcoOn() && e.target && e.target.matches && e.target.matches(ECO_VIDEOS)) { try{ e.target.pause(); }catch(err){} }
@@ -16116,7 +16126,7 @@ function albumVersionInfo(name){
 // phone for nobody to see. Play them only while the grid is actually on screen.
 function syncLibraryVideos(){
   if (!libraryGrid) return;
-  const show = !document.hidden && libraryGrid.getClientRects().length > 0;
+  const show = !document.hidden && !ebbEcoOn() && libraryGrid.getClientRects().length > 0;   // eco mode: thumbnail clips stay stopped
   libraryGrid.querySelectorAll('.lib-card .video-face video, .lib-card .pl-art-video video').forEach(v => {
     if (!show){ if (!v.paused) v.pause(); return; }
     if (!v.paused || v.style.opacity === '0') return;   // the standby copy of a cross-fading pair stays parked
@@ -16289,8 +16299,10 @@ function renderLibrary(){
       const swellVideo = artDiv.querySelector('.video-face video');
       if (swellVideo){
         swellVideo.muted = true;
-        const playPromise = swellVideo.play();
-        if (playPromise && playPromise.catch) playPromise.catch(() => {});
+        if (!ebbEcoOn()){
+          const playPromise = swellVideo.play();
+          if (playPromise && playPromise.catch) playPromise.catch(() => {});
+        } else swellVideo.autoplay = false;
       }
     } else if (withArt.length === 0 && (!pl.image || (!isSystemPl && !isAlbum && !isPodcast && !isArtist))){
       // No playable tracks (an empty playlist, even one with a cover) - the
@@ -16362,7 +16374,8 @@ function renderLibrary(){
         v.addEventListener('error', () => v.remove());
         v.src = av.src;
         face.appendChild(v);
-        const pp = v.play(); if (pp && pp.catch) pp.catch(() => {});
+        if (ebbEcoOn()) v.autoplay = false;
+        else { const pp = v.play(); if (pp && pp.catch) pp.catch(() => {}); }
         if (av.xfade){
           // Seamless loop (#455): a second copy sits on top at opacity 0; in the last
           // 0.9s it restarts and fades in over the first, then the roles swap.
@@ -16391,7 +16404,7 @@ function renderLibrary(){
               setTimeout(swap, FADE * 1000);
             }
           };
-          const restart = () => { if (cur.ended && !fading){ cur.currentTime = 0; cur.play().catch(() => {}); } };
+          const restart = () => { if (cur.ended && !fading && !ebbEcoOn()){ cur.currentTime = 0; cur.play().catch(() => {}); } };
           v.addEventListener('ended', restart); v2.addEventListener('ended', restart);
           v.addEventListener('timeupdate', tick); v2.addEventListener('timeupdate', tick);
         }
@@ -27865,6 +27878,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 598, date: '2026-12-18', items: [
+    'Eco mode now stops everything on the main page: the Currents, Swirl and On/Off Air thumbnail clips stay still, and the droplet cursor goes back to the normal one. Turn eco off and they pick up again.',
+  ] },
   { version: 597, date: '2026-12-17', items: [
     'Link choices: on a computer, drag a link from the matching-links window or the Add songs results onto the queue to add that song with that link. Dropping on your library still works as before.',
   ] },
@@ -40122,7 +40138,7 @@ function marqueeVisibilityObserve(el, win){
       const on = e.isIntersecting && (lib || e.isVisible !== false);
       e.target._marqueeOnScreen = on;
       if (!a) return;
-      if (on){ if (a.playState === 'paused') a.play(); }
+      if (on){ if (a.playState === 'paused' && !ebbEcoOn()) a.play(); }
       else if (a.playState === 'running') a.pause();
     }), lib ? { rootMargin: '64px' } : { rootMargin: '64px', trackVisibility: true, delay: 200 });
   }
@@ -49265,12 +49281,13 @@ else { markInviteShown(TUTORIAL_INVITE_DAY_KEY); showSplashChoice(); }
     if (!moving) trail.shift(); // drain the trail, keep the droplet drawn at rest
     if (moving || trail.length) raf = requestAnimationFrame(frame);
   }
-  function kick(){ if (!raf) raf = requestAnimationFrame(frame); }
+  function ecoOn(){ return root.classList.contains('ebb-eco'); }
+  function kick(){ if (!raf && !ecoOn()) raf = requestAnimationFrame(frame); }
   // #887: the droplet is drawn on the main thread, so a stall freezes it while the real cursor is hidden.
   // During a song change (the busiest moment) and for a few seconds after any late pointer event, show the real cursor instead.
   var busyT = 0, busyOn = false;
   function applyStyle(){
-    var on = seen && style !== 'native' && !busyOn;
+    var on = seen && style !== 'native' && !busyOn && !ecoOn();
     root.classList.toggle('cc-on', on);
     cv.style.opacity = on ? '1' : '0';
   }
@@ -49280,6 +49297,12 @@ else { markInviteShown(TUTORIAL_INVITE_DAY_KEY); showSplashChoice(); }
     busyT = setTimeout(function(){ busyOn = false; applyStyle(); }, ms);
   }
   window.ebbCursorBusy = busy;
+  // eco mode: stop the loop, wipe the canvas, show the system cursor; turning eco off resumes it
+  window.ebbCursorRefresh = function(){
+    if (ecoOn()){ if (raf){ cancelAnimationFrame(raf); raf = 0; } trail.length = 0; dirty = null; ctx.clearRect(0, 0, W, H); }
+    else { x = mx; y = my; }
+    applyStyle(); kick();
+  };
   window.ebbCursorStyle = function(v){ style = ['dot','ring','cross','native'].indexOf(v) >= 0 ? v : 'drop'; applyStyle(); trail.length = 0; kick(); };
   var csRow = document.getElementById('cursorStyleRow'); if (csRow) csRow.hidden = false;
   function start(){
@@ -49299,9 +49322,9 @@ else { markInviteShown(TUTORIAL_INVITE_DAY_KEY); showSplashChoice(); }
       kick();
     }, {passive: true});
     document.addEventListener('pointerleave', function(){ cv.style.opacity = '0'; });
-    document.addEventListener('pointerenter', function(){ if (seen && style !== 'native' && !busyOn) cv.style.opacity = '1'; });
+    document.addEventListener('pointerenter', function(){ if (seen && style !== 'native' && !busyOn && !ecoOn()) cv.style.opacity = '1'; });
     addEventListener('blur', function(){ cv.style.opacity = '0'; });
-    addEventListener('focus', function(){ if (seen && style !== 'native' && !busyOn) cv.style.opacity = '1'; });
+    addEventListener('focus', function(){ if (seen && style !== 'native' && !busyOn && !ecoOn()) cv.style.opacity = '1'; });
   }
   if (document.body) start(); else addEventListener('DOMContentLoaded', start);
 })();
