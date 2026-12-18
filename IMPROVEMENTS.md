@@ -13358,20 +13358,20 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #904 on 2026-12-16. Related to #918.
 
 ### search-link-screen-922: Search bar link screen: one row only, should look like the Video screen in the player (Geethub #922)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #922: The link screen opened from the search bar shows only one row. It should have a similar layout to the screen you get when you click Video in the player.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #922 on 2026-12-17. Same screens as #916 and #921. Issue is thin; confirm which link page.
+- **Branch:** `claude/bold-merkle-ace6bb` (release 601, not merged, not deployed)
+- **Notes:** Synced from Geethub #922 on 2026-12-17. Same screens as #916 and #921. Issue is thin; confirm which link page. Built 2026-12-19 with #921: search bar results use the same link-grid layout as the Video screen (grid on desktop, list on phone).
 
 ### video-link-screen-921: Clicking Video brings up a link screen: match the search-bar link page background, and the X sits behind the container (Geethub #921)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #921: The link screen from clicking Video in the player should have a similar background to the link page used from the search bar, and its close X is hidden behind the container.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #921 on 2026-12-17. Same screens as #916 and #922.
+- **Branch:** `claude/bold-merkle-ace6bb` (release 601, not merged, not deployed)
+- **Notes:** Synced from Geethub #921 on 2026-12-17. Same screens as #916 and #922. Built 2026-12-19: the Video link screen now has the close X inside the window and the same faint art backdrop as search results (it carries .pick-x, which turns on the shared backdrop and hides the old X behind the container). One shared look: .link-grid on both lists.
 
 ### marquee-on-hover-920: Queue and library: marquee the title and artist on hover (Geethub #920)
 - **Status:** draft
