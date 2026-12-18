@@ -13518,12 +13518,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #927 on 2026-12-18. Owner detail: copy titles or any other text to paste elsewhere. Built 2026-12-19 (release 602): #libpl-panel (playlist, album, artist and other detail pages) is user-select:text; rows, buttons, links, art and the drag handle stay none. The hero title and count take pointer events so they can be selected. The global contextmenu block lets plain text on those pages (and #browsePage headings and paragraphs, which covers the radio page text) keep the native Copy menu. Song titles inside rows are not selectable: rows are natively draggable and long-press, so selecting there would fight those gestures. Verified on localhost desktop: double-click selects hero title, row tap still plays.
 
 ### song-lyrics-add-928: Add lyrics to a song in the app (Geethub #928)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #928: A text box on the song page to add and save lyrics.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #928 on 2026-12-18. Owner detail: also add timestamps conveniently so they can sync at least a little in the lyrics view.
+- **Branch:** claude/awesome-feynman-615a73
+- **Notes:** Synced from Geethub #928 on 2026-12-18. Owner detail: also add timestamps conveniently so they can sync at least a little in the lyrics view. Built 2026-12-19 (release 602). Stored on this device only (ebbless:userLyrics, not profile synced, 100 songs x 10000 chars), so no cloud route; privacy.html section 2 lists it. Song page > Lyrics tab has Add lyrics / Edit my lyrics (shown at once, not after the online lookup), a text box, Stamp line (puts the playhead time on the cursor line and moves to the next), Save. Own lyrics win over online ones in fetchLyrics, so the player Lyrics view syncs from the stamps (unstamped rows follow the row above). Fixed a loop in lyricsBtnSync found while testing. Verified in headless Chrome (open song page, add, save, reopen) and by real clicks for stamping; scripts/test-user-lyrics.js. Not done: an Add lyrics shortcut inside the player Lyrics view, and mobile touch typing.
 
 ### shazam-from-links-929: Identify the song in a video or reel from a link (Geethub #929)
 - **Status:** draft

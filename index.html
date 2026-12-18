@@ -3593,6 +3593,10 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .pod-ep-notes{padding:4px 2px 24px;font-size:15px;line-height:1.55;color:var(--text);white-space:pre-line;overflow-wrap:anywhere}
 .song-page-lyric{font-size:17px;font-weight:600;line-height:1.4;padding:4px 0;color:var(--text);overflow-wrap:anywhere}
 .song-page-lyric.is-gap{min-height:14px}
+.song-page-acts .btn-ghost.is-primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#151107)}
+.lyr-edit{display:block;width:100%;box-sizing:border-box;min-height:200px;resize:vertical;padding:10px 12px;border-radius:12px;border:1px solid var(--border-2);background:var(--panel-2);color:var(--text);font:inherit;font-size:15px;line-height:1.5}
+.lyr-edit:focus{outline:2px solid var(--accent);outline-offset:1px}
+.lyr-edit-hint{margin-top:8px;font-size:12px;line-height:1.5;color:var(--faint)}
 .song-page-link{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 /* #754: artist name(s) on album and song pages, one tappable chip per artist */
 .page-artists{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:6px 10px 0}
@@ -18543,15 +18547,61 @@ function podEpisodeNotes(t){
 // Lyrics for a song page: plain lines, no timing (the player's own Lyrics view is the synced one). Same lookup as the player.
 function loadSongPageLyrics(t, pane, stillOpen){
   pane.innerHTML = '<div class="currents-status">Loading lyrics...</div>';
+  songPageLyricsEditBtn(t, pane, stillOpen, false);   // #928: adding your own does not wait for the online lookup
   const dur = t.srcDuration || t.duration || 0;
   const got = t.videoId ? fetchLyrics(t) : lrclibDirect(t.title, t.artist, dur);
   Promise.resolve(got).then(data => {
-    if (!stillOpen()) return;
+    if (!stillOpen() || pane.querySelector('.lyr-edit')) return;   // the editor is open: leave it alone
     const lines = (data && data.lines) || [];
     pane.innerHTML = '';
-    if (!lines.length){ const e = document.createElement('div'); e.className = 'lyrics-empty'; e.textContent = (data && data.emptyText) || 'No lyrics found for this song.'; pane.appendChild(e); return; }
+    if (!lines.length){ const e = document.createElement('div'); e.className = 'lyrics-empty'; e.textContent = (data && data.emptyText) || 'No lyrics found for this song.'; pane.appendChild(e); }
     lines.forEach(ln => { const d = document.createElement('div'); d.className = 'song-page-lyric' + (ln.text ? '' : ' is-gap'); d.textContent = ln.text || ''; pane.appendChild(d); });
-  }).catch(() => { if (stillOpen()) pane.innerHTML = '<div class="lyrics-empty">Couldn\'t load lyrics for this song.</div>'; });
+    songPageLyricsEditBtn(t, pane, stillOpen, !!(data && data.own));
+  }).catch(() => { if (stillOpen() && !pane.querySelector('.lyr-edit')){ pane.innerHTML = '<div class="lyrics-empty">Couldn\'t load lyrics for this song.</div>'; songPageLyricsEditBtn(t, pane, stillOpen, false); } });
+}
+// #928: add or edit your own lyrics on the song page. Stamp line puts the playhead time at the start of the line
+// the cursor is on and moves to the next one, so one pass through the song syncs it.
+function songPageLyricsEditBtn(t, pane, stillOpen, own){
+  if (!t || !t.videoId) return;
+  const row = document.createElement('div'); row.className = 'song-page-acts'; row.style.marginTop = '14px';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-ghost';
+  b.textContent = own ? 'Edit my lyrics' : 'Add lyrics';
+  b.addEventListener('click', () => songPageLyricsEditor(t, pane, stillOpen));
+  row.appendChild(b); pane.appendChild(row);
+}
+function songPageLyricsEditor(t, pane, stillOpen){
+  pane.innerHTML = '';
+  const ta = document.createElement('textarea'); ta.className = 'lyr-edit'; ta.rows = 12; ta.maxLength = USER_LYRICS_MAX_CHARS;
+  ta.setAttribute('aria-label', 'Lyrics for ' + (t.title || 'this song')); ta.placeholder = 'Type or paste the lyrics, one line per row.\nPlay the song and tap Stamp line to time each row.';
+  ta.value = userLyricsText(t.videoId);
+  const bar = document.createElement('div'); bar.className = 'song-page-acts'; bar.style.marginTop = '10px';
+  const mk = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-ghost'; b.textContent = label; b.addEventListener('click', fn); bar.appendChild(b); return b; };
+  const stampBtn = mk('Stamp line', () => {
+    const ct = currentTrack(), ad = activeDeck();
+    if (!ct || ct.videoId !== t.videoId || !ad.player || !ad.player.getCurrentTime){ showToast('Play this song to time the lines'); return; }
+    const v = ta.value, at = ta.selectionStart;
+    const ls = v.lastIndexOf('\n', at - 1) + 1;
+    let le = v.indexOf('\n', at); if (le < 0) le = v.length;
+    const line = v.slice(ls, le).replace(USER_LYRIC_STAMP, '');
+    const stamped = userLyricsStamp(ad.player.getCurrentTime() || 0) + ' ' + line;
+    ta.value = v.slice(0, ls) + stamped + v.slice(le) + (le >= v.length ? '\n' : '');
+    const next = ls + stamped.length + 1;
+    ta.setSelectionRange(next, next); ta.focus();
+  });
+  stampBtn.title = 'Adds the song time to the start of the line you are on';
+  mk('Save', () => {
+    userLyricsSave(t.videoId, ta.value);
+    lyricsState.videoId = null;   // the lyrics view re-reads
+    if (visualMode === 'lyrics'){ const ct = currentTrack(); if (ct && ct.videoId === t.videoId) maybeLoadLyrics(); }
+    lyricsBtnSync();
+    showToast(ta.value.trim() ? 'Lyrics saved' : 'Lyrics removed');
+    if (stillOpen()) loadSongPageLyrics(t, pane, stillOpen);
+  }).classList.add('is-primary');
+  mk('Cancel', () => { if (stillOpen()) loadSongPageLyrics(t, pane, stillOpen); });
+  pane.appendChild(ta); pane.appendChild(bar);
+  const hint = document.createElement('div'); hint.className = 'lyr-edit-hint';
+  hint.textContent = 'Saved on this device only. A line that starts with a time, like [1:05.3], syncs in the player\'s Lyrics view. Clear the box and Save to remove your lyrics.';
+  pane.appendChild(hint);
 }
 async function loadArtistAlbumsInto(panelId, name, standalone){
   const lib = getCachedPlaylist(panelId);
@@ -28078,6 +28128,7 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
   { version: 602, date: '2026-12-19', items: [
+    'Song page > Lyrics: Add lyrics (or Edit my lyrics) opens a text box. Tap Stamp line while the song plays to put the time on each line, and they follow along in the player\'s Lyrics view. Your lyrics are saved on this device and used before any found online.',
     'Playlist, album, artist and station pages: you can now select and copy their text (titles, song counts, artist bios and facts). Song rows, buttons and art still tap and drag as before.',
     'Thumbs-down: a new reason, Not a song, for podcasts, mixes or sound effects. It keeps the item out of your picks without counting against the artist or genre.',
     'Progress bar: point at it with a mouse, or touch it, and a small bubble shows the exact time you are choosing. Drag up off the bar while scrubbing to go finer: 4x, 16x, then 64x slower, and the bubble shows tenths of a second.',
@@ -39430,7 +39481,49 @@ async function lrclibDirect(title, artist, dur){
   return lines.length ? { synced: false, source: 'lrclib', lines } : null;
 }
 
+// #928: lyrics a listener typed in. Device-local on purpose (not in the profile sync): { videoId: { x: text, ts } },
+// 100 songs and 10000 characters each at most. A line may start with a stamp like [1:05.3], which syncs it in the lyrics view.
+const LS_USER_LYRICS = 'ebbless:userLyrics';
+const USER_LYRICS_MAX_CHARS = 10000, USER_LYRICS_MAX_SONGS = 100;
+function userLyricsText(videoId){
+  const d = lsGet(LS_USER_LYRICS, null);
+  const e = d && typeof d === 'object' && videoId ? d[videoId] : null;
+  return e && typeof e.x === 'string' ? e.x : '';
+}
+function userLyricsSave(videoId, text){
+  if (!videoId) return;
+  const d = lsGet(LS_USER_LYRICS, null), all = d && typeof d === 'object' && !Array.isArray(d) ? d : {};
+  text = String(text || '').replace(/\r\n?/g, '\n').slice(0, USER_LYRICS_MAX_CHARS);
+  if (!text.trim()) delete all[videoId]; else all[videoId] = { x: text, ts: Date.now() };
+  const ids = Object.keys(all);
+  if (ids.length > USER_LYRICS_MAX_SONGS) ids.sort((x, y) => (all[x].ts || 0) - (all[y].ts || 0)).slice(0, ids.length - USER_LYRICS_MAX_SONGS).forEach(k => delete all[k]);
+  lsSet(LS_USER_LYRICS, all);
+  lyricsCache.delete(videoId);
+}
+const USER_LYRIC_STAMP = /^\s*\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]\s*/;
+function userLyricsParse(text){
+  const lines = [];
+  String(text || '').replace(/\r\n?/g, '\n').split('\n').forEach(raw => {
+    let rest = raw, t = null, m;
+    while ((m = USER_LYRIC_STAMP.exec(rest))){
+      if (t === null) t = +m[1] * 60 + +m[2] + (m[3] ? +('0.' + m[3]) : 0);
+      rest = rest.slice(m[0].length);
+    }
+    lines.push({ t, text: rest.trim() });
+  });
+  while (lines.length && !lines[lines.length - 1].text && lines[lines.length - 1].t === null) lines.pop();
+  const synced = lines.filter(l => l.t !== null).length >= 2;
+  if (!synced) lines.forEach(l => { l.t = null; });
+  else { let run = 0; lines.forEach(l => { run = l.t === null ? run : Math.max(run, l.t); l.t = run; }); }   // unstamped rows follow the row above, so the highlight never stalls
+  return { lines, synced, own: true };
+}
+function userLyricsStamp(sec){
+  sec = Math.max(0, sec || 0);
+  const m = Math.floor(sec / 60), r = sec - m * 60;
+  return '[' + m + ':' + (r < 10 ? '0' : '') + r.toFixed(1) + ']';
+}
 async function fetchLyrics(t){
+  { const own = userLyricsText(t.videoId); if (own.trim()) return userLyricsParse(own); }   // #928: the listener's own lyrics come first
   if (lyricsCache.has(t.videoId)) return lyricsCache.get(t.videoId);
   const params = new URLSearchParams({ videoId: t.videoId, title: t.title || '', artist: t.artist || '' });
   // Track length (seconds) lets the worker pick the right version (album
@@ -40175,6 +40268,7 @@ function lyricsBtnSync(){
   if (t && t.videoId){
     if (isPodcastTrack(t)) ok = podHasText(t) || capCanGen(t);
     else if (isNativeVideoId(t.videoId)) ok = false;
+    else if (userLyricsText(t.videoId).trim()) ok = true;   // #928: own lyrics are not in lyricsCache, so don't fetch-and-recheck forever
     else if (lyricsCache.has(t.videoId)) ok = !!(lyricsCache.get(t.videoId).lines || []).length;
     else fetchLyrics(t).then(() => { const ct = currentTrack(); if (ct && ct.videoId === t.videoId) lyricsBtnSync(); }).catch(() => {});
   }
