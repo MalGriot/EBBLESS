@@ -2598,8 +2598,8 @@ body.split-desktop .ads-report-btn{margin-bottom:20px}
 .seek-row{display:flex;align-items:center;gap:10px}
 .seek-row .t{font-size:11px;color:var(--faint-2);width:34px;flex:none;text-align:center}
 /* DJ markers (#844): numbered flags on the progress bar */
-.dj-mark{position:absolute;bottom:100%;margin-bottom:3px;min-width:16px;height:16px;padding:0 3px;transform:translateX(-50%);border:0;border-radius:4px;background:var(--accent);color:var(--on-accent,#151107);font-family:inherit;font-size:10px;font-weight:700;line-height:16px;text-align:center;cursor:pointer;z-index:3}
-.dj-mark::after{content:'';position:absolute;left:50%;top:100%;width:2px;height:9px;margin-left:-1px;background:var(--accent);border-radius:1px}
+.dj-mark{position:absolute;bottom:100%;margin-bottom:3px;min-width:16px;height:16px;padding:0 3px;transform:translateX(-50%);border:0;border-radius:4px;background:var(--dj-c,var(--accent));color:var(--on-accent,#151107);font-family:inherit;font-size:10px;font-weight:700;line-height:16px;text-align:center;cursor:pointer;z-index:3}
+.dj-mark::after{content:'';position:absolute;left:50%;top:100%;width:2px;height:9px;margin-left:-1px;background:var(--dj-c,var(--accent));border-radius:1px}
 .dj-mark:hover{transform:translateX(-50%) scale(1.15)}
 .seek-track{flex:1;height:14px;display:flex;align-items:center;cursor:pointer;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
 .seek-track .rail{width:100%;height:3px;border-radius:2px;background:var(--border);position:relative;overflow:hidden}
@@ -41797,6 +41797,8 @@ function djJump(sec){
   ad.player.seekTo(Math.max(0, dur ? Math.min(sec, dur - 1) : sec), true);
   try { updateSeekUI(); } catch(e){}
 }
+// #933: shade for marker i (0 to 8): the track accent mixed toward a secondary color (red) in even steps, up to 65%
+function djShade(i){ return 'color-mix(in srgb, var(--accent) ' + (100 - Math.round(i / 8 * 65)) + '%, var(--dj-secondary,#e5484d))'; }
 function djFmt(t){ return formatTime(Math.round(t)); }
 function djPress(n, clear){
   const key = djKey(), ad = djDeck();
@@ -41838,6 +41840,7 @@ function djRender(force){
     if (typeof t !== 'number' || t < 0 || t > dur) return;
     const m = document.createElement('button'); m.type = 'button'; m.className = 'dj-mark'; m.textContent = String(i + 1);
     m.style.left = Math.min(100, t / dur * 100).toFixed(2) + '%';
+    m.style.setProperty('--dj-c', djShade(i));   // #933: marker 1 is the track color, marker 9 leans toward the secondary color
     m.title = 'Marker ' + (i + 1) + ' at ' + djFmt(t) + '. Tap to jump';
     m.setAttribute('aria-label', 'Jump to marker ' + (i + 1) + ' at ' + djFmt(t));
     m.addEventListener('pointerdown', (e) => e.stopPropagation());
