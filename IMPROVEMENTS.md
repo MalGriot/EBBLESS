@@ -13564,3 +13564,35 @@ Add entries in this shape:
 - **Touches:** index.html
 - **Branch:** (none yet)
 - **Notes:** Added 2026-12-18 from the owner's question (slider vs whole-screen slide); whole-screen chosen over a slider handle (least clicks, works with mouse, symmetrical with hold-Home). GPU budget: translateY only, sheet follows the finger on touch, pause splash visuals once covered, no blur. Related: hold-home-to-splash (shipped 600), eco-mode splash switch.
+
+### song-title-artist-miniplayer-935: Miniplayer: song title and artist stretch closer to the edges and slide as a marquee (Geethub #935)
+- **Status:** draft
+- **Priority:** medium
+- **Description:** #935: In the miniplayer the song title and artist should stretch closer to the edges and slide (marquee) when too long.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #935 on 2026-12-19. Bug. Related to the library/queue hover marquee (#920). Marquee must animate transform only and idle when not needed.
+
+### miniplayer-volume-slider-934: Miniplayer volume slider (Geethub #934)
+- **Status:** draft
+- **Priority:** medium
+- **Description:** #934: The miniplayer should have a volume slider.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #934 on 2026-12-19. Issue has no extra detail.
+
+### dj-marker-shades-933: DJ markers each get a different shade from the main color to a secondary color (Geethub #933)
+- **Status:** draft
+- **Priority:** medium
+- **Description:** #933: Each DJ marker gets a different shade going from the main color to a secondary color (maybe red), based on the track color.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #933 on 2026-12-19. Owner idea; builds on the DJ marker work shipped in release 601.
+
+### shift-f-main-player-size-932: Shift + F returns to the main player size (Geethub #932)
+- **Status:** draft
+- **Priority:** medium
+- **Description:** #932: Shift + F returns the player to its main size.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #932 on 2026-12-19. Related to the desktop player fullscreen toggle.
