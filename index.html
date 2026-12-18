@@ -2629,6 +2629,15 @@ body.split-desktop .ads-report-btn{margin-bottom:20px}
 .controls-row .player-like-btn.is-liked,.controls-row .player-like-btn.is-liked:hover{color:var(--player-accent)}
 .controls-row .player-speed-btn,.controls-row .player-dj-btn{width:auto;min-width:34px;padding:0 6px;border-radius:17px;font-size:11px;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .controls-row .player-like-btn.is-active{color:var(--player-accent)}
+/* DJ button: clearly filled when DJ markers are on; hidden by the Customize setting unless on; dot = this song has marks */
+.controls-row .player-dj-btn{position:relative}
+.controls-row .player-dj-btn.is-active,.controls-row .player-dj-btn.is-active:hover{background:var(--player-accent);color:var(--on-accent,#151107)}
+body.dj-btn-off:not(.dj-on) #playerDjBtn{display:none}
+#playerDjLoopBtn{display:none}
+body.dj-on #playerDjLoopBtn{display:flex}
+.player-dj-btn.has-marks:not(.is-active)::after{content:'';position:absolute;top:5px;right:5px;width:4px;height:4px;border-radius:50%;background:var(--player-accent);opacity:.7}
+.dj-tick{position:absolute;top:-3px;width:2px;height:4px;margin:0 0 0 -1px;background:var(--faint);opacity:.45;border-radius:1px;pointer-events:none}
+.dj-loop-region{position:absolute;top:50%;height:5px;margin-top:-2px;background:var(--player-accent);opacity:.35;border-radius:2px;pointer-events:none}
 .controls-row .ctl-btn.main{width:60px;height:60px}
 .controls-row .ctl-btn.main svg{width:24px;height:24px}
 .ctl-btn{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text);
@@ -5971,7 +5980,8 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
               <span class="one" id="repeatOneBadge" hidden>1</span>
             </button>
-            <button class="player-like-btn player-dj-btn" id="playerDjBtn" type="button" title="DJ markers" aria-label="DJ markers" aria-pressed="false">DJ</button>
+            <button class="player-like-btn player-dj-btn" id="playerDjBtn" type="button" title="DJ markers: off" aria-label="DJ markers: off" aria-pressed="false">DJ</button>
+            <button class="player-like-btn player-dj-btn player-dj-loop-btn" id="playerDjLoopBtn" type="button" title="Loop between markers (L)" aria-label="Loop between markers" aria-pressed="false">Loop</button>
           </div>
           <!-- sends window.ebblessAdLog to /tester-report; YouTube tracks only (ytPanelBtnSync) -->
           <button type="button" class="ads-report-btn" id="adsReportBtn" title="Hearing an ad? Tap to send us what the player saw" hidden>Ads playing?</button>
@@ -6310,6 +6320,15 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
             <div class="desc">Removes every playlist saved to your library on this device. Cached matches are cleared too. This can't be undone.</div>
           </div>
           <button class="btn-danger btn-hold" id="clearLibraryBtn" aria-label="Clear all saved playlists. Press and hold to confirm."><span class="btn-hold-fill" aria-hidden="true"></span><span class="btn-hold-label">Hold to clear playlists</span></button>
+        </div>
+      </div>
+      <div class="settings-block" id="settingsDjBlock" data-spage="customize">
+        <div class="settings-row">
+          <div>
+            <div class="label">DJ button in the player</div>
+            <div class="desc">Show the DJ button next to repeat. When it is hidden it still appears while DJ markers are on, and D still turns them on and off.</div>
+          </div>
+          <button type="button" class="switch is-active" id="djBtnShowBtn" role="switch" aria-checked="true" aria-label="Show the DJ button in the player"><span class="switch-knob"></span></button>
         </div>
       </div>
       <details class="settings-block adv-block" id="settingsAdvancedBlock" data-spage="customize">
@@ -28044,6 +28063,11 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 601, date: '2026-12-19', items: [
+    'DJ mode: the DJ button in the player now fills in when DJ markers are on, and says on or off to screen readers. In Settings > Customize you can hide the button; it still shows while DJ markers are on.',
+    'DJ mode: a song that has DJ markers shows a tiny dot on the DJ button and faint ticks above the progress bar, even with DJ mode off.',
+    'DJ mode: a Loop button (or the L key) loops between the marker you are at and the next one. Press it again to stop.',
+  ] },
   { version: 600, date: '2026-12-18', items: [
     'Home: a row of one-tap buttons sits near the top, under the search box: Radio, Genre, Region, Vibe, Music map and Add songs.',
     'Settings: Eco mode now has its own switch in Settings > Advanced, next to Motion. It is the same switch as on the start screen.',
@@ -39301,7 +39325,8 @@ function playerControlsPlace(){
   $('shuffleBtn').before($('playerSpeedBtn'));
   $('playerSpeedBtn').before(playerLikeEl);
   $('repeatBtn').after($('playerDjBtn'));
-  $('playerDjBtn').after(playerMoreEl);
+  $('playerDjBtn').after($('playerDjLoopBtn'));
+  $('playerDjLoopBtn').after(playerMoreEl);
   playerDeclineEl.classList.toggle('art-fs-btn', !phone);
   playerDeclineEl.classList.toggle('art-decline-btn', !phone);
   if (phone) $('trackTitle').after(playerDeclineEl);
@@ -41751,8 +41776,8 @@ let kbSeekLast = null; // { player, to, at }
    straight to it when it already exists; Shift+1 to 9 remove one; 0 restarts the song. While it is on the digits no
    longer switch looks. Markers are per song, kept on this device (ebbless:cues, last 200 songs). Two decks, speed
    matching and recording sets from the ticket are not built. */
-const LS_CUES = 'ebbless:cues', DJ_SONGS_MAX = 200;
-let djOn = false, djSig = '';
+const LS_CUES = 'ebbless:cues', LS_DJ_SHOW = 'ebbless:djButton', DJ_SONGS_MAX = 200;
+let djOn = false, djSig = '', djLoop = null, djLoopTimer = 0;
 let djStore = (() => { const v = lsGet(LS_CUES, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })();
 function djKey(){ const t = trackAt(state.queuePos); return t && t.videoId ? t.videoId : ''; }
 function djList(){ const a = djStore[djKey()]; const out = Array.isArray(a) ? a.slice(0, 9) : []; while (out.length < 9) out.push(null); return out; }
@@ -41785,12 +41810,27 @@ function djRender(force){
   const track = $('seekTrack');
   if (!track) return;
   const ad = djDeck(), dur = ad && ad.player.getDuration ? Math.round((ad.player.getDuration() || 0) * 10) / 10 : 0;
-  const list = djOn ? djList() : [];
-  const sig = (djOn ? '1' : '0') + '|' + djKey() + '|' + dur + '|' + list.join(',');
+  const list = djList();
+  const has = list.some(v => typeof v === 'number');
+  const sig = (djOn ? '1' : '0') + '|' + djKey() + '|' + dur + '|' + list.join(',') + '|' + (djLoop ? djLoop.a + '-' + djLoop.b : '');
   if (!force && sig === djSig) return;
   djSig = sig;
-  track.querySelectorAll('.dj-mark').forEach(m => m.remove());
-  if (!djOn || !dur) return;
+  const pb = $('playerDjBtn'); if (pb) pb.classList.toggle('has-marks', has);
+  track.querySelectorAll('.dj-mark,.dj-tick,.dj-loop-region').forEach(m => m.remove());
+  if (!dur) return;
+  if (!djOn){   // #930: very faint ticks so a song with marks shows it even with DJ mode off
+    list.forEach(t => {
+      if (typeof t !== 'number' || t < 0 || t > dur) return;
+      const k = document.createElement('span'); k.className = 'dj-tick'; k.style.left = Math.min(100, t / dur * 100).toFixed(2) + '%';
+      track.appendChild(k);
+    });
+    return;
+  }
+  if (djLoop && djLoop.key === djKey()){
+    const r = document.createElement('span'); r.className = 'dj-loop-region';
+    r.style.left = (djLoop.a / dur * 100).toFixed(2) + '%'; r.style.width = ((djLoop.b - djLoop.a) / dur * 100).toFixed(2) + '%';
+    track.appendChild(r);
+  }
   list.forEach((t, i) => {
     if (typeof t !== 'number' || t < 0 || t > dur) return;
     const m = document.createElement('button'); m.type = 'button'; m.className = 'dj-mark'; m.textContent = String(i + 1);
@@ -41805,19 +41845,58 @@ function djRender(force){
 function djToggle(on){
   djOn = on === undefined ? !djOn : !!on;
   const b = $('djBtn'); if (b){ b.setAttribute('aria-checked', String(djOn)); b.classList.toggle('is-active', djOn); }
-  const pb = $('playerDjBtn'); if (pb){ pb.setAttribute('aria-pressed', String(djOn)); pb.classList.toggle('is-active', djOn); }
+  const pb = $('playerDjBtn'); if (pb){
+    pb.setAttribute('aria-pressed', String(djOn)); pb.classList.toggle('is-active', djOn);
+    const l = 'DJ markers: ' + (djOn ? 'on' : 'off'); pb.title = l; pb.setAttribute('aria-label', l);
+  }
   document.body.classList.toggle('dj-on', djOn);
+  if (!djOn) djLoopStop();
   showToast(djOn ? 'DJ markers on: 1 to 9 set or jump, Shift+1 to 9 clear, 0 restarts' : 'DJ markers off');
   djRender(true);
 }
+// #925: loop between markers. L loops from the marker at or before the playhead to the next one (or the song end); L again stops.
+function djLoopStop(){ djLoop = null; clearInterval(djLoopTimer); djLoopTimer = 0; const lb = $('playerDjLoopBtn'); if (lb){ lb.classList.remove('is-active'); lb.setAttribute('aria-pressed', 'false'); } }
+function djLoopToggle(){
+  if (djLoop){ djLoopStop(); showToast('Loop off'); djRender(true); return; }
+  const key = djKey(), ad = djDeck();
+  if (!key || !ad || liveActive()) return;
+  const dur = ad.player.getDuration ? ad.player.getDuration() || 0 : 0;
+  const now = ad.player.getCurrentTime() || 0;
+  const marks = djList().filter(v => typeof v === 'number' && v >= 0 && v < dur).sort((x, y) => x - y);
+  if (!marks.length){ showToast('Set a marker first: press 1 to 9'); return; }
+  let a = 0; marks.forEach(t => { if (t <= now + 0.3) a = t; });
+  let bb = marks.find(t => t > a + 0.5); if (bb == null) bb = dur;
+  if (bb - a < 1){ showToast('Markers are too close to loop'); return; }
+  djLoop = { key, a, b: bb };
+  const lb = $('playerDjLoopBtn'); if (lb){ lb.classList.add('is-active'); lb.setAttribute('aria-pressed', 'true'); }
+  clearInterval(djLoopTimer);
+  djLoopTimer = setInterval(() => {   // runs only while a loop is set
+    if (!djLoop || djKey() !== djLoop.key){ djLoopStop(); djRender(true); return; }
+    const d = djDeck(); if (!d) return;
+    const t = d.player.getCurrentTime() || 0;
+    if (t >= djLoop.b - 0.15 || t < djLoop.a - 1) djJump(djLoop.a);
+  }, 150);
+  if (now < a || now >= bb) djJump(a);
+  showToast('Looping ' + djFmt(a) + ' to ' + djFmt(bb) + '. L to stop');
+  djRender(true);
+}
+$('playerDjLoopBtn').addEventListener('click', () => djLoopToggle());
 $('djBtn').addEventListener('click', () => djToggle());
+// #924: Settings > Customize can hide the DJ button (it still shows while DJ markers are on)
+function djApplyShow(on){
+  document.body.classList.toggle('dj-btn-off', !on);
+  const sb = $('djBtnShowBtn'); if (sb){ sb.classList.toggle('is-active', on); sb.setAttribute('aria-checked', String(on)); }
+}
+djApplyShow(lsGet(LS_DJ_SHOW, true) !== false);
+$('djBtnShowBtn').addEventListener('click', () => { const on = !document.body.classList.contains('dj-btn-off'); lsSet(LS_DJ_SHOW, !on); djApplyShow(!on); });
 $('playerDjBtn').addEventListener('click', () => djToggle());
-setInterval(() => { if (djOn) djRender(); }, 1000);
+setInterval(() => { djRender(); }, 1000);
 // runs before the app's own shortcuts so the digits mean markers, not looks, while DJ markers are on
 document.addEventListener('keydown', (e) => {
   if (!djOn || e.metaKey || e.ctrlKey || e.altKey) return;
   const t = e.target;
   if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable || (t.tagName === 'INPUT' && !/^(range|checkbox|radio|button|submit|reset|file|color|image)$/i.test(t.type)))) return;
+  if (e.code === 'KeyL' && !e.shiftKey){ e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) djLoopToggle(); return; }
   const m = /^(?:Digit|Numpad)(\d)$/.exec(e.code || '');
   if (!m) return;
   e.preventDefault(); e.stopImmediatePropagation();

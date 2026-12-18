@@ -13486,20 +13486,20 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #923 on 2026-12-18. Bug. Related to the library title hover/hold expand (release 598).
 
 ### dj-mode-on-indicator-924: DJ mode: clear, accessible button showing it is on (Geethub #924)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #924: DJ mode should be a button somewhere accessible and clear that shows it is turned on.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #924 on 2026-12-18. Owner detail: maybe an option in Settings > Customize to show it or not.
+- **Branch:** claude/cool-tereshkova-c9504e
+- **Notes:** Synced from Geethub #924 on 2026-12-18. Owner detail: maybe an option in Settings > Customize to show it or not. Built 2026-12-19 (release 601, not deployed): DJ button fills when on, aria label on/off, Settings > Customize switch (ebbless:djButton) hides it unless DJ is on.
 
 ### dj-loop-between-markers-925: DJ mode: loop between markers easily (Geethub #925)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #925: Make it easy to loop between markers in DJ mode.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #925 on 2026-12-18. Issue has no extra detail.
+- **Branch:** claude/cool-tereshkova-c9504e
+- **Notes:** Synced from Geethub #925 on 2026-12-18. Issue has no extra detail. Built 2026-12-19 (release 601): Loop button and L key loop from the marker at or before the playhead to the next marker or song end.
 
 ### progress-bar-zoom-926: Progress bar zoom with exact time at the cursor (Geethub #926)
 - **Status:** draft
@@ -13534,12 +13534,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #929 on 2026-12-18. Issue has no extra detail. Big, needs a recognition service decision.
 
 ### dj-marks-indicator-930: Subtle indicator that a song has DJ marks when DJ mode is off (Geethub #930)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #930: A small, very subtle indicator that a song has DJ marks even with DJ mode off.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #930 on 2026-12-18. Issue has no extra detail.
+- **Branch:** claude/cool-tereshkova-c9504e
+- **Notes:** Synced from Geethub #930 on 2026-12-18. Issue has no extra detail. Built 2026-12-19 (release 601): dot on the DJ button plus faint ticks above the progress bar when the song has marks and DJ is off.
 
 ### dj-two-track-mode-931: DJ mode: play two tracks at once with markers (Geethub #931)
 - **Status:** ready
