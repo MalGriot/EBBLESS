@@ -13371,7 +13371,7 @@ Add entries in this shape:
 - **Description:** #920: In the queue and library, hovering a row should scroll (marquee) a cut-off title and artist.
 - **Touches:** index.html
 - **Branch:** (none yet)
-- **Notes:** Synced from Geethub #920 on 2026-12-17. Animate only transform (GPU budget); stop on mouse leave. Library done on branch claude/clever-galileo-e96bb4 (v598): library titles/counts scroll only on card hover; eco shows the full title in a wrapped block on hover. Queue rows (.q-row, .q-now) still scroll constantly and still need the same hover-only treatment.
+- **Notes:** Synced from Geethub #920 on 2026-12-17. Animate only transform (GPU budget); stop on mouse leave. Library done on branch claude/clever-galileo-e96bb4 (v598): library titles/counts scroll only on card hover; eco shows the full title in a wrapped block on hover. Touch: holding a card's cut-off title/count shows the full title (replaces the card menu only when held on that text; holding elsewhere still opens the menu). Queue rows (.q-row, .q-now) still scroll constantly and still need the same hover-only treatment.
 
 ### thumbs-down-not-a-song-919: Thumbs-down reason: Not actually a song (Geethub #919)
 - **Status:** draft

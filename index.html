@@ -10776,8 +10776,9 @@ function libMarqueeHover(card, on){
 let ecoFullEl = null, ecoFullFor = null;
 function ecoFullHide(){ if (ecoFullEl) ecoFullEl.hidden = true; ecoFullFor = null; }
 function ecoFullShow(el){
-  const cut = el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2;
-  const txt = (el.textContent || '').trim();
+  const over = el.classList.contains('marquee');   // the title over a thumb: its text is already doubled inside the scroller
+  const cut = el.classList.contains('is-marquee') || el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2;
+  const txt = ((over && el.dataset.text) || el.textContent || '').trim();
   if (!cut || !txt) return;
   if (!ecoFullEl){
     ecoFullEl = document.createElement('div'); ecoFullEl.id = 'ecoFullText'; ecoFullEl.setAttribute('aria-hidden', 'true');
@@ -10786,13 +10787,25 @@ function ecoFullShow(el){
   }
   const cs = getComputedStyle(el), r = el.getBoundingClientRect();
   ecoFullEl.textContent = txt;
-  ecoFullEl.style.fontSize = cs.fontSize; ecoFullEl.style.fontWeight = cs.fontWeight;
+  ecoFullEl.style.fontSize = over ? '14px' : cs.fontSize; ecoFullEl.style.fontWeight = over ? '700' : cs.fontWeight;
   ecoFullEl.hidden = false; ecoFullFor = el;
   const w = ecoFullEl.offsetWidth, h = ecoFullEl.offsetHeight;
   ecoFullEl.style.left = Math.max(4, Math.min(r.left - 9, innerWidth - w - 4)) + 'px';
   ecoFullEl.style.top = Math.max(4, Math.min(r.top - 6, innerHeight - h - 4)) + 'px';
 }
+/* Touch (no hover): holding a card's cut-off title or count line for the card's existing 500 ms hold shows the same block
+   instead of the card menu; it hides on release, scroll or cancel. Nothing scrolls on touch. */
+const LIB_TOUCH_LINES = LIB_HOVER_LINES + ', .lib-card .art .title-overlay .marquee';
+function libTouchHold(e){
+  const line = e && e.target && e.target.closest ? e.target.closest(LIB_TOUCH_LINES) : null;
+  if (!line) return false;
+  ecoFullShow(line);
+  return !!ecoFullFor;
+}
+['touchend', 'touchcancel'].forEach(ev => document.addEventListener(ev, ecoFullHide, true));
+function libNoHover(){ return !!(window.matchMedia && matchMedia('(hover:none)').matches); }
 document.addEventListener('mouseover', (e) => {
+  if (libNoHover()) return;   // a tap also fires mouseover on touch: no scrolling there
   const t = e.target; if (!t || !t.closest) return;
   const card = t.closest('.lib-card');
   if (card && !card.contains(e.relatedTarget)) libMarqueeHover(card, true);
@@ -10803,6 +10816,7 @@ document.addEventListener('mouseover', (e) => {
   }
 }, true);
 document.addEventListener('mouseout', (e) => {
+  if (libNoHover()) return;
   const t = e.target; if (!t || !t.closest) return;
   const card = t.closest('.lib-card');
   if (card && !card.contains(e.relatedTarget)) libMarqueeHover(card, false);
@@ -16575,7 +16589,8 @@ function renderLibrary(){
     card.appendChild(artDiv); card.appendChild(info); card.appendChild(rowActions);
     card.addEventListener('click', () => toggleLibraryPlaylistPanel(id));   // ON AIR opens like any playlist; tuning in is the first song or the menu
     if (!isSystemPl || isLiked || id === SWELL_ID || id === BLEND_ID || id === NP_ID){
-      attachLongPress(card, () => {
+      attachLongPress(card, (ev) => {
+        if (libTouchHold(ev)) return;   // held on a cut-off title: show it in full instead of the menu
         const anchorBtn = card.querySelector('.menu-btn') || card.querySelector('.row-menu');
         if (anchorBtn) toggleLibCtxMenu(id, anchorBtn);
       });
@@ -27933,7 +27948,7 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 const WHATS_NEW = [
   { version: 598, date: '2026-12-18', items: [
     'Eco mode now stops everything on the main page: the Currents, Swirl and On/Off Air thumbnail clips stay still, and the droplet cursor goes back to the normal one. Turn eco off and they pick up again.',
-    'Library: a title that is too long to fit now scrolls only while your mouse is on its card, and stops when you move away. In eco mode nothing scrolls: hover a cut-off title and it opens in full, wrapped, above its neighbours.',
+    'Library: a title that is too long to fit now scrolls only while your mouse is on its card, and stops when you move away. In eco mode nothing scrolls: hover a cut-off title and it opens in full, wrapped, above its neighbours. On a phone, press and hold a cut-off title or count line to see it in full; let go and it closes.',
   ] },
   { version: 597, date: '2026-12-17', items: [
     'Link choices: on a computer, drag a link from the matching-links window or the Add songs results onto the queue to add that song with that link. Dropping on your library still works as before.',
