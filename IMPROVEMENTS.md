@@ -13502,12 +13502,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #925 on 2026-12-18. Issue has no extra detail. Built 2026-12-19 (release 601): Loop button and L key loop from the marker at or before the playhead to the next marker or song end.
 
 ### progress-bar-zoom-926: Progress bar zoom with exact time at the cursor (Geethub #926)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #926: Zoom in on the progress bar and see the exact time the cursor is selecting.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #926 on 2026-12-18. Issue has no extra detail.
+- **Branch:** claude/awesome-feynman-615a73
+- **Notes:** Synced from Geethub #926 on 2026-12-18. Issue has no extra detail. Built 2026-12-19 (release 602): hover or touch shows a time bubble; drag up off the bar while scrubbing for 4x/16x/64x finer scrubbing with tenths. Verified on localhost desktop with real hover and drag plus scripted touch pointer events.
 
 ### copy-text-detail-pages-927: Highlight and copy text on detail pages (Geethub #927)
 - **Status:** ready

@@ -2602,6 +2602,9 @@ body.split-desktop .ads-report-btn{margin-bottom:20px}
 .dj-mark::after{content:'';position:absolute;left:50%;top:100%;width:2px;height:9px;margin-left:-1px;background:var(--accent);border-radius:1px}
 .dj-mark:hover{transform:translateX(-50%) scale(1.15)}
 .seek-track{flex:1;height:14px;display:flex;align-items:center;cursor:pointer;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+.seek-tip{position:fixed;left:0;top:0;z-index:60;pointer-events:none;padding:4px 8px;border-radius:6px;background:#17140d;color:#fff;border:1px solid rgba(255,255,255,.18);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;display:none}
+.seek-tip.is-on{display:block}
+.seek-tip small{font-weight:600;color:var(--accent);margin-left:6px}
 .seek-track .rail{width:100%;height:3px;border-radius:2px;background:var(--border);position:relative;overflow:hidden}
 .seek-track .fill{position:absolute;left:0;top:0;bottom:0;width:0%;background:var(--player-accent);border-radius:2px}
 /* podcast chapter boundaries (#241): small gaps cut into the rail */
@@ -28065,6 +28068,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 602, date: '2026-12-19', items: [
+    'Progress bar: point at it with a mouse, or touch it, and a small bubble shows the exact time you are choosing. Drag up off the bar while scrubbing to go finer: 4x, 16x, then 64x slower, and the bubble shows tenths of a second.',
+  ] },
   { version: 601, date: '2026-12-19', items: [
     'DJ mode: the DJ button in the player now fills in when DJ markers are on, and says on or off to screen readers. In Settings > Customize you can hide the button; it still shows while DJ markers are on.',
     'DJ mode: a song that has DJ markers shows a tiny dot on the DJ button and faint ticks above the progress bar, even with DJ mode off.',
@@ -45802,6 +45808,23 @@ function paintSeekDrag(){
   const dur = seekDeckDuration();
   paintSeekUI(0, dur);
 }
+// #926: one small bubble above the bar: exact time at the cursor, and the zoom level while fine-scrubbing.
+let seekTipEl = null;
+function seekTipShow(trackEl, pct, zoom){
+  const dur = seekDeckDuration();
+  if (!dur) return;
+  if (!seekTipEl){ seekTipEl = document.createElement('div'); seekTipEl.className = 'seek-tip'; seekTipEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(seekTipEl); }
+  const t = dur * pct;
+  let txt = formatTime(t);
+  if (zoom > 1) txt += '.' + String(Math.floor((t % 1) * 10));
+  seekTipEl.textContent = txt;
+  if (zoom > 1){ const sm = document.createElement('small'); sm.textContent = zoom + 'x finer'; seekTipEl.appendChild(sm); }
+  const r = trackEl.getBoundingClientRect(), w = seekTipEl.offsetWidth || 60;
+  const x = Math.min(innerWidth - w - 4, Math.max(4, r.left + r.width * pct - w / 2));
+  seekTipEl.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(r.top - 30) + 'px)';
+  seekTipEl.classList.add('is-on');
+}
+function seekTipHide(){ if (seekTipEl) seekTipEl.classList.remove('is-on'); }
 // Tap-to-seek for the picture-in-picture mini player's bar.
 function seekFromClientX(trackEl, clientX){
   const ad = activeDeck();
@@ -45819,6 +45842,7 @@ function endSeekDrag(e, commit){
   const {el, pct} = seekDrag;
   seekDrag = null;
   el.classList.remove('dragging');
+  seekTipHide();
   if (seekDragRaf){ cancelAnimationFrame(seekDragRaf); seekDragRaf = 0; }
   const ad = activeDeck();
   if (commit && ad.player && ad.player.seekTo){
@@ -45838,15 +45862,28 @@ function endSeekDrag(e, commit){
     e.preventDefault();
     try { el.setPointerCapture(e.pointerId); } catch (_){}
     seekHold = null;
-    seekDrag = {el, id: e.pointerId, pct: seekPctAt(el, e.clientX)};
+    seekDrag = {el, id: e.pointerId, pct: seekPctAt(el, e.clientX), zoom: 1, ax: e.clientX, apct: seekPctAt(el, e.clientX)};
     el.classList.add('dragging');
     paintSeekDrag();
+    seekTipShow(el, seekDrag.pct, 1);
   });
   el.addEventListener('pointermove', (e) => {
-    if (!seekDrag || seekDrag.id !== e.pointerId) return;
-    seekDrag.pct = seekPctAt(el, e.clientX);
+    if (!seekDrag){
+      // #926: hovering with a mouse shows the exact time under the cursor
+      if (e.pointerType === 'mouse' && !el.classList.contains('is-loading')) seekTipShow(el, seekPctAt(el, e.clientX), 1);
+      return;
+    }
+    if (seekDrag.id !== e.pointerId) return;
+    // #926: drag up off the bar to slow the scrub down (4x, 16x, 64x finer)
+    const r = el.getBoundingClientRect(), up = r.top - e.clientY;
+    const z = up > 150 ? 64 : up > 80 ? 16 : up > 28 ? 4 : 1;
+    if (z !== seekDrag.zoom){ seekDrag.zoom = z; seekDrag.ax = e.clientX; seekDrag.apct = seekDrag.pct; }
+    seekDrag.pct = z === 1 ? seekPctAt(el, e.clientX)
+      : Math.min(1, Math.max(0, seekDrag.apct + (e.clientX - seekDrag.ax) / (r.width || 1) / z));
+    seekTipShow(el, seekDrag.pct, z);
     if (!seekDragRaf) seekDragRaf = requestAnimationFrame(paintSeekDrag);
   });
+  el.addEventListener('pointerleave', () => { if (!seekDrag) seekTipHide(); });
   el.addEventListener('pointerup', (e) => endSeekDrag(e, true));
   el.addEventListener('pointercancel', (e) => endSeekDrag(e, false));
   el.addEventListener('lostpointercapture', (e) => endSeekDrag(e, false));
