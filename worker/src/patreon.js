@@ -154,6 +154,13 @@ export async function syncTier(env, cfg, sub, fetchFn = fetch, now = Date.now())
     return null;
   }
 }
+// Account deletion: removes the Patreon link (both directions) and the plan record. Safe to repeat.
+export async function eraseBilling(env, sub) {
+  const raw = await env.PROFILES.get('pat:' + sub);
+  if (raw) { try { const pid = JSON.parse(raw).pid; if (pid && (await env.PROFILES.get('patid:' + pid)) === sub) await env.PROFILES.delete('patid:' + pid); } catch (e) {} }
+  await env.PROFILES.delete('pat:' + sub);
+  await env.PROFILES.delete('ent:' + sub);
+}
 async function dropLink(env, sub, raw) {
   try { const pid = JSON.parse(raw).pid; if (pid && (await env.PROFILES.get('patid:' + pid)) === sub) await env.PROFILES.delete('patid:' + pid); } catch (e) {}
   await env.PROFILES.delete('pat:' + sub);

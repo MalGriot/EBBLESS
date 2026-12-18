@@ -6143,9 +6143,16 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
         <div class="settings-row">
           <div>
             <div class="label">Personalized listening</div>
-            <div class="desc">EBBLESS uses what you play, finish, skip and like to shape Discover and your picks. Turn it off and new plays stop teaching it anything and nothing is sent to the shared tag pool. What it already learned is kept but not used. It comes back if you turn this on again, or you can erase it with Reset below.</div>
+            <div class="desc">On by default. EBBLESS learns from what you play, finish, skip and like to shape Discover and your picks, and keeps a listening recap (songs, playlists and features, with time and days) that syncs to your account if you sign in. Turn it off and none of that is recorded, the recap is not synced or uploaded, and nothing goes to the shared tag pool. What was learned before is kept but not used.</div>
           </div>
           <button type="button" class="switch is-active" id="personalizeBtn" role="switch" aria-checked="true" aria-label="Personalized listening"><span class="switch-knob"></span></button>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="label">Incognito</div>
+            <div class="desc">Off by default. Turns off all tracking: beta usage counts, your listening recap and its sync, taste learning, the shared tag pool, and shared song shapes and podcast ad marks. Music, search, lyrics and everything you need to play keep working. Your own library and playlists still sync if you are signed in.</div>
+          </div>
+          <button type="button" class="switch" id="incognitoBtn" role="switch" aria-checked="false" aria-label="Incognito"><span class="switch-knob"></span></button>
         </div>
         <div class="settings-row">
           <div>
@@ -8118,7 +8125,13 @@ const PL_ART_VIDEO = {
 const LS_DISCOVER = (id) => 'ebbless:discover:' + id;  // per-playlist "keep playing similar songs" flag
 const LS_BUBBLE = 'ebbless:bubble';  // true = "Break my bubble" is on: Discover and vibes mix in songs outside the listener's history (profile-synced; default off)
 const LS_PERSONALIZE = 'ebbless:personalize';  // false = "Personalized listening" is off: nothing new is learned from plays, and what was learned is not used (profile-synced; default on)
-function personalizeOn(){ return lsGet(LS_PERSONALIZE, true) !== false; }
+// Incognito (Settings > Privacy & data): one switch that stops all usage tracking. Device-local on purpose (raw localStorage, never profile-synced).
+const LS_INCOGNITO = 'ebbless:incognito';
+function incognitoOn(){ try { return localStorage.getItem(LS_INCOGNITO) === '1'; } catch(e){ return false; } }
+// The Personalized listening switch as the listener set it; personalizeOn() is what the code obeys (incognito forces it off).
+function personalizeSwitchOn(){ return lsGet(LS_PERSONALIZE, true) !== false; }
+function personalizeOn(){ return !incognitoOn() && personalizeSwitchOn(); }
+// The per-song/playlist/feature recap log is recorded, synced and uploaded only while personalizeOn().
 // Recent plays the seed/"already heard" logic may read: nothing while personalization is off (the list is kept, just unused)
 function listenSeedHistory(){ return personalizeOn() ? (lsGet(LS_PLAY_HISTORY, []) || []) : []; }
 const LS_GRAPH = 'ebbless:graph';            // local tag-pair affinity, built from this listener's own plays
@@ -8646,6 +8659,7 @@ function localProfileForSync(){
   settingKeys.forEach(key => {
     const prefix = PROFILE_SETTING_PREFIXES.find(p => key.indexOf(p) === 0);
     if (prefix && !libSet.has(key.slice(prefix.length))) return;
+    if (key === LS_PLAY_LOG && !personalizeOn()) return;   // recap log never leaves the device while Personalized listening or Incognito says no
     let raw = null;
     try { raw = localStorage.getItem(key); } catch(e){}
     if (raw !== null) prof.set[key] = { at: k[key] || 0, val: lsGet(key, null) };
@@ -27953,6 +27967,11 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 599, date: '2026-12-18', items: [
+    'New Incognito switch in Settings, under Privacy & data. Turn it on and EBBLESS stops all tracking: beta usage counts, your listening recap, taste learning, the shared tag pool, and shared song shapes. Music keeps playing. It is off by default.',
+    'Personalized listening now also controls your listening recap. Turn it off and the recap is not recorded or synced to your account. The switch text now says exactly what it does.',
+    'Delete cloud data now also removes your Patreon link, your plan record and your account from any access code you used.',
+  ] },
   { version: 598, date: '2026-12-18', items: [
     'Eco mode now stops everything on the main page: the Currents, Swirl and On/Off Air thumbnail clips stay still, and the droplet cursor goes back to the normal one. Turn eco off and they pick up again.',
     'Library: a title that is too long to fit now scrolls only while your mouse is on its card, and stops when you move away. In eco mode nothing scrolls: hover a cut-off title and it opens in full, wrapped, above its neighbours. On a phone, press and hold a cut-off title or count line to see it in full; let go and it closes.',
@@ -28861,6 +28880,7 @@ function statsToken(){
 }
 function statsEnabled(){
   try { if (localStorage.getItem(STATS_OFF_KEY)) return false; } catch(e){}
+  if (incognitoOn()) return false;
   return statsHostOk && !!statsToken();
 }
 // Any real activity: starts a new session if the last one went idle.
@@ -29038,7 +29058,7 @@ function playLogStamp(force){
   const now = Date.now();
   if (!playLogStampedAt) playLogStampedAt = +profileMeta().k[LS_PLAY_LOG] || 0;
   if (!force && now - playLogStampedAt < PLAY_LOG_STAMP_MS) return;
-  if (applyingRemoteProfile) return;
+  if (applyingRemoteProfile || !personalizeOn()) return;
   playLogStampedAt = now;
   profileMeta().k[LS_PLAY_LOG] = now;
   saveProfileMeta();
@@ -29061,7 +29081,7 @@ function playLogPrune(log){
   return log;
 }
 function playLogFeature(name){
-  if (!name || playLogSeen.has(name)) return;
+  if (!name || playLogSeen.has(name) || !personalizeOn()) return;
   playLogSeen.add(name);
   playLog.feat[name] = (+playLog.feat[name] || 0) + 1;
   playLogSave();
@@ -29069,6 +29089,7 @@ function playLogFeature(name){
 function playLogTick(){
   const now = Date.now(), prev = playLogLastTick;
   playLogLastTick = 0;
+  if (!personalizeOn()) return;
   if (weekUp.frozen || document.body.classList.contains('onb-active') || isRickroll(currentTrack())) return;   // #614
   if (!artworkWrap.classList.contains('is-playing')) return;
   const q = state.queue[state.queuePos], t = currentTrack();
@@ -29118,6 +29139,7 @@ function playLogTick(){
 // tester week-up gate waits for.
 function playLogCompleted(pos){
   const t = trackAt(pos), q = state.queue[pos];
+  if (!personalizeOn()) return;
   if (!t || !q || isPodcastPlaylistId(q.plId) || q.plId === UNLIKED_ID || isRickroll(t)) return;   // #614
   const e = playLog.tr[playLogTrackKey(t)];
   if (e) e.c = (+e.c || 0) + 1;
@@ -29164,6 +29186,7 @@ function playLogMerge(a, b){
 // copy of the log arrived. Merge it into this device's; if this device
 // added anything the profile lacked, push that once the apply is done.
 function playLogAdoptRemote(val){
+  if (!personalizeOn()) return;   // off: the account's copy is not pulled in either
   const remote = playLogNorm(val);
   const merged = playLogMerge(playLog, remote);
   if (profStable(merged) !== profStable(remote)) playLogNeedsStamp = true;
@@ -29768,18 +29791,29 @@ renderBubbleUI();
    history, pool affinity). Off keeps the stored data, unused; Reset erases it. */
 const personalizeBtn = $('personalizeBtn'), resetProfileBtn = $('resetProfileBtn');
 function renderPersonalizeUI(){
-  const on = personalizeOn();
+  const on = personalizeSwitchOn();
   personalizeBtn.setAttribute('aria-checked', String(on));
   personalizeBtn.classList.toggle('is-active', on);
 }
 personalizeBtn.addEventListener('click', () => {
-  const on = !personalizeOn();
+  const on = !personalizeSwitchOn();
   lsSet(LS_PERSONALIZE, on);
   tasteMemo = null;
   renderPersonalizeUI();
-  showToast(on ? 'Personalized listening is on' : 'Personalized listening is off. What EBBLESS learned is kept but not used.');
+  showToast(on ? 'Personalized listening is on' : 'Personalized listening is off. Nothing new is learned or recorded, and your listening recap is not synced.');
 });
 renderPersonalizeUI();
+const incognitoBtn = $('incognitoBtn');
+function renderIncognitoUI(){ const on = incognitoOn(); incognitoBtn.setAttribute('aria-checked', String(on)); incognitoBtn.classList.toggle('is-active', on); }
+incognitoBtn.addEventListener('click', () => {
+  const on = !incognitoOn();
+  try { if (on) localStorage.setItem(LS_INCOGNITO, '1'); else localStorage.removeItem(LS_INCOGNITO); } catch(e){}
+  if (on){ try { stats.pend = statsEmpty(); stats.attempt = 0; localStorage.removeItem(STATS_KEY); } catch(e){} }   // unsent counts are dropped, not sent later
+  tasteMemo = null;
+  renderIncognitoUI();
+  showToast(on ? 'Incognito is on. Nothing about your listening is tracked or sent.' : 'Incognito is off');
+});
+renderIncognitoUI();
 let resetProfileArm = null;
 function resetListeningProfile(){
   [LS_GRAPH, LS_TASTE, LS_DECLINED, LS_TAG_CACHE, LS_DISCOVER_RECENT, LS_PLAY_HISTORY, LS_VIBE_TASTE, LS_VIBE_PLAYED].forEach(lsDel);
@@ -30750,7 +30784,7 @@ async function fetchThisIsPlaylist(artist){
 // Fire-and-forget: pooling is a bonus signal, never something playback
 // should wait on or fail over.
 function postPoolSignal(tags, weight){
-  if (!tags || tags.length < 2 || !weight) return;
+  if (!tags || tags.length < 2 || !weight || !personalizeOn()) return;
   try{
     fetch(BACKEND + '/pool/signal', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -31659,7 +31693,7 @@ function declineCurrentsTrack(idx, faded){
   const cached = (lsGet(LS_TAG_CACHE, {}) || {})[tagCacheKey(t)];
   const tags = (t.tags && t.tags.length) ? t.tags : (cached || []);
   addDecline(t, tags);
-  if (!tags.length) lookupTrackTags(t).then(g => addDeclineTags(t.videoId, g)).catch(() => {});
+  if (!tags.length && personalizeOn()) lookupTrackTags(t).then(g => addDeclineTags(t.videoId, g)).catch(() => {});
   recordListenSignal(t, -3);
   dropCurrentsTrackAt(idx);
   // it was the last thing queued: park on the track before it, paused
@@ -45017,6 +45051,7 @@ async function podAdCloudGet(url){
 async function podAdCloudPut(url, st, dur, mine, rec){
   try {
     if (!mine.length || (st.cloud && Math.abs(st.cloud.dur - dur) <= 0.5)) return;
+    if (incognitoOn()) return;
     const sig = mine.map(g => Math.round(g.s) + '-' + Math.round(g.e)).join(',');
     if (st.putSig === sig) return;
     st.putSig = sig;
@@ -45278,6 +45313,7 @@ function waveKeep(id, peaks, shared){   // peaks: 64 numbers of any scale; share
 /* The apps work a song's shape out once and share it, so the web build (which cannot read streamed audio) and every
    other device get it on load. Reading is public; writing needs sign-in, and the first recording per song wins. */
 function waveShare(id, row){
+  if (incognitoOn()) return;
   const tok = typeof profileIdToken === 'string' ? profileIdToken : '';
   if (!tok) return;
   fetch(BACKEND + '/waves', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ v: id, p: row }) }).catch(() => {});

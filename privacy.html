@@ -26,19 +26,24 @@ code{font-size:13px;background:rgba(255,255,255,.08);padding:1px 5px;border-radi
 <a class="back" href="./">&larr; Back to EBBLESS</a>
 
 <h1>Privacy Policy</h1>
-<p class="meta">Last updated 2026-11-10. EBBLESS is in open beta, so this will change. Written from what the app's code actually does, not from a template.</p>
+<p class="meta">Last updated 2026-12-18. EBBLESS is in open beta, so this will change. Written from what the app's code actually does, not from a template.</p>
 
 <div class="box"><strong>The short version.</strong>
 <ul>
 <li>Your library, playlists and settings live on your device. If you sign in with Google, a copy is stored on our server so it follows you between devices.</li>
-<li>EBBLESS watches what you play, finish, skip and like to shape Discover and your picks. You can turn that off and erase it in Settings, under Privacy &amp; data.</li>
-<li>There is no advertising and no third-party tracking or analytics code in the app. Only people who chose to join the beta community as testers have their usage counted for us (details below). Everyone else's use is not counted.</li>
+<li>EBBLESS learns from what you play, finish, skip and like to shape Discover and your picks, and keeps a listening recap. That learning is how EBBLESS curates vibes. Turn off "Personalized listening" in Settings, under Privacy &amp; data, and none of it is recorded, synced or uploaded. Turn on "Incognito" there and all tracking stops.</li>
+<li>There is no advertising and no third-party tracking or analytics code in the app. Only people who chose to join the beta community as testers have their usage counted for us (details below), and Incognito stops that too.</li>
 <li>Music comes from other services (YouTube and others). They get some information when you use them. See "Other services".</li>
 </ul></div>
 
 <h2>1. Who runs EBBLESS</h2>
-<p>EBBLESS is run by MAL GRIOT. To reach us about privacy, use <strong>Settings &rarr; Send feedback</strong> in the app, or open an issue at <a href="https://github.com/MalGriot/EBBLESS">github.com/MalGriot/EBBLESS</a>.</p>
-<div class="flag"><strong>Needs a decision before public release:</strong> the legal name of the operator, a postal address or dedicated privacy email, and the country the operator is legally based in. None of these are stated here because they are not in the code.</div>
+<p>EBBLESS is run by MAL GRIOT (professional name). To reach us about privacy, use <strong>Settings &rarr; Send feedback</strong> in the app, or open an issue at <a href="https://github.com/MalGriot/EBBLESS">github.com/MalGriot/EBBLESS</a>.</p>
+<table>
+<tr><th>Operator (legal name)</th><td>[TO BE FILLED BY THE OWNER: full legal name of the person or company that runs EBBLESS]</td></tr>
+<tr><th>Privacy contact email</th><td>[TO BE FILLED BY THE OWNER: contact email]</td></tr>
+<tr><th>Country</th><td>India [TO BE CONFIRMED BY THE OWNER: the operator's stated base]</td></tr>
+</table>
+<div class="flag"><strong>Needs a decision before public release:</strong> the three bracketed fields above are placeholders. They are not in the code and have not been filled in.</div>
 
 <h2>2. What is stored on your device</h2>
 <p>EBBLESS keeps this in your browser or app storage (localStorage, plus a cache for the app files). It stays there until you clear it, clear site data, or uninstall.</p>
@@ -47,7 +52,8 @@ code{font-size:13px;background:rgba(255,255,255,.08);padding:1px 5px;border-radi
 <li><strong>Settings:</strong> blend, volume, visuals, accent, sort and view choices, and the Personalized listening switch.</li>
 <li><strong>Play history:</strong> a list of up to 500 recent plays (title, artist, art, time), shown in the app.</li>
 <li><strong>Learned preferences</strong> (see section 5): taste data for up to 1,500 songs, a genre-link table, thumbs-downs, a cache of genre tags, a list of recent plays (up to 400) that seeds your picks.</li>
-<li><strong>Listening recap log:</strong> per song, playlist, podcast and feature, how long and how often you listened, and which days. Used for the tester recap.</li>
+<li><strong>Listening recap log:</strong> per song, playlist, podcast and feature, how long and how often you listened, and which days. Used for the tester recap. Recorded only while Personalized listening is on and Incognito is off.</li>
+<li><strong>Incognito setting:</strong> kept on this device only. It is not synced to your account.</li>
 <li><strong>Technical:</strong> a random device ID (used for handoff between devices), your beta tester token, sign-in session, a local crash log, a log of "wrong song" reports, and (if you use captions) an on-device speech model and caption cache.</li>
 <li><strong>If you connect Spotify or Last.fm to import:</strong> a Spotify access token or a Last.fm username is kept on your device.</li>
 </ul>
@@ -56,6 +62,7 @@ code{font-size:13px;background:rgba(255,255,255,.08);padding:1px 5px;border-radi
 <p><strong>Google sign-in is optional.</strong> When you use it, our server verifies your Google token and gets your Google account ID and email address. It creates an EBBLESS login session (stored on your device; the server keeps only a hash of it, for up to 90 days of inactivity). Your email is shown in Settings and stored with your cloud profile.</p>
 <p><strong>The beta community</strong> is optional: you don't need it to use EBBLESS. If you join, we collect your name or nickname, email, and your answers to the sign-up questions (such as a playlist link and music taste), plus your browser's user-agent string. These go to a Google Sheet that the operator uses to run feedback rounds and send tester links. Testers are identified by a tester token.</p>
 <p>Feedback and bug reports you send include what you type and technical details (device, operating system, browser, screen size, and for wrong-song reports, the song and the match that played). They go to the same Sheet or to our server's report storage.</p>
+<p><strong>What a tester report sends, exactly.</strong> When you send a report from Send feedback, it contains: the category and the message you typed, the name and contact you chose to type (both optional), the app version, your browser's user-agent text (which names your browser, operating system and device type), your screen size, the screen you were on, the song that was playing (title and artist), and your tester number if you are a tester. When you tap <strong>Ads playing?</strong> on the player, it sends all of that and also the video id of the match that was playing, plus the app's recent ad-detection log (up to the last 40 entries of what the app checked for ads, with times). Reports are sent only when you tap send. Incognito does not block a report you send yourself.</p>
 
 <h2>4. What is stored on our server</h2>
 <table>
@@ -64,7 +71,11 @@ code{font-size:13px;background:rgba(255,255,255,.08);padding:1px 5px;border-radi
 <tr><td>Login session</td><td>Only if you sign in</td><td>Hash of the session token. Expires after 90 days unused.</td></tr>
 <tr><td>Beta tester record and analytics</td><td>If you joined the beta</td><td>In the operator's Google Sheet. See section 6.</td></tr>
 <tr><td>Wrong-song and link reports, feedback</td><td>Only when you send one</td><td>Song details and what you wrote.</td></tr>
-<tr><td>Shared tag pool</td><td>Unless you turn off Personalized listening</td><td>Anonymous. See section 5.</td></tr>
+<tr><td>Shared tag pool</td><td>Unless you turn off Personalized listening or turn on Incognito</td><td>Anonymous. See section 5.</td></tr>
+<tr><td>Plan record and Patreon link</td><td>Only if you connect Patreon or redeem an access code</td><td>Your account ID tied to your plan, and (for Patreon) your Patreon account number and a sealed connection to Patreon so your plan can be checked. Kept while the plan or link exists. Removed when you disconnect Patreon, or when you use Delete cloud data.</td></tr>
+<tr><td>Access code use</td><td>Only if you redeem a code</td><td>The code records that your account used it, so it cannot be used more times than allowed. Codes expire within a year. Delete cloud data removes your account from the code's record.</td></tr>
+<tr><td>Song loudness shapes</td><td>If you are signed in and play a song, and Incognito is off</td><td>A short list of numbers describing how loud a song is over its length, stored against the song's video, shared with everyone who plays that song. It carries nothing about you and is not removed by Delete cloud data. It is not removed per person because it is not tied to a person.</td></tr>
+<tr><td>Podcast ad marks</td><td>When the app finds sponsor segments in a podcast episode and Incognito is off</td><td>Where in the episode the ads are, and short text around them. Not tied to you.</td></tr>
 </table>
 <p><strong>Not synced and never stored by us:</strong> your taste data, genre-link table, play history, recent-plays list, device-local caches, and playback position. They exist only on the device that learned them.</p>
 
@@ -83,12 +94,24 @@ code{font-size:13px;background:rgba(255,255,255,.08);padding:1px 5px;border-radi
 <p>In <strong>Settings &rarr; Privacy &amp; data</strong>, the "Personalized listening" switch is on by default. When you turn it off:</p>
 <ul>
 <li>plays, finishes, skips and likes stop being recorded as taste data, genre links, or the recent-plays list,</li>
+<li>the listening recap log stops being recorded, and it is no longer synced to your account or uploaded,</li>
 <li>nothing is sent to the shared tag pool and the pool is not read,</li>
 <li>what was already learned is kept on your device but <strong>not used</strong>. Turn the switch back on and it is used again,</li>
 <li>explicit actions still work: Liked Songs, playlists, and your thumbs-downs (a thumbs-down is something you told us directly).</li>
 </ul>
 <p>The setting is saved on your device and, if you sign in, follows your account to your other devices.</p>
-<p>Turning it off does <strong>not</strong> stop the play history list you can see in the app, the listening recap log, or per-playlist play counts. Those are your own records, not taste learning. See section 8 for how to clear them.</p>
+<p>Turning it off does <strong>not</strong> stop the play history list you can see in the app or per-playlist play counts, which are your own records on your device. It also does not stop lookups of songs you open (lyrics, artist info, genre tags): those send the song and artist name to our server, which asks other services. See section 8 for how to clear things.</p>
+<p><strong>Why learning exists.</strong> Learning from listening patterns is how EBBLESS curates vibes, so it is on by default. Anything it records is recorded only while the switch is on.</p>
+<h3>Your control: Incognito</h3>
+<p>In the same place, the <strong>Incognito</strong> switch is off by default. When you turn it on, EBBLESS stops all of the following and the network requests for them are not made:</p>
+<ul>
+<li>beta usage counts (sessions, listening time, songs, playlists, features, play funnel counts), and any counts not yet sent are thrown away,</li>
+<li>the listening recap log, and its sync and upload,</li>
+<li>taste learning, including the recent-plays list that seeds your picks,</li>
+<li>the shared tag pool, sending and reading,</li>
+<li>sharing song loudness shapes and podcast ad marks.</li>
+</ul>
+<p>Incognito does not stop what you need to play and use music: searching, matching songs, lyrics and artist info for songs you open, sign-in, and the sync of your own library and playlists if you are signed in. It does not stop a report you choose to send. It is saved on this device only.</p>
 <h3>Your control: Reset listening profile</h3>
 <p>The same section has "Reset listening profile". It erases the taste data, genre links, thumbs-downs, genre tag cache and recent-plays seed list on that device. It does not delete playlists, Liked Songs or the library. Thumbs-downs are removed from your cloud profile at the next sync. Other devices keep their own taste data until you reset them too.</p>
 
@@ -116,7 +139,7 @@ code{font-size:13px;background:rgba(255,255,255,.08);padding:1px 5px;border-radi
 <h2>6. Analytics and tracking</h2>
 <ul>
 <li>EBBLESS contains <strong>no advertising</strong>, no third-party analytics SDK, and no tracking pixels.</li>
-<li><strong>Beta usage counts.</strong> If you are a beta tester (you have a tester token) and use the real site (not localhost), the app sends our server counts only: sessions, listening time, songs and playlists played, playlists added, and which features you used. Not song names, playlist names, links, or device details. These go into the operator's Sheet against your tester number. Sent every 10 minutes while open and when you leave the tab. <strong>There is currently no switch for this in Settings;</strong> a developer console command exists, which is not good enough, and is listed as an open item for the operator.</li>
+<li><strong>Beta usage counts</strong> (stopped by Incognito). If you are a beta tester (you have a tester token) and use the real site (not localhost), the app sends our server counts only: sessions, listening time, songs and playlists played, playlists added, and which features you used. Not song names, playlist names, links, or device details. These go into the operator's Sheet against your tester number. Sent every 10 minutes while open and when you leave the tab. <strong>Turn on Incognito in Settings to stop them.</strong></li>
 <li>Our server (on Cloudflare) receives your IP address with each request, as every web server does, and Cloudflare may keep standard request logs. We have not verified Cloudflare's retention for this deployment.</li>
 </ul>
 
@@ -124,21 +147,28 @@ code{font-size:13px;background:rgba(255,255,255,.08);padding:1px 5px;border-radi
 <p>EBBLESS plays music and fetches information from other companies. They receive requests (at least your IP address and the thing requested) and have their own privacy policies. Some requests go through our server, which then asks them; the rest go straight from your device.</p>
 <table>
 <tr><th>Service</th><th>What for</th></tr>
-<tr><td>YouTube / Google</td><td>Songs play through YouTube's embedded player and YouTube searches. YouTube and Google can see your IP address and may set their own cookies or identifiers, as with any YouTube embed. By using playback you are also using YouTube's service; see <a href="https://policies.google.com/privacy">Google's Privacy Policy</a> and the YouTube Terms of Service.</td></tr>
-<tr><td>Google Sign-In</td><td>Optional account sign-in.</td></tr>
+<tr><td>YouTube / Google</td><td>Songs play through YouTube's embedded player and YouTube searches. Pictures and album art load from YouTube's image servers. YouTube and Google can see your IP address and may set their own cookies or identifiers, as with any YouTube embed. By using playback you are also using YouTube's service; see <a href="https://policies.google.com/privacy">Google's Privacy Policy</a> and the YouTube Terms of Service.</td></tr>
+<tr><td>Google Sign-In</td><td>Optional account sign-in. Google sees that you signed in to EBBLESS.</td></tr>
 <tr><td>Spotify, Apple Music / iTunes, SoundCloud</td><td>Reading the public playlists, albums and songs you paste, and track details and previews. Spotify login (optional) can read your library and playlists with your consent. SoundCloud playback uses its embedded widget.</td></tr>
 <tr><td>Last.fm, MusicBrainz, ListenBrainz, Wikidata, Cover Art Archive, Deezer, ReccoBeats, GetSongBPM</td><td>Genre tags, similar songs, artist info, art, and audio features. Song and artist names are sent. Last.fm usernames are sent if you import from Last.fm.</td></tr>
 <tr><td>LRCLIB</td><td>Lyrics, by title and artist.</td></tr>
 <tr><td>SponsorBlock</td><td>Skip times. Sends only the first 4 characters of a hash of the video ID.</td></tr>
-<tr><td>Cloudflare</td><td>Runs our server. Sees requests as described above.</td></tr>
-<tr><td>GitHub Pages, jsDelivr</td><td>Host the app files and a captions library.</td></tr>
+<tr><td>Cloudflare</td><td>Runs our server and its AI model for voice and pictures. Sees every request to our server: your IP address, the request and its time. Cloudflare's own retention for these logs: <em>[TO CONFIRM: not stated in our code or docs]</em>. We use IP addresses only for short rate limits (minutes).</td></tr>
+<tr><td>Google Sheets and Apps Script</td><td>Beta sign-up, tester records, tester usage counts and feedback, run by the operator. Receives what is listed in sections 3 and 6.</td></tr>
+<tr><td>Patreon</td><td>Only if you connect it. Patreon sees that you signed in to link EBBLESS, and tells us your membership level. We keep what section 4 lists.</td></tr>
+<tr><td>OpenFreeMap, MapLibre (cdnjs)</td><td>The map in Browse by region. Map tiles come from OpenFreeMap; the map code comes from cdnjs. Both see your IP address and the map area you view.</td></tr>
+<tr><td>Radio Browser</td><td>The radio station list for the map area you view. It sees your IP address and that area.</td></tr>
+<tr><td>Open-Meteo, Photon, OpenStreetMap Nominatim</td><td>Place search on the region map, only when you press Enter to search or open a station. They see your IP address and what you typed.</td></tr>
+<tr><td>Audius</td><td>Search and playback of Audius tracks when you use them. It sees your IP address and the search.</td></tr>
+<tr><td>Google Cast</td><td>Casting to a TV or speaker, only when you use it. Loads Google's cast code, which sees your IP address.</td></tr>
+<tr><td>GitHub Pages, jsDelivr, cdnjs</td><td>Host the app files and code libraries. They see your IP address when you load the app.</td></tr>
 </table>
 <div class="flag"><strong>Legal review needed:</strong> whether these services' terms (especially YouTube API Services and Spotify's developer terms) require specific consent text or placement for EBBLESS, and whether pasting a third-party playlist requires any notice to that playlist's owner.</div>
 
 <h2>8. Keeping, deleting and your rights</h2>
 <ul>
 <li><strong>On your device:</strong> kept until you remove it. Settings &rarr; Library &amp; data &rarr; "Clear saved playlists" removes the library. Clearing your browser's site data, or uninstalling the app, removes everything stored on that device, including play history and the recap log.</li>
-<li><strong>Cloud profile:</strong> kept until you delete it. When signed in, <strong>Settings &rarr; Account &rarr; Delete cloud data</strong> erases your stored profile from our server and signs you out. Your local library stays. Other devices that are still signed in could upload their copy again if they sync, so delete after signing out there, or delete again.</li>
+<li><strong>Cloud profile:</strong> kept until you delete it. When signed in, <strong>Settings &rarr; Account &rarr; Delete cloud data</strong> erases your stored profile from our server, removes your Patreon link, your plan record and your account from any access code you used, and signs you out. Your local library stays. Other devices that are still signed in could upload their copy again if they sync, so delete after signing out there, or delete again.</li>
 <li><strong>Beta records</strong> (sign-up details, tester analytics, feedback): kept in the operator's Sheet until the operator removes them. There is no self-service deletion. Ask through Send feedback and the operator will remove them by hand.</li>
 <li><strong>Login sessions</strong> on other devices expire on their own after up to 90 days.</li>
 <li><strong>Tag pool contributions</strong> are anonymous and cannot be removed individually.</li>

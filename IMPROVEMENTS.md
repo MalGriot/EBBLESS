@@ -126,6 +126,14 @@ Add entries in this shape:
 - **Notes:** anything else — constraints, things to avoid, prior attempts.
 -->
 
+### my-data-and-averages-page: A page where users see their own data and everyone's averages
+- **Status:** draft
+- **Priority:** medium
+- **Description:** Users can see their own data and the average data of everyone else at any time, not only in a wrapped-style recap. One page, reachable from Settings under Privacy & data. Shows what EBBLESS holds about them (listening recap, taste, plan) next to anonymous averages across all listeners. Respects Personalized listening and Incognito: with either on, nothing new is collected, and the page says so.
+- **Touches:** new Settings page in index.html; a new worker aggregate route (read-only, new route, never reshape an existing one).
+- **Branch:** (filled in by the manager once a lane is claimed)
+- **Notes:** The aggregate route needs k-anonymity thresholds (an average or bucket is shown only when enough distinct listeners contribute) and must never return a single person's data. Needs a privacy review against docs/SECURITY-REVIEW.md before build. Mind KV free-tier read/write costs: precompute averages on a schedule, not per request. Update privacy.html in the same change.
+
 ### edge-to-edge-717: Mobile: edge-to-edge full-screen UI (Geethub #717)
 - **Status:** merged
 - **Priority:** medium

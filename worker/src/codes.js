@@ -94,6 +94,28 @@ export async function handleRedeem(request, env, ctx, deps) {
 //                              cannot restore it until undone
 // POST /admin/revoke { sub, undo: true }  removes the block; the next check-in (or a new code) restores
 //                              whatever they are entitled to
+// Account deletion: swap this account's id in any code's `used` list for a blank so the
+// code keeps its use count but no longer names the person. Safe to repeat. Codes expire
+// within a year, so the scan stays small; it is capped anyway.
+export async function scrubCodeUses(env, sub, maxKeys = 2000) {
+  if (!env.PROFILES || !env.PROFILES.list) return 0;
+  let cursor, seen = 0, changed = 0;
+  do {
+    const page = await env.PROFILES.list({ prefix: 'code:', cursor, limit: 500 });
+    for (const k of page.keys || []) {
+      if (++seen > maxKeys) return changed;
+      let rec = null;
+      try { rec = JSON.parse(await env.PROFILES.get(k.name)); } catch (e) {}
+      if (!rec || !Array.isArray(rec.used) || !rec.used.includes(sub)) continue;
+      const used = rec.used.map((u) => (u === sub ? '-' : u));
+      await env.PROFILES.put(k.name, JSON.stringify({ ...rec, used }), { expiration: Math.ceil((rec.exp || Date.now()) / 1000) + 3600 });
+      changed++;
+    }
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return changed;
+}
+
 export async function listGrants(env, limit = 200) {
   const out = [];
   const list = await env.PROFILES.list({ prefix: 'ent:', limit });

@@ -112,3 +112,16 @@ no account, can go to a shared pool." Nothing stronger is accurate.
 5. Approve the wording in section 5 so it can go into `privacy.html` and the in-app Settings text in the same change, as the policy's own section 10 requires.
 
 No code was changed in this audit. Items 1 to 3 would be app changes and should become their own backlog entries once decided.
+
+## 7. Owner decisions and what is done (2026-12-18, release 599)
+
+| # | Decision | Status |
+|---|---|---|
+| 1 | Learning from listening patterns for vibe curation stays (essential). The Personalized listening switch turns the recap log OFF: not recorded, not synced, not uploaded, and no taste collection. On = unchanged. | Done. Switch text and policy say it. Existing cloud copy of the log stays until Delete cloud data. |
+| 2 | One Incognito switch (Settings > Privacy & data, off by default) stops all tracking. | Done. Stops beta usage counts (pending counts dropped), recap log and its sync, taste learning, tag pool (send and read), shared song shapes, podcast ad marks. Playback, search, lyrics, artist info, sign-in and library sync are untouched. |
+| 3 | Say exactly what a tester report sends. | Done in privacy.html section 3. |
+| 4 | Mention Patreon link, access codes, shared waveforms and plan record briefly, without implementation detail. Delete cloud data must cover them. | Done. Worker profile delete now removes the Patreon link, plan record and the account's id in code records, with tests. Worker deploy is NOT done. |
+| 5 | Declare all third parties. | Done in the services table (OpenFreeMap, Radio Browser, Open-Meteo, Photon, Nominatim, Audius, Google Cast, Patreon, Sheets and Apps Script, cdnjs, and the rest). |
+| 6 | Operator identity. | Placeholders for legal name, contact email and country (India, to confirm). The owner must fill them. Cloudflare retention is marked to confirm. |
+
+Not done and still open: lookups of songs you open still send the song and artist (stated in the policy); song loudness shapes and the tag pool cannot be removed per person; the age gate and legal review flags remain; no data export button; the backlog entry `my-data-and-averages-page` is drafted, not built.
