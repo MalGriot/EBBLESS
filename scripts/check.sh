@@ -22,3 +22,4 @@ node scripts/test-playlist-export.js >/dev/null
 node scripts/test-flux-close.js >/dev/null
 node scripts/test-art-swapper.js >/dev/null
 node scripts/test-album-page.js >/dev/null
+node scripts/test-decline-notsong.js >/dev/null

@@ -13382,12 +13382,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #920 on 2026-12-17. Animate only transform (GPU budget); stop on mouse leave. Library done on branch claude/clever-galileo-e96bb4 (v598): library titles/counts scroll only on card hover; eco shows the full title in a wrapped block on hover. Touch: holding a card's cut-off title/count shows the full title (replaces the card menu only when held on that text; holding elsewhere still opens the menu). Queue rows (.q-row, .q-now) still scroll constantly and still need the same hover-only treatment.
 
 ### thumbs-down-not-a-song-919: Thumbs-down reason: Not actually a song (Geethub #919)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #919: Add a thumbs-down reason "not actually a song" (for things like podcasts, mixes, sound effects mistaken for songs).
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #919 on 2026-12-17. Issue has no extra detail; confirm what it should do beyond tagging the reason.
+- **Branch:** claude/awesome-feynman-615a73
+- **Notes:** Synced from Geethub #919 on 2026-12-17. Issue has no extra detail; confirm what it should do beyond tagging the reason. Built 2026-12-19 (release 602): new reason code notsong in DECLINE_REASONS. It stays in the thumbs-down list (out of picks) but gives back the artist and genre counts the thumbs-down added, and reverses the taste signal (recordListenSignal, which already respects Personalized listening and Incognito). No new data stored: same LS_DECLINED entry, reason code only. Covered by scripts/test-decline-notsong.js; chip row not clicked live (needs a CuRRentSSsss pick).
 
 ### eco-mode-stops-animations-main: Eco mode stops animations on the main page
 - **Status:** merged

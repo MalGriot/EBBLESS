@@ -28069,6 +28069,7 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
   { version: 602, date: '2026-12-19', items: [
+    'Thumbs-down: a new reason, Not a song, for podcasts, mixes or sound effects. It keeps the item out of your picks without counting against the artist or genre.',
     'Progress bar: point at it with a mouse, or touch it, and a small bubble shows the exact time you are choosing. Drag up off the bar while scrubbing to go finer: 4x, 16x, then 64x slower, and the bubble shows tenths of a second.',
   ] },
   { version: 601, date: '2026-12-19', items: [
@@ -31540,7 +31541,7 @@ function addDeclineTags(videoId, tags){
 // only, local + profile-synced with the rest of LS_DECLINED). The reason
 // sharpens matching: "artist" counts the artist twice, "genre" counts the
 // song's tags twice; the others are kept as context.
-const DECLINE_REASONS = [['artist', "Not this artist"], ['genre', 'Not my genre'], ['heard', 'Heard it too much'], ['mood', 'Wrong mood'], ['quality', 'Sounds bad']];
+const DECLINE_REASONS = [['artist', "Not this artist"], ['genre', 'Not my genre'], ['heard', 'Heard it too much'], ['mood', 'Wrong mood'], ['quality', 'Sounds bad'], ['notsong', 'Not a song']];
 function setDeclineReason(videoId, code){
   if (!DECLINE_REASONS.some(r => r[0] === code)) return;
   const d = declinedStore();
@@ -31550,6 +31551,14 @@ function setDeclineReason(videoId, code){
   const a = primaryArtistKey(e.a);
   if (code === 'artist' && a) d.a[a] = (d.a[a] || 0) + 1;
   if (code === 'genre') (e.g || []).forEach(x => { d.g[x] = (d.g[x] || 0) + 1; });
+  // #919: a podcast, mix or sound effect says nothing about taste. It stays out of
+  // picks (it is still in d.v), but the artist and genre counts the thumbs-down added are taken back out.
+  if (code === 'notsong'){
+    const dec = (map, k) => { if (map[k] > 1) map[k]--; else delete map[k]; };
+    if (a) dec(d.a, a);
+    (e.g || []).forEach(x => dec(d.g, x));
+    if (e.g && e.g.length) recordListenSignal({ videoId, tags: e.g }, 3);   // gated by Personalized listening and Incognito inside
+  }
   lsSet(LS_DECLINED, d);
   tasteMemo = null;
 }
@@ -31582,8 +31591,10 @@ function removeDecline(videoId){
   if (!e) return;
   const dec = (map, k) => { if (map[k] > 1) map[k]--; else delete map[k]; };
   const a = primaryArtistKey(e.a);
-  if (a) dec(d.a, a);
-  (e.g || []).forEach(x => dec(d.g, x));
+  if (e.r !== 'notsong'){   // a "not a song" reason already took these counts back out (#919)
+    if (a) dec(d.a, a);
+    (e.g || []).forEach(x => dec(d.g, x));
+  }
   if (e.r === 'artist' && a) dec(d.a, a);
   if (e.r === 'genre') (e.g || []).forEach(x => dec(d.g, x));
   delete d.v[videoId];
