@@ -2636,6 +2636,21 @@ body.dj-btn-off:not(.dj-on) #playerDjBtn{display:none}
 #playerDjLoopBtn{display:none}
 body.dj-on #playerDjLoopBtn{display:flex}
 .player-dj-btn.has-marks:not(.is-active)::after{content:'';position:absolute;top:5px;right:5px;width:4px;height:4px;border-radius:50%;background:var(--player-accent);opacity:.7}
+.dj2[hidden]{display:none}
+body.dj2-on .artwork-wrap{width:min(420px,72vw,22vh)}   /* room for the deck 2 strip so the main controls stay on screen */
+.dj2{margin:20px 0 0;padding:4px 10px 5px;border:1px solid var(--faint,rgba(255,255,255,.18));border-radius:10px;display:flex;flex-direction:column;gap:3px;font-size:11px}
+.dj2-row{display:flex;align-items:center;gap:8px;min-width:0}
+.dj2-badge{flex:none;width:18px;height:18px;border-radius:50%;background:var(--player-accent,var(--accent));color:var(--on-accent,#151107);font-weight:700;text-align:center;line-height:18px}
+.dj2-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dj2-btn{flex:none;border:0;border-radius:12px;padding:3px 9px;background:rgba(127,127,127,.22);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.dj2-btn.is-active{background:var(--player-accent,var(--accent));color:var(--on-accent,#151107)}
+.dj2-track{position:relative;height:14px;display:flex;align-items:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.dj2-track .rail{position:relative;flex:1;height:4px;border-radius:2px;background:rgba(127,127,127,.3);overflow:hidden}
+.dj2-track .fill{position:absolute;inset:0;background:var(--player-accent,var(--accent));transform-origin:left;transform:scaleX(0)}
+.dj2-mix{gap:12px}
+.dj2-mix label{display:flex;flex:1;align-items:center;gap:6px;min-width:0}
+.dj2-mix input{flex:1;min-width:0}
+#dj2Host{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 .dj-tick{position:absolute;top:-3px;width:2px;height:4px;margin:0 0 0 -1px;background:var(--faint);opacity:.45;border-radius:1px;pointer-events:none}
 .dj-loop-region{position:absolute;top:50%;height:5px;margin-top:-2px;background:var(--player-accent);opacity:.35;border-radius:2px;pointer-events:none}
 .controls-row .ctl-btn.main{width:60px;height:60px}
@@ -5960,6 +5975,13 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
             <span class="live-tag" aria-hidden="true">Live radio</span>
             <div class="seek-track" id="seekTrack"><div class="rail"><div class="fill" id="seekFill"></div></div><div class="knob" id="seekKnob"></div></div>
             <span class="t tnum" id="timeDur">0:00</span>
+          </div>
+          <!-- #931: deck 2 (two-track DJ mode), shown only while it holds a song -->
+          <div class="dj2" id="dj2Panel" hidden>
+            <div class="dj2-row"><span class="dj2-badge">2</span><span class="dj2-title" id="dj2Title"></span><span class="t tnum" id="dj2Time"></span>
+              <button type="button" class="dj2-btn" id="dj2Play">Play</button><button type="button" class="dj2-btn" id="dj2Eject" title="Remove deck 2" aria-label="Remove deck 2">Eject</button></div>
+            <div class="dj2-track" id="dj2Track"><div class="rail"><div class="fill" id="dj2Fill"></div></div></div>
+            <div class="dj2-row dj2-mix"><label>Deck 1 <input type="range" id="dj2Main" min="0" max="100" value="100" aria-label="Deck 1 volume"></label><label>Deck 2 <input type="range" id="dj2Vol" min="0" max="100" value="100" aria-label="Deck 2 volume"></label></div>
           </div>
           <div class="controls-row">
             <button class="player-like-btn player-speed-btn" id="playerSpeedBtn" title="Playback speed" aria-label="Playback speed: 1x">1x</button>
@@ -20184,6 +20206,7 @@ function openTrackCtxMenuFor(plId, trackIdx, anchorEl, opts){
     const liked = isTrackLiked(t.videoId);
     items.push({ action: 'like', label: liked ? 'Remove from Liked Songs' : 'Add to Liked Songs', icon: liked ? CTX_ICON_LIKE_ON : CTX_ICON_LIKE_OFF });
     if (!(opts && opts.isNow)) items.push({ action: 'playnext', label: 'Play next', icon: CTX_ICON_PLAY_NEXT });
+    if (djOn && dj2Can(t)) items.push({ action: 'deck2', label: 'Load on deck 2', icon: CTX_ICON_PLAY_NEXT });   // #931
     items.push({ action: 'addqueue', label: 'Add to queue', icon: CTX_ICON_ADD_QUEUE });
     items.push({ action: 'addplaylist', label: 'Add to playlist', icon: CTX_ICON_ADD_PLAYLIST });
     if (!isPodcastTrack(t)) items.push({ action: 'radio', label: 'Start a radio', icon: CTX_ICON_RADIO });   // #628
@@ -20272,6 +20295,7 @@ function handleTrackCtxAction(action, plId, trackIdx){
   const t = pl && pl.tracks[trackIdx];
   if (action === 'like'){ if (t) toggleLikeTrack(t); }
   else if (action === 'playnext'){ queuePlayNext(trackIdx, plId); showToast('Playing next'); }
+  else if (action === 'deck2'){ if (t) dj2Load(t); }   // #931
   else if (action === 'addqueue'){ queueAddToEnd(trackIdx, plId); showToast('Added to queue'); }
   else if (action === 'addplaylist'){ if (t) openAddToPlaylistPicker(t); }
   else if (action === 'sleep'){ openSleepTimerChooser(); }
@@ -28065,6 +28089,10 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 602, date: '2026-12-19', items: [
+    'DJ mode: each marker now has its own shade, from the song\'s color on marker 1 toward red on marker 9.',
+    'DJ mode: two songs at once. With DJ markers on, open a song\'s menu and pick Load on deck 2. It plays alongside the main song (SoundCloud or YouTube, any mix), with its own strip: play, eject, a position bar with markers and a volume slider for each deck. Keys P O I U Y T R E W set or jump to deck 2 markers, Q restarts it, Shift clears one. These keys only work while deck 2 has a song.',
+  ] },
   { version: 601, date: '2026-12-19', items: [
     'DJ mode: the DJ button in the player now fills in when DJ markers are on, and says on or off to screen readers. In Settings > Customize you can hide the button; it still shows while DJ markers are on.',
     'DJ mode: a song that has DJ markers shows a tiny dot on the DJ button and faint ticks above the progress bar, even with DJ mode off.',
@@ -34997,7 +35025,7 @@ function scHost(){
 // warm()) so the next SoundCloud song can still be started once the page is
 // hidden behind the mini player. Does nothing for a hidden page.
 function warmSCStandby(deck){
-  if (document.hidden || swapInProgress || !deck || deck.kind !== 'sc' || !deck.ready || !deck.player || !deck.player.warm) return;
+  if (dj2Busy() || document.hidden || swapInProgress || !deck || deck.kind !== 'sc' || !deck.ready || !deck.player || !deck.player.warm) return;
   if ((deck !== standbyDeck() && scPool.indexOf(deck) < 0) || deck.pos < 0 || routeLocked()) return;
   const ad = activeDeck();
   if (ad.kind === 'cast') return;
@@ -35045,7 +35073,7 @@ function scPoolWanted(){
 // upcoming song into a free pool deck. Hidden pages do nothing here - a widget
 // can only be warmed while visible.
 function scPoolSweep(){
-  if (document.hidden || swapInProgress || routeLocked() || castActive() || isIOS || !(window.SC && SC.Widget)) return;
+  if (dj2Busy() || document.hidden || swapInProgress || routeLocked() || castActive() || isIOS || !(window.SC && SC.Widget)) return;
   if (window.matchMedia && matchMedia('(pointer: coarse)').matches) return; // phones/tablets: keep memory low
   if (scHost().win !== window) return;
   const want = scPoolWanted();
@@ -41910,6 +41938,150 @@ document.addEventListener('keydown', (e) => {
   const n = +m[1];
   if (n === 0){ if (djKey() && !liveActive()) djJump(0); }
   else djPress(n, e.shiftKey);
+}, true);
+
+/* ---------- Two-track DJ mode: deck 2 (#931) ----------
+   A second player that lives OUTSIDE decks[] (like scPool), so the single-track engine (ad guard, preload, auto-advance,
+   crossfade, Media Session, queue) never sees it. "Load on deck 2" in a song's menu (DJ markers on) loads a SoundCloud or
+   YouTube song here; it has its own markers (same store, keyed by song), its own volume, and the markers answer to
+   P O I U Y T R E W (1 to 9) and Q (restart), Shift clears one. Those keys are live only while deck 2 holds a song.
+   Why the old probe saw PLAY then PAUSE: SoundCloud pauses any other widget in the same storage partition, and the
+   engine's own PLAY guard bounces a standby deck. Deck 2 is not a deck (no guard) and its SoundCloud iframe is
+   `credentialless` (own partition), in the lane the main player's song is not in. Known limit: if the main player's
+   NEXT SoundCloud song starts in the same lane as deck 2's, SoundCloud pauses deck 2 (shown as paused with a toast). */
+var dj2 = { videoId: '', title: '', kind: '', player: null, widget: null, iframe: null, gen: 0, pos: 0, dur: 0, playing: false, vol: 100, tick: 0, wantPlay: false, ready: false };
+const DJ2_KEYS = ['KeyP', 'KeyO', 'KeyI', 'KeyU', 'KeyY', 'KeyT', 'KeyR', 'KeyE', 'KeyW'], DJ2_RESTART = 'KeyQ', DJ2_LETTERS = 'POIUYTREW';
+function dj2Busy(){ return !!dj2.videoId; }   // the main engine's SoundCloud warm-up checks this: warm plays a standby sound, which would pause deck 2
+function dj2Can(t){ return !!(t && t.videoId && !isPodcastTrack(t) && !isAudioVideoId(t.videoId) && !isLocalVideoId(t.videoId) && !isAudiusVideoId(t.videoId)); }
+function dj2List(){ const a = djStore[dj2.videoId]; const out = Array.isArray(a) ? a.slice(0, 9) : []; while (out.length < 9) out.push(null); return out; }
+function dj2Render(force){
+  const root = $('dj2Panel'); if (!root) return;
+  root.hidden = !dj2.videoId;
+  if (!dj2.videoId) return;
+  const list = dj2List(), dur = Math.round(dj2.dur * 10) / 10;
+  const sig = dj2.videoId + '|' + dur + '|' + list.join(',');
+  const track = $('dj2Track');
+  if (force || sig !== root._sig){
+    root._sig = sig;
+    track.querySelectorAll('.dj-mark').forEach(m => m.remove());
+    if (dur) list.forEach((t, i) => {
+      if (typeof t !== 'number' || t < 0 || t > dur) return;
+      const m = document.createElement('button'); m.type = 'button'; m.className = 'dj-mark'; m.textContent = DJ2_LETTERS[i];
+      m.style.left = Math.min(100, t / dur * 100).toFixed(2) + '%';
+      m.style.setProperty('--dj-c', djShade(i));
+      m.title = 'Deck 2 marker ' + DJ2_LETTERS[i] + ' at ' + djFmt(t) + '. Tap to jump';
+      m.setAttribute('aria-label', 'Deck 2: jump to marker ' + DJ2_LETTERS[i] + ' at ' + djFmt(t));
+      m.addEventListener('pointerdown', (e) => e.stopPropagation());
+      m.addEventListener('click', (e) => { e.stopPropagation(); dj2Seek(t); });
+      track.appendChild(m);
+    });
+  }
+  $('dj2Title').textContent = dj2.title || 'Deck 2';
+  $('dj2Fill').style.transform = 'scaleX(' + (dur ? Math.min(1, dj2.pos / dur) : 0).toFixed(4) + ')';
+  $('dj2Time').textContent = djFmt(dj2.pos) + (dur ? ' / ' + djFmt(dur) : '');
+  const pb = $('dj2Play'); pb.setAttribute('aria-label', dj2.playing ? 'Pause deck 2' : 'Play deck 2'); pb.title = pb.getAttribute('aria-label'); pb.classList.toggle('is-active', dj2.playing);
+  pb.textContent = dj2.playing ? 'Pause' : 'Play';
+}
+function dj2Eject(quiet){
+  dj2.gen++;
+  clearInterval(dj2.tick); dj2.tick = 0;
+  try { if (dj2.kind === 'yt' && dj2.player){ dj2.player.stopVideo(); dj2.player.destroy(); } } catch(e){}
+  try { if (dj2.widget) dj2.widget.pause(); } catch(e){}
+  const host = $('dj2Host'); if (host) host.textContent = '';
+  dj2.videoId = ''; dj2.title = ''; dj2.kind = ''; dj2.player = null; dj2.widget = null; dj2.pos = 0; dj2.dur = 0; dj2.playing = false; dj2.wantPlay = false; dj2.ready = false;
+  document.body.classList.remove('dj2-on');
+  dj2Render(true);
+  if (!quiet) showToast('Deck 2 off');
+}
+function dj2Load(t){
+  if (!dj2Can(t)){ showToast('Deck 2 plays SoundCloud and YouTube songs'); return; }
+  if (dj2.videoId) dj2Eject(true);
+  const myGen = ++dj2.gen, vid = t.videoId, isSC = isSoundCloudVideoId(vid);
+  dj2.videoId = vid; dj2.title = [t.title, t.artist].filter(Boolean).join(' - '); dj2.kind = isSC ? 'sc' : 'yt'; dj2.wantPlay = true;
+  let host = $('dj2Host');
+  if (!host){ host = document.createElement('div'); host.id = 'dj2Host'; document.body.appendChild(host); }
+  host.textContent = '';
+  document.body.classList.add('dj2-on');
+  if (isSC){
+    if (!(window.SC && SC.Widget)){ showToast('SoundCloud is still loading, try again'); dj2Eject(true); return; }
+    // the lane the main player's song is not in; a browser without credentialless keeps one lane (only one SoundCloud song at a time)
+    const ad = activeDeck(), lane = SC_LANES && !(ad.kind === 'sc' && ad.scLane === 'C') ? 'C' : 'N';
+    const f = document.createElement('iframe'); f.setAttribute('allow', 'autoplay'); f.id = 'dj2Sc';
+    if (SC_LANES && lane === 'C') f.setAttribute('credentialless', '');
+    f.src = soundCloudWidgetSrc(vid, true, null);
+    host.appendChild(f); dj2.iframe = f;
+    const w = SC.Widget(f); dj2.widget = w;
+    const E = SC.Widget.Events, ok = () => dj2.gen === myGen;
+    w.bind(E.READY, () => { if (!ok()) return; dj2.ready = true; w.setVolume(dj2.vol); w.getDuration(d => { if (ok()) dj2.dur = (d || 0) / 1000; }); w.play(); });
+    w.bind(E.PLAY, () => { if (!ok()) return; dj2.playing = true; w.getDuration(d => { if (ok() && d) dj2.dur = d / 1000; }); dj2Render(); });
+    w.bind(E.PAUSE, () => {
+      if (!ok()) return;
+      if (dj2.playing && dj2.wantPlay) showToast('Deck 2 was paused by SoundCloud: only one SoundCloud song plays per lane');
+      dj2.playing = false; dj2.wantPlay = false; dj2Render();
+    });
+    w.bind(E.FINISH, () => { if (!ok()) return; dj2.playing = false; dj2.wantPlay = false; dj2.pos = 0; dj2Render(); });
+    w.bind(E.PLAY_PROGRESS, (e) => { if (ok() && e) dj2.pos = (e.currentPosition || 0) / 1000; });
+    // mirrors the adapter used by the main decks: same method names
+    dj2.player = { play(){ w.play(); }, pause(){ w.pause(); }, seek(s){ w.seekTo(Math.round(s * 1000)); dj2.pos = s; }, vol(v){ w.setVolume(v); } };
+  } else {
+    if (!(window.YT && YT.Player)){ showToast('YouTube is still loading, try again'); dj2Eject(true); return; }
+    const d = document.createElement('div'); d.id = 'dj2Yt'; host.appendChild(d);
+    const ok = () => dj2.gen === myGen;
+    const p = new YT.Player('dj2Yt', { videoId: vid, playerVars: { autoplay: 1, playsinline: 1, vq: LOWEST_QUALITY }, events: {
+      onReady: () => { if (!ok()) return; dj2.ready = true; p.setVolume(dj2.vol); p.playVideo(); },
+      onStateChange: (e) => {
+        if (!ok()) return;
+        if (e.data === 1) dj2.playing = true;
+        else if (e.data === 2){ dj2.playing = false; dj2.wantPlay = false; }
+        else if (e.data === 0){ dj2.playing = false; dj2.wantPlay = false; dj2.pos = 0; }
+        dj2Render();
+      },
+      onError: () => { if (ok()){ showToast("Deck 2 can't play this song"); dj2Eject(true); } }
+    } });
+    dj2.player = { play(){ p.playVideo(); }, pause(){ p.pauseVideo(); }, seek(s){ p.seekTo(s, true); dj2.pos = s; }, vol(v){ p.setVolume(v); } };
+    dj2.yt = p;
+  }
+  // one light poll while deck 2 holds a song: YouTube position/duration, and an ad is kept silent (its video id is not the song's)
+  clearInterval(dj2.tick);
+  dj2.tick = setInterval(() => {
+    if (document.hidden && !dj2.playing) return;
+    if (dj2.kind === 'yt' && dj2.yt && dj2.ready && dj2.yt.getCurrentTime){
+      dj2.pos = dj2.yt.getCurrentTime() || 0; const d = dj2.yt.getDuration && dj2.yt.getDuration(); if (d) dj2.dur = d;
+      const vd = dj2.yt.getVideoData && dj2.yt.getVideoData(), adNow = !!(vd && vd.video_id && vd.video_id !== dj2.videoId);
+      if (adNow !== dj2._ad){ dj2._ad = adNow; if (adNow) dj2.yt.mute(); else dj2.yt.unMute(); }
+    }
+    if (!document.hidden) dj2Render();
+  }, 250);
+  dj2Render(true);
+  showToast('Deck 2: ' + (t.title || 'song') + '. Keys P O I U Y T R E W set markers, Q restarts');
+}
+function dj2Seek(s){ if (dj2.player && dj2.ready) dj2.player.seek(Math.max(0, dj2.dur ? Math.min(s, dj2.dur - 1) : s)); dj2Render(); }
+function dj2Toggle(){ if (!dj2.player || !dj2.ready) return; dj2.wantPlay = !dj2.playing; if (dj2.playing) dj2.player.pause(); else dj2.player.play(); }
+function dj2Press(n, clear){
+  if (!dj2.videoId || !dj2.ready) return;
+  const list = dj2List(), L = DJ2_LETTERS[n - 1];
+  if (clear){ if (list[n - 1] != null){ list[n - 1] = null; djSave(dj2.videoId, list); showToast('Deck 2 marker ' + L + ' cleared'); } }
+  else if (list[n - 1] == null){ const t = Math.round(dj2.pos * 10) / 10; list[n - 1] = t; djSave(dj2.videoId, list); showToast('Deck 2 marker ' + L + ' set at ' + djFmt(t)); }
+  else dj2Seek(list[n - 1]);
+  dj2Render(true); djRender(true);
+}
+$('dj2Play').addEventListener('click', dj2Toggle);
+$('dj2Eject').addEventListener('click', () => dj2Eject());
+$('dj2Vol').addEventListener('input', (e) => { dj2.vol = +e.target.value; if (dj2.player) dj2.player.vol(dj2.vol); });
+$('dj2Main').addEventListener('input', (e) => { voiceSetAppVolume(+e.target.value); });
+$('dj2Track').addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.dj-mark') || !dj2.dur) return;
+  const r = $('dj2Track').getBoundingClientRect(); dj2Seek(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dj2.dur);
+});
+document.addEventListener('keydown', (e) => {
+  if (!dj2.videoId || e.metaKey || e.ctrlKey || e.altKey) return;
+  const t = e.target;
+  if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable || (t.tagName === 'INPUT' && !/^(range|checkbox|radio|button|submit|reset|file|color|image)$/i.test(t.type)))) return;
+  const i = DJ2_KEYS.indexOf(e.code);
+  if (i < 0 && e.code !== DJ2_RESTART) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (e.repeat) return;
+  if (i < 0) dj2Seek(0); else dj2Press(i + 1, e.shiftKey);
 }, true);
 
 function kbSeekBy(delta){
