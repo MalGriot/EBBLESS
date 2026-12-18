@@ -1816,7 +1816,7 @@ body:has(#musicMap:not([hidden])):has(#mini-bar:not([hidden])) .mm-foot{padding-
 .import-stage:has(.search-results) .search-results{flex:1 1 auto;min-height:0;max-height:none}
 .import-stage:has(.search-results) .step{padding:0 30px}
 #import-overlay:has(.pick-x) .close{display:none}
-/* the link list the Video tab opens: liquid art, very faint behind the page colour */
+/* the shared link screen (search bar results and the Video / Refresh link list): liquid art, very faint behind the page colour, X inside the window */
 #import-overlay:has(.pick-x){background:linear-gradient(color-mix(in srgb,var(--bg) 93%,transparent),color-mix(in srgb,var(--bg) 93%,transparent)),url(brand/assets/liquid/liquid-2.jpg) center/cover,var(--bg)}
 .pick-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:0;background:none;color:var(--faint);display:flex;align-items:center;justify-content:center;z-index:2}
 .pick-x svg{width:18px;height:18px}
@@ -4023,14 +4023,15 @@ body.split-desktop .install-banner{padding-left:24px;padding-right:12px}
   /* Search/relink/import window: only the middle (player) pane, between
      the library and queue panes, like Settings; topbar and side panes stay. */
   body.split-desktop #import-overlay{position:relative;inset:auto;grid-column:2;grid-row:2;min-height:0;z-index:5}
-  /* Geethub #474: the relink picker's link choices form a grid on desktop
-     instead of a scrolling list (mobile keeps the list). */
-  body.split-desktop .import-stage:has(#relinkCandidates){max-width:min(760px,100%);max-height:100%;overflow-y:auto}
-  body.split-desktop #relinkCandidates{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;max-height:none;overflow:visible}
-  body.split-desktop #relinkCandidates .search-pick{margin-bottom:0;flex-direction:column;align-items:stretch;gap:8px}
-  body.split-desktop #relinkCandidates .search-pick img,
-  body.split-desktop #relinkCandidates .search-pick.is-video img{width:100%;height:auto;aspect-ratio:16/9}
-  body.split-desktop #relinkCandidates .search-pick:not(.is-video) img{aspect-ratio:1/1}
+  /* Geethub #474, #921, #922: one link screen for both entry points (Video / Refresh link
+     and the search bar results): on desktop the choices form a grid instead of a scrolling
+     list (mobile keeps the list). Both lists carry .link-grid. */
+  body.split-desktop .import-stage:has(.link-grid){max-width:min(760px,100%);max-height:100%;overflow-y:auto}
+  body.split-desktop .link-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;max-height:none;overflow:visible}
+  body.split-desktop .link-grid .search-pick{margin-bottom:0;flex-direction:column;align-items:stretch;gap:8px}
+  body.split-desktop .link-grid .search-pick img,
+  body.split-desktop .link-grid .search-pick.is-video img{width:100%;height:auto;aspect-ratio:16/9}
+  body.split-desktop .link-grid .search-pick:not(.is-video) img{aspect-ratio:1/1}
   /* issue #135/#198: the library playlist panel opens over the library pane
      (column 1), not over the queue. It shares that grid cell with
      #view-library (higher z-index), so it's exactly the pane's size and its
@@ -21001,8 +21002,9 @@ function stageRelinkCandidates(candidates, plId, trackIdx, t, forVideo){
     return searchPickRowHtml(i, image, c.title || '(untitled)', subHtml, (source === 'youtube' ? 'is-video' : '') + (isCurrent ? ' is-current' : ''));
   }).join('');
   importStage.innerHTML =
+    '<button type="button" class="pick-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.4 5L5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z"/></svg></button>' +
     '<div class="step">' + (forVideo ? 'Pick a video for &ldquo;' : 'Pick a new link for &ldquo;') + escapeHtml(label) + '&rdquo;</div>' +
-    '<div class="search-results" id="relinkCandidates">' + rows + '</div>' +
+    '<div class="search-results link-grid" id="relinkCandidates">' + rows + '</div>' +
     albumChkHtml +
     '<button class="btn-ghost" id="relinkBackBtn" style="width:100%">Cancel</button>';
   relinkDragCtx = { list, t };
@@ -23201,7 +23203,7 @@ function stageSearchResults(results, query, seq){
   importStage.innerHTML =
     '<button type="button" class="pick-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.4 5L5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z"/></svg></button>' +
     '<div class="step"' + seqAttr + '>Results for &ldquo;' + escapeHtml(query) + '&rdquo;</div>' + tabsHtml +
-    '<div class="search-results" id="searchResultsList">' + (rows || '<div class="msg" style="color:var(--faint-2);font-size:13px;padding:14px 4px">Nothing found here. Try another tab.</div>') + '</div>' +
+    '<div class="search-results link-grid" id="searchResultsList">' + (rows || '<div class="msg" style="color:var(--faint-2);font-size:13px;padding:14px 4px">Nothing found here. Try another tab.</div>') + '</div>' +
     '<button class="btn-ghost" id="searchBackBtn" style="width:100%">Cancel</button>';
   searchDragList = shownList;
   importStage.querySelectorAll('.src-tab').forEach(b => b.addEventListener('click', async () => {
@@ -28044,6 +28046,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 601, date: '2026-12-19', items: [
+    'Video and search results now share one link screen: the same faint art behind it, the close X inside the window, and on a computer the same grid of songs instead of a single column.',
+  ] },
   { version: 600, date: '2026-12-18', items: [
     'Home: a row of one-tap buttons sits near the top, under the search box: Radio, Genre, Region, Vibe, Music map and Add songs.',
     'Settings: Eco mode now has its own switch in Settings > Advanced, next to Motion. It is the same switch as on the start screen.',
