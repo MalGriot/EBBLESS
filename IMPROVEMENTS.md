@@ -13358,7 +13358,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #904 on 2026-12-16. Related to #918.
 
 ### search-link-screen-922: Search bar link screen: one row only, should look like the Video screen in the player (Geethub #922)
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** #922: The link screen opened from the search bar shows only one row. It should have a similar layout to the screen you get when you click Video in the player.
 - **Touches:** index.html
@@ -13366,7 +13366,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #922 on 2026-12-17. Same screens as #916 and #921. Issue is thin; confirm which link page.
 
 ### video-link-screen-921: Clicking Video brings up a link screen: match the search-bar link page background, and the X sits behind the container (Geethub #921)
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** #921: The link screen from clicking Video in the player should have a similar background to the link page used from the search bar, and its close X is hidden behind the container.
 - **Touches:** index.html
@@ -13486,7 +13486,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #923 on 2026-12-18. Bug. Related to the library title hover/hold expand (release 598).
 
 ### dj-mode-on-indicator-924: DJ mode: clear, accessible button showing it is on (Geethub #924)
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** #924: DJ mode should be a button somewhere accessible and clear that shows it is turned on.
 - **Touches:** index.html
@@ -13494,7 +13494,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #924 on 2026-12-18. Owner detail: maybe an option in Settings > Customize to show it or not.
 
 ### dj-loop-between-markers-925: DJ mode: loop between markers easily (Geethub #925)
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** #925: Make it easy to loop between markers in DJ mode.
 - **Touches:** index.html
@@ -13534,7 +13534,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #929 on 2026-12-18. Issue has no extra detail. Big, needs a recognition service decision.
 
 ### dj-marks-indicator-930: Subtle indicator that a song has DJ marks when DJ mode is off (Geethub #930)
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** #930: A small, very subtle indicator that a song has DJ marks even with DJ mode off.
 - **Touches:** index.html
@@ -13542,7 +13542,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #930 on 2026-12-18. Issue has no extra detail.
 
 ### dj-two-track-mode-931: DJ mode: play two tracks at once with markers (Geethub #931)
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** #931: DJ mode where you play 2 tracks with markers at the same time.
 - **Touches:** index.html
