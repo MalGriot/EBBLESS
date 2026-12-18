@@ -319,6 +319,12 @@ body{
    on hold. Paired with the global 'contextmenu' prevention below. */
 img,.track-row,.lib-card,.q-row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 input,textarea{-webkit-user-select:text;user-select:text}
+/* #927: text on the pages that open over the library (playlist, album, artist, station lists) can be selected and copied.
+   Rows, buttons, art and the drag handle stay unselectable so taps, holds and drags work as before. */
+#libpl-panel{-webkit-user-select:text;user-select:text}
+#libpl-panel :is(.queue-drag-handle,button,a,.track-row,.q-row,.lib-card,.libpl-art-box,.libpl-quick,.album-pick,.libpl-close-tab){-webkit-user-select:none;user-select:none}
+#libpl-panel :is(.queue-head h2,.lh-title,.lh-meta,.artist-info p,.artist-info dd){cursor:text}
+#browsePage :is(h1,h2,h3,h4,p,dt,dd){-webkit-user-select:text;user-select:text}
 button{font-family:inherit;background:none;border:none;color:inherit;cursor:pointer;padding:0}
 button:disabled{opacity:.4;cursor:default}
 a{color:inherit}
@@ -2906,6 +2912,7 @@ body.queue-open #bottom-nav button[data-view].is-active{color:var(--faint-2)}
 /* #721 album page: full-width cover with a curved bottom, meta + big title over it, a round Play button hanging off the curve,
    numbered rows. Only album pages (is-album); playlists, artist pages and song pages keep the old layout. */
 .libpl-hero{display:none}
+#libpl-panel.is-hero .libpl-hero :is(.lh-title,.lh-meta){pointer-events:auto;width:fit-content;max-width:100%;-webkit-user-select:text;user-select:text;cursor:text}
 /* quick actions: round buttons ringed and washed in the UI color (the three player refs all tint everything in one color), a soft static glow, the "more" button last */
 .libpl-quick{display:flex;gap:12px;padding:2px 20px 8px;align-items:center}
 .libpl-quick button{width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--accent);
@@ -20111,6 +20118,8 @@ function attachLongPress(el, onLongPress, opts){
 // can still Cut/Copy/Paste via the native menu there.
 document.addEventListener('contextmenu', (e) => {
   if (e.target.closest && e.target.closest('input,textarea,[contenteditable="true"]')) return;
+  // #927: plain text on detail pages keeps the native Copy menu (rows, buttons, art and links keep their own menus)
+  if (e.target.closest && e.target.closest('#libpl-panel, #browsePage') && !e.target.closest('.track-row,.q-row,.lib-card,button,a,img,canvas,.libpl-art-box,.queue-drag-handle,.rm-map')) return;
   e.preventDefault();
 });
 
@@ -28069,6 +28078,7 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
   { version: 602, date: '2026-12-19', items: [
+    'Playlist, album, artist and station pages: you can now select and copy their text (titles, song counts, artist bios and facts). Song rows, buttons and art still tap and drag as before.',
     'Thumbs-down: a new reason, Not a song, for podcasts, mixes or sound effects. It keeps the item out of your picks without counting against the artist or genre.',
     'Progress bar: point at it with a mouse, or touch it, and a small bubble shows the exact time you are choosing. Drag up off the bar while scrubbing to go finer: 4x, 16x, then 64x slower, and the bubble shows tenths of a second.',
   ] },

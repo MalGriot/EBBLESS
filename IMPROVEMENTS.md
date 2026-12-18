@@ -13510,12 +13510,12 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #926 on 2026-12-18. Issue has no extra detail. Built 2026-12-19 (release 602): hover or touch shows a time bubble; drag up off the bar while scrubbing for 4x/16x/64x finer scrubbing with tenths. Verified on localhost desktop with real hover and drag plus scripted touch pointer events.
 
 ### copy-text-detail-pages-927: Highlight and copy text on detail pages (Geethub #927)
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** #927: Let people highlight and copy text on artist, album, playlist, radio station and other detail pages (the pages over the library window).
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Synced from Geethub #927 on 2026-12-18. Owner detail: copy titles or any other text to paste elsewhere.
+- **Branch:** claude/awesome-feynman-615a73
+- **Notes:** Synced from Geethub #927 on 2026-12-18. Owner detail: copy titles or any other text to paste elsewhere. Built 2026-12-19 (release 602): #libpl-panel (playlist, album, artist and other detail pages) is user-select:text; rows, buttons, links, art and the drag handle stay none. The hero title and count take pointer events so they can be selected. The global contextmenu block lets plain text on those pages (and #browsePage headings and paragraphs, which covers the radio page text) keep the native Copy menu. Song titles inside rows are not selectable: rows are natively draggable and long-press, so selecting there would fight those gestures. Verified on localhost desktop: double-click selects hero title, row tap still plays.
 
 ### song-lyrics-add-928: Add lyrics to a song in the app (Geethub #928)
 - **Status:** ready
