@@ -13398,12 +13398,12 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. Reported 2026-12-18. Hidden/eco means stopped (GPU budget).
 
 ### hold-home-to-splash: Holding the home button returns you to the splash
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** Holding the home button should return to the splash screen.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Added 2026-12-18 by the owner. 
+- **Branch:** `claude/gifted-wilbur-6d22ec` (v600, not merged, not deployed)
+- **Notes:** Added 2026-12-18 by the owner. Built 2026-12-18. Holding either Home button (footer, top bar) calls returnToSplash. attachLongPress got an opts.mouse mode so a held mouse button works on desktop too (touch behaviour unchanged). This REPLACES the #703/#905 hold-Home-for-voice-search; the search bar mic still does it. Checked: desktop mouse hold and phone touch hold bring the splash back; a tap still goes Home. Mouse hold was simulated with dispatched events, not a physical hold.
 
 ### eco-mode-in-settings: Eco mode should be in settings
 - **Status:** review
@@ -13414,20 +13414,20 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. 
 
 ### explore-library-tab-on-player: Explore/library tab visible on the main player view
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** The explore/library tab should stay visible even in main player mode.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Added 2026-12-18 by the owner. 
+- **Branch:** `claude/gifted-wilbur-6d22ec` (v600, not merged, not deployed)
+- **Notes:** Added 2026-12-18 by the owner. Built 2026-12-18. Two things on desktop split layout: the top-bar Library button now stays visible on the player (tap returns the left window to the library list), and the Explore/Library switch (#libAppxBar) now shows on the player too, not just Home. On the player the library stays showing until Explore is picked; the choice is the shared ebbless.libAppx setting. Checked at 1440. Not checked: phones (their bottom nav already shows Library). Another lane (library layout) works near libAppx, so expect a merge look-over.
 
 ### hold-discovery-loads-links: Holding Discovery loads links immediately
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** Holding the Discovery button should load links right away.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Added 2026-12-18 by the owner. Related to #915 (Discover instant queue).
+- **Branch:** `claude/gifted-wilbur-6d22ec` (v600, not merged, not deployed)
+- **Notes:** Added 2026-12-18 by the owner. Related to #915 (Discover instant queue). Built 2026-12-18. Interpreted 'loads links' as loading the similar songs now. Holding Discover (queue panel) turns it on if off and calls extendQueueWithDiscover at once (skipping the lookahead/retry wait); a tap still toggles. With nothing queued it starts the library Discover radio, as #915 does. Checked: the /similar request fires on hold, the toast shows, the following click does not toggle it off. Not checked: songs landing in the queue (worker returned nothing usable in the pane), touch hold on the Discover button. Confirm 'links' means this.
 
 ### library-sort-glow-over-dropdown: Library: sort-by dropdown shows playlist thumb bevel glow on top
 - **Status:** review
@@ -13454,20 +13454,20 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. 
 
 ### playback-speed-inline-with-play: Playback speed button inline with the play buttons
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** Put the playback speed button in line with the play buttons.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Added 2026-12-18 by the owner. Overlaps player-controls-container.
+- **Branch:** `claude/gifted-wilbur-6d22ec` (v600, not merged, not deployed)
+- **Notes:** Added 2026-12-18 by the owner. Overlaps player-controls-container. Built 2026-12-18 with player-controls-container. Speed button moved into the pill and no longer needs the Advanced 'Player buttons' setting (advSpeed no longer gated). A real tap cycles 1x to 1.25x and shows the toast.
 
 ### player-controls-container: Main player play buttons in a container, big play in the center
-- **Status:** ready
+- **Status:** review
 - **Priority:** medium
 - **Description:** Main player play buttons go in a container like the art style buttons, but bigger, with the big play button in the center and the other buttons on either side: three dots, heart, playback speed, DJ mode, etc.
 - **Touches:** index.html
-- **Branch:** (none yet)
-- **Notes:** Added 2026-12-18 by the owner. Overlaps playback-speed-inline-with-play; do together.
+- **Branch:** `claude/gifted-wilbur-6d22ec` (v600, not merged, not deployed)
+- **Notes:** Added 2026-12-18 by the owner. Overlaps playback-speed-inline-with-play; do together. Built 2026-12-18 (release 600): .controls-row is now a pill (solid panel-2 fill, no blur). Left to right: heart, speed, shuffle, prev, BIG play, next, repeat, DJ, more. Heart and more now sit in the pill on desktop too (they were on the art corner); the decline thumb stays on the art. Art size reserve on phones grew 16px for the taller pill. Checked on localhost (SW and caches cleared) at 1440 and 375: fits, no overflow, clears the bottom nav, no new console warnings. Not checked: record/cassette art styles, podcast mode (+/-15s buttons make 11 buttons in the pill), the hover cymatics/fLUX controls over a playing visualizer, real phone.
 
 ### library-sort-below-recents: Library: sort by below the recents row, filter tabs on one line above
 - **Status:** review
