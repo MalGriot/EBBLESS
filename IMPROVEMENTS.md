@@ -13398,7 +13398,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. Reported 2026-12-18. Hidden/eco means stopped (GPU budget).
 
 ### hold-home-to-splash: Holding the home button returns you to the splash
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** Holding the home button should return to the splash screen.
 - **Touches:** index.html
@@ -13406,7 +13406,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. 
 
 ### eco-mode-in-settings: Eco mode should be in settings
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** Move or add the eco mode toggle in Settings.
 - **Touches:** index.html
@@ -13414,7 +13414,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. 
 
 ### explore-library-tab-on-player: Explore/library tab visible on the main player view
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** The explore/library tab should stay visible even in main player mode.
 - **Touches:** index.html
@@ -13422,7 +13422,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. 
 
 ### hold-discovery-loads-links: Holding Discovery loads links immediately
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** Holding the Discovery button should load links right away.
 - **Touches:** index.html
@@ -13430,7 +13430,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. Related to #915 (Discover instant queue).
 
 ### library-sort-glow-over-dropdown: Library: sort-by dropdown shows playlist thumb bevel glow on top
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** In the library, the bevel glow of the playlist thumbs beneath the Sort by dropdown draws on top of the dropdown.
 - **Touches:** index.html
@@ -13438,7 +13438,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. Likely a stacking order (z-index) issue.
 
 ### library-search-next-to-plus: Library: search button next to the plus sign
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** Move the search library button so it sits next to the plus sign.
 - **Touches:** index.html
@@ -13446,7 +13446,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. Overlaps library-sort-below-recents; same area.
 
 ### tooltip-1s-app-style: Hover tooltips: show at 1 second and match the app design
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** The hover alt text explaining a button should pop up after 1 second and match the app design.
 - **Touches:** index.html
@@ -13454,7 +13454,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. 
 
 ### playback-speed-inline-with-play: Playback speed button inline with the play buttons
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** Put the playback speed button in line with the play buttons.
 - **Touches:** index.html
@@ -13462,7 +13462,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. Overlaps player-controls-container.
 
 ### player-controls-container: Main player play buttons in a container, big play in the center
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** Main player play buttons go in a container like the art style buttons, but bigger, with the big play button in the center and the other buttons on either side: three dots, heart, playback speed, DJ mode, etc.
 - **Touches:** index.html
@@ -13470,7 +13470,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. Overlaps playback-speed-inline-with-play; do together.
 
 ### library-sort-below-recents: Library: sort by below the recents row, filter tabs on one line above
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** In the library, move the Sort by button below the recents row. This frees room for the filter tabs to sit on one line above recents.
 - **Touches:** index.html
@@ -13478,7 +13478,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 by the owner. Overlaps library-search-next-to-plus and library-sort-glow-over-dropdown; same area.
 
 ### song-page-title-cutoff-923: Song page: the title never gets cut off with dots (Geethub #923)
-- **Status:** draft
+- **Status:** ready
 - **Priority:** medium
 - **Description:** #923: Song page title is cut off by ...; this should never happen.
 - **Touches:** index.html
