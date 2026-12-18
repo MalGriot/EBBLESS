@@ -13160,9 +13160,9 @@ Add entries in this shape:
 - **Status:** review
 - **Priority:** medium
 - **Description:** #892: audit existing docs and the content engine, reconcile with the new positioning in the issue, and keep one messaging source of truth. Long brief is in the issue; read it there.
-- **Touches:** content engine
-- **Branch:** `agent/brand-autopost` (worktree ../ebbless-worktrees/brand-autopost), not merged
-- **Notes:** Synced from Geethub #892 on 2026-11-30. Built: `docs/BRAND-MESSAGING.md`, one doc, every line tagged repo, owner or question, with a never-claim list, conflict table against the older docs, and 8 questions for the owner. Not built: INVESTOR_POSITIONING (needs facts we cannot source), wiring into the content engine (section 10 of the doc lists the steps; separate lane in EBBLESS-CONTENT), editing brand/BRAND.md or the welcome page. No app code changed, so no cache bump.
+- **Touches:** welcome/index.html, welcome/download.js, docs, content engine
+- **Branch:** `claude/nifty-robinson-81e365` (owner answers applied 2026-12-18), not merged
+- **Notes:** Built: `docs/BRAND-MESSAGING.md` (owner answers in section 11, bio options in 13, Facebook voice split in 14) and `docs/PRIVACY-AUDIT-2026-12.md`. Applied: new hero plus the honest-limit line and the replaced "Everything in the player is open" line on the welcome page; install labels ("Install the app (sideload)", "Download for Mac / Windows", one "How to install" fold-out) in welcome/index.html and welcome/download.js. welcome/ is not in the sw.js shell cache, so no cache bump. PARKED: business narrative (needs real facts), "consented taste signals" copy (until the owner decides the audit's open items and privacy.html is updated), privacy.html edits (proposed in the audit, not applied), wiring into the content engine (separate lane in EBBLESS-CONTENT), brand/BRAND.md cleanup. Owner picks the "about MAL GRIOT" line from section 13. Tier rule: feature outside a plan tier stays hidden until `upgrade-funnel-tier-gated-features` exists.
 
 ### unified-search-891: Unified search: one artist search shows official discography, SoundCloud uploads and YouTube live sessions in separate tabs (Geethub #891)
 - **Status:** merged
@@ -13540,3 +13540,11 @@ Add entries in this shape:
 - **Touches:** index.html
 - **Branch:** (none yet)
 - **Notes:** Synced from Geethub #931 on 2026-12-18. Owner detail: use poiuytrewq as the second track's marker keys. Related to older #244.
+
+### upgrade-funnel-tier-gated-features: Upgrade funnel: offer the upgrade when someone tries a feature outside their plan tier
+- **Status:** draft
+- **Priority:** medium
+- **Description:** Owner rule (2026-12-18, from brand-messaging-892): features outside a user's plan tier stay hidden until an upgrade funnel exists. The funnel: when a user reaches for a feature their tier does not include, show a short, plain prompt that names the feature, the plan that has it (discover, flowwww, deeeep, horizonnn from `PLAN_NAMES`) and one tap to upgrade or dismiss, with no nagging or repeat within a session. Once it exists, tier-gated features can be shown (not hidden) and copy can name them. Server-side entitlement stays the source of truth (`/entitlement`).
+- **Touches:** index.html, worker
+- **Branch:** (none yet)
+- **Notes:** Draft only, not built. Needs: list of gated features per tier, the upgrade path (Patreon today), copy that follows docs/BRAND-MESSAGING.md (never "everything is open", never promise unshipped perks).

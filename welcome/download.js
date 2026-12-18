@@ -28,11 +28,11 @@
     });
   }
 
-  if (os === 'android') return set(APK, 'Download the Android app');
+  if (os === 'android') return set(APK, 'Install the app (sideload)');
   if (os === 'windows') {
     // #565: use the newest release that has a Windows installer; until one is published, keep "coming soon"
     var winNote = '<strong>Windows may warn you the first time (the app is not code-signed yet):</strong> click <em>More info</em>, then <em>Run anyway</em>.';
-    set('https://github.com/' + REPO + '/releases', 'Windows app: coming soon');
+    set('https://github.com/' + REPO + '/releases', 'Download for Windows: coming soon');
     fetch('https://api.github.com/repos/' + REPO + '/releases?per_page=10').then(function (r) { return r.json(); }).then(function (rels) {
       var exe;
       rels.some(function (r) {
@@ -40,7 +40,7 @@
         exe = r.assets.filter(function (a) { return /\.exe$/.test(a.name); })[0];
         return !!exe;
       });
-      if (exe) set(exe.browser_download_url, 'Download EBBLESS for Windows', winNote);
+      if (exe) set(exe.browser_download_url, 'Download for Windows', winNote);
     }).catch(function () {});
     return;
   }
@@ -67,6 +67,6 @@
     if (!pick) return;
     var other = pick === arm ? intel : arm;
     var extra = other ? ' <a href="' + other.browser_download_url + '">' + (other === intel ? 'Intel Mac?' : 'Apple Silicon Mac?') + '</a>' : '';
-    set(pick.browser_download_url, 'Download EBBLESS for Mac', note + extra);
+    set(pick.browser_download_url, 'Download for Mac', note + extra);
   }).catch(function () {});
 })();
