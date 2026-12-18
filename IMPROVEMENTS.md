@@ -13468,3 +13468,75 @@ Add entries in this shape:
 - **Touches:** index.html
 - **Branch:** (none yet)
 - **Notes:** Added 2026-12-18 by the owner. Overlaps library-search-next-to-plus and library-sort-glow-over-dropdown; same area.
+
+### song-page-title-cutoff-923: Song page: the title never gets cut off with dots (Geethub #923)
+- **Status:** draft
+- **Priority:** medium
+- **Description:** #923: Song page title is cut off by ...; this should never happen.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #923 on 2026-12-18. Bug. Related to the library title hover/hold expand (release 598).
+
+### dj-mode-on-indicator-924: DJ mode: clear, accessible button showing it is on (Geethub #924)
+- **Status:** draft
+- **Priority:** medium
+- **Description:** #924: DJ mode should be a button somewhere accessible and clear that shows it is turned on.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #924 on 2026-12-18. Owner detail: maybe an option in Settings > Customize to show it or not.
+
+### dj-loop-between-markers-925: DJ mode: loop between markers easily (Geethub #925)
+- **Status:** draft
+- **Priority:** medium
+- **Description:** #925: Make it easy to loop between markers in DJ mode.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #925 on 2026-12-18. Issue has no extra detail.
+
+### progress-bar-zoom-926: Progress bar zoom with exact time at the cursor (Geethub #926)
+- **Status:** draft
+- **Priority:** medium
+- **Description:** #926: Zoom in on the progress bar and see the exact time the cursor is selecting.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #926 on 2026-12-18. Issue has no extra detail.
+
+### copy-text-detail-pages-927: Highlight and copy text on detail pages (Geethub #927)
+- **Status:** draft
+- **Priority:** medium
+- **Description:** #927: Let people highlight and copy text on artist, album, playlist, radio station and other detail pages (the pages over the library window).
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #927 on 2026-12-18. Owner detail: copy titles or any other text to paste elsewhere.
+
+### song-lyrics-add-928: Add lyrics to a song in the app (Geethub #928)
+- **Status:** draft
+- **Priority:** medium
+- **Description:** #928: A text box on the song page to add and save lyrics.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #928 on 2026-12-18. Owner detail: also add timestamps conveniently so they can sync at least a little in the lyrics view.
+
+### shazam-from-links-929: Identify the song in a video or reel from a link (Geethub #929)
+- **Status:** draft
+- **Priority:** medium
+- **Description:** #929: Shazam-style: find the song playing in a video from a link, and the audio of reels (the use audio button on IG and YT).
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #929 on 2026-12-18. Issue has no extra detail. Big, needs a recognition service decision.
+
+### dj-marks-indicator-930: Subtle indicator that a song has DJ marks when DJ mode is off (Geethub #930)
+- **Status:** draft
+- **Priority:** medium
+- **Description:** #930: A small, very subtle indicator that a song has DJ marks even with DJ mode off.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #930 on 2026-12-18. Issue has no extra detail.
+
+### dj-two-track-mode-931: DJ mode: play two tracks at once with markers (Geethub #931)
+- **Status:** draft
+- **Priority:** medium
+- **Description:** #931: DJ mode where you play 2 tracks with markers at the same time.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub #931 on 2026-12-18. Owner detail: use poiuytrewq as the second track's marker keys. Related to older #244.
