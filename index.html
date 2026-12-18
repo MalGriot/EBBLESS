@@ -10750,12 +10750,65 @@ function ebbSetEco(on){
     document.querySelectorAll('.is-marquee').forEach(el => {
       const a = el._marqueeAnim; if (!a) return;
       if (on){ if (a.playState === 'running') a.pause(); }
-      else if (el._marqueeOnScreen !== false && a.playState === 'paused') a.play();
+      else if (el._marqueeOnScreen !== false && a.playState === 'paused' && !el.closest('.lib-card')) a.play();
     });
-    mqSweep();
+    mqSweep(); ecoFullHide();
   }catch(e){}
   try{ if (window.ebbCursorRefresh) window.ebbCursorRefresh(); }catch(e){}   // the custom cursor goes back to the system one while eco is on
 }
+/* Library titles: normal mode scrolls an overflowing title only while its card is hovered (and stops on leave);
+   eco mode never scrolls, a cut-off title opens in a wrapped block above its neighbours while hovered.
+   The block is one fixed, pointer-events:none element on <body>, so it is never clipped by the card or list and
+   moves nothing around it. Nothing runs when nothing is hovered. */
+const LIB_HOVER_LINES = '.lib-card .name:not(.marquee), .lib-card .count:not(.marquee)';
+function libMarqueeHover(card, on){
+  if (!card) return;
+  card.querySelectorAll('.is-marquee').forEach(el => {   // title over the thumb and the description line
+    const a = el._marqueeAnim; if (!a) return;
+    if (on){ if (!ebbEcoOn() && a.playState === 'paused') a.play(); }
+    else { a.pause(); a.currentTime = 0; }
+  });
+  card.querySelectorAll(LIB_HOVER_LINES).forEach(el => {   // plain lines (list rows, names, counts)
+    if (on){ if (!el._mqInner && el.clientWidth && el.scrollWidth - el.clientWidth > 2 && mqVisible(el)) mqStart(el); }
+    else mqStop(el);
+  });
+}
+let ecoFullEl = null, ecoFullFor = null;
+function ecoFullHide(){ if (ecoFullEl) ecoFullEl.hidden = true; ecoFullFor = null; }
+function ecoFullShow(el){
+  const cut = el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2;
+  const txt = (el.textContent || '').trim();
+  if (!cut || !txt) return;
+  if (!ecoFullEl){
+    ecoFullEl = document.createElement('div'); ecoFullEl.id = 'ecoFullText'; ecoFullEl.setAttribute('aria-hidden', 'true');
+    ecoFullEl.style.cssText = 'position:fixed;z-index:2147483000;max-width:min(320px,90vw);padding:6px 9px;border-radius:8px;background:var(--panel,#1c1c1c);color:var(--text,#fff);border:1px solid var(--border-2,#444);white-space:normal;overflow-wrap:anywhere;pointer-events:none;line-height:1.3';
+    document.body.appendChild(ecoFullEl);
+  }
+  const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+  ecoFullEl.textContent = txt;
+  ecoFullEl.style.fontSize = cs.fontSize; ecoFullEl.style.fontWeight = cs.fontWeight;
+  ecoFullEl.hidden = false; ecoFullFor = el;
+  const w = ecoFullEl.offsetWidth, h = ecoFullEl.offsetHeight;
+  ecoFullEl.style.left = Math.max(4, Math.min(r.left - 9, innerWidth - w - 4)) + 'px';
+  ecoFullEl.style.top = Math.max(4, Math.min(r.top - 6, innerHeight - h - 4)) + 'px';
+}
+document.addEventListener('mouseover', (e) => {
+  const t = e.target; if (!t || !t.closest) return;
+  const card = t.closest('.lib-card');
+  if (card && !card.contains(e.relatedTarget)) libMarqueeHover(card, true);
+  if (ebbEcoOn()){
+    const line = t.closest(LIB_HOVER_LINES);
+    if (line && line !== ecoFullFor) ecoFullShow(line);
+    else if (!line) ecoFullHide();
+  }
+}, true);
+document.addEventListener('mouseout', (e) => {
+  const t = e.target; if (!t || !t.closest) return;
+  const card = t.closest('.lib-card');
+  if (card && !card.contains(e.relatedTarget)) libMarqueeHover(card, false);
+  if (ecoFullFor && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(LIB_HOVER_LINES))) ecoFullHide();
+}, true);
+window.addEventListener('scroll', ecoFullHide, true);
 document.addEventListener('playing', (e) => {
   if (ebbEcoOn() && e.target && e.target.matches && e.target.matches(ECO_VIDEOS)) { try{ e.target.pause(); }catch(err){} }
 }, true);
@@ -27880,6 +27933,7 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 const WHATS_NEW = [
   { version: 598, date: '2026-12-18', items: [
     'Eco mode now stops everything on the main page: the Currents, Swirl and On/Off Air thumbnail clips stay still, and the droplet cursor goes back to the normal one. Turn eco off and they pick up again.',
+    'Library: a title that is too long to fit now scrolls only while your mouse is on its card, and stops when you move away. In eco mode nothing scrolls: hover a cut-off title and it opens in full, wrapped, above its neighbours.',
   ] },
   { version: 597, date: '2026-12-17', items: [
     'Link choices: on a computer, drag a link from the matching-links window or the Add songs results onto the queue to add that song with that link. Dropping on your library still works as before.',
@@ -40034,7 +40088,7 @@ function marqueeObserve(el){
 }
 function marqueeReducedMotion(){
   // Settings > Motion: Reduced too (light mode turns it on for 2 GB phones), not only the phone's own setting
-  return document.documentElement.classList.contains('reduce-motion') || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  return document.documentElement.classList.contains('reduce-motion') || document.documentElement.classList.contains('ebb-eco') || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
 function setMarqueeText(el, text){
   // el's own document/window, not the globals: the PiP mini player's title
@@ -40113,6 +40167,7 @@ function marqueeFlush(win){
       { transform: 'translateX(0)', offset: pause / totalDur },
       { transform: 'translateX(-' + dist + 'px)', offset: 1 }
     ], { duration: totalDur * 1000, iterations: Infinity, easing: 'linear' });
+    if (it.el.closest('.lib-card')) it.el._marqueeAnim.pause();   // library titles scroll only while hovered (libMarqueeHover)
     marqueeVisibilityObserve(it.el, win);
   });
 }
@@ -40138,7 +40193,7 @@ function marqueeVisibilityObserve(el, win){
       const on = e.isIntersecting && (lib || e.isVisible !== false);
       e.target._marqueeOnScreen = on;
       if (!a) return;
-      if (on){ if (a.playState === 'paused' && !ebbEcoOn()) a.play(); }
+      if (on){ if (a.playState === 'paused' && !lib && !ebbEcoOn()) a.play(); }
       else if (a.playState === 'running') a.pause();
     }), lib ? { rootMargin: '64px' } : { rootMargin: '64px', trackVisibility: true, delay: 200 });
   }
@@ -40227,11 +40282,11 @@ function mqSweep(){
   if (marqueeReducedMotion()){ if (mqRunning.size) Array.from(mqRunning).forEach(mqStop); return; }
   mqRunning.forEach(el => {
     if (!el.isConnected || !el._mqInner || el._mqInner.parentNode !== el || !mqVisible(el)){ mqStop(el); return; }
-    if (el._mqKey !== mqKey(el)){ mqStop(el); mqStart(el); }
+    if (el._mqKey !== mqKey(el)){ mqStop(el); if (!el.closest('.lib-card') || el.closest('.lib-card:hover')) mqStart(el); }
   });
   const todo = [];
   document.querySelectorAll(MQ_SEL).forEach(el => {
-    if (!el._mqInner && el.clientWidth && el.scrollWidth - el.clientWidth > 2 && mqVisible(el)) todo.push(el);
+    if (!el._mqInner && !el.closest('.lib-card') && el.clientWidth && el.scrollWidth - el.clientWidth > 2 && mqVisible(el)) todo.push(el);   // library lines scroll on hover only
   });
   todo.forEach(mqStart);
 }
