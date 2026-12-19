@@ -2645,20 +2645,23 @@ body.dj-btn-off:not(.dj-on) #playerDjBtn{display:none}
 #playerDjLoopBtn{display:none}
 body.dj-on #playerDjLoopBtn{display:flex}
 .player-dj-btn.has-marks:not(.is-active)::after{content:'';position:absolute;top:5px;right:5px;width:4px;height:4px;border-radius:50%;background:var(--player-accent);opacity:.7}
-.dj2[hidden]{display:none}
-body.dj2-on .artwork-wrap{width:min(420px,72vw,22vh)}   /* room for the deck 2 strip so the main controls stay on screen */
-.dj2{margin:20px 0 0;padding:4px 10px 5px;border:1px solid var(--faint,rgba(255,255,255,.18));border-radius:10px;display:flex;flex-direction:column;gap:3px;font-size:11px}
-.dj2-row{display:flex;align-items:center;gap:8px;min-width:0}
-.dj2-badge{flex:none;width:18px;height:18px;border-radius:50%;background:var(--player-accent,var(--accent));color:var(--on-accent,#151107);font-weight:700;text-align:center;line-height:18px}
-.dj2-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dj2-btn{flex:none;border:0;border-radius:12px;padding:3px 9px;background:rgba(127,127,127,.22);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.dj-decks[hidden],.dj-deck[hidden]{display:none}
+body.dj2-on .artwork-wrap,body.dj2-on #trackMeta{display:none}   /* the deck rows carry the titles */   /* hidden = stopped: its animations and visuals rest while the two decks show */
+.dj-decks{display:flex;flex-direction:column;gap:8px;width:min(480px,94vw);flex-shrink:0}
+.dj-deck{display:flex;gap:10px;align-items:stretch;height:min(168px,17dvh);min-height:88px}
+.dj-deck-art{position:relative;flex:none;aspect-ratio:1;height:100%;border-radius:var(--r-lg,14px);overflow:hidden;background:var(--panel-2);box-shadow:0 10px 24px -10px rgba(0,0,0,.6)}
+.dj-deck-art img{width:100%;height:100%;object-fit:cover;display:block}
+.dj-deck-badge{position:absolute;left:6px;top:6px;width:20px;height:20px;border-radius:50%;background:var(--player-accent,var(--accent));color:var(--on-accent,#151107);font:700 11px/20px inherit;font-family:inherit;text-align:center}
+.dj-deck-ctl{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:2px 0;font-size:11px}
+.dj-deck-title{font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dj-deck-bar{display:flex;justify-content:space-between;opacity:.8}
+.dj-deck-btns{display:flex;align-items:center;gap:6px;min-width:0}
+.dj-deck-btns input{flex:1;min-width:0}
+.dj2-btn{flex:none;border:0;border-radius:12px;padding:4px 10px;background:rgba(127,127,127,.22);color:inherit;font:inherit;font-weight:700;cursor:pointer}
 .dj2-btn.is-active{background:var(--player-accent,var(--accent));color:var(--on-accent,#151107)}
-.dj2-track{position:relative;height:14px;display:flex;align-items:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
-.dj2-track .rail{position:relative;flex:1;height:4px;border-radius:2px;background:rgba(127,127,127,.3);overflow:hidden}
-.dj2-track .fill{position:absolute;inset:0;background:var(--player-accent,var(--accent));transform-origin:left;transform:scaleX(0)}
-.dj2-mix{gap:12px}
-.dj2-mix label{display:flex;flex:1;align-items:center;gap:6px;min-width:0}
-.dj2-mix input{flex:1;min-width:0}
+.dj-track{position:relative;height:14px;margin-top:16px;display:flex;align-items:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.dj-track .rail{position:relative;flex:1;height:4px;border-radius:2px;background:rgba(127,127,127,.3);overflow:hidden}
+.dj-track .fill{position:absolute;inset:0;background:var(--player-accent,var(--accent));transform-origin:left;transform:scaleX(0)}
 #dj2Host{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 .dj-tick{position:absolute;top:-3px;width:2px;height:4px;margin:0 0 0 -1px;background:var(--faint);opacity:.45;border-radius:1px;pointer-events:none}
 .dj-loop-region{position:absolute;top:50%;height:5px;margin-top:-2px;background:var(--player-accent);opacity:.35;border-radius:2px;pointer-events:none}
@@ -5958,6 +5961,27 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
             <svg viewBox="0 0 24 24" fill="currentColor" id="castIco"></svg>
           </button>
         </div>
+        <!-- #931: two-track DJ mode. While deck 2 holds a song this replaces the art space: deck 1 (the main song) top, deck 2 below, each with its own controls. The master controls below are untouched. -->
+        <div class="dj-decks" id="djDecks" hidden>
+          <div class="dj-deck" id="dj1Deck">
+            <div class="dj-deck-art"><img id="dj1Art" alt=""><span class="dj-deck-badge">1</span></div>
+            <div class="dj-deck-ctl">
+              <div class="dj-deck-title" id="dj1Title"></div>
+              <div class="dj-deck-bar"><span class="t tnum" id="dj1Time"></span></div>
+              <div class="dj-track" id="dj1Track"><div class="rail"><div class="fill" id="dj1Fill"></div></div></div>
+              <div class="dj-deck-btns"><input type="range" id="dj2Main" min="0" max="100" value="100" aria-label="Deck 1 volume" title="Deck 1 volume"></div>
+            </div>
+          </div>
+          <div class="dj-deck" id="dj2Panel" hidden>
+            <div class="dj-deck-art"><img id="dj2Art" alt=""><span class="dj-deck-badge">2</span></div>
+            <div class="dj-deck-ctl">
+              <div class="dj-deck-title" id="dj2Title"></div>
+              <div class="dj-deck-bar"><span class="t tnum" id="dj2Time"></span></div>
+              <div class="dj-track" id="dj2Track"><div class="rail"><div class="fill" id="dj2Fill"></div></div></div>
+              <div class="dj-deck-btns"><button type="button" class="dj2-btn" id="dj2Play">Play</button><button type="button" class="dj2-btn" id="dj2Eject" title="Remove deck 2" aria-label="Remove deck 2">Eject</button><input type="range" id="dj2Vol" min="0" max="100" value="100" aria-label="Deck 2 volume" title="Deck 2 volume"></div>
+            </div>
+          </div>
+        </div>
         <div class="track-meta is-empty" id="trackMeta">
           <div class="title-row">
             <button class="report-match-btn" id="reportMatchBtn" title="This isn't the right song" aria-label="This isn't the right song">
@@ -6000,13 +6024,6 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
             <span class="live-tag" aria-hidden="true">Live radio</span>
             <div class="seek-track" id="seekTrack"><div class="rail"><div class="fill" id="seekFill"></div></div><div class="knob" id="seekKnob"></div></div>
             <span class="t tnum" id="timeDur">0:00</span>
-          </div>
-          <!-- #931: deck 2 (two-track DJ mode), shown only while it holds a song -->
-          <div class="dj2" id="dj2Panel" hidden>
-            <div class="dj2-row"><span class="dj2-badge">2</span><span class="dj2-title" id="dj2Title"></span><span class="t tnum" id="dj2Time"></span>
-              <button type="button" class="dj2-btn" id="dj2Play">Play</button><button type="button" class="dj2-btn" id="dj2Eject" title="Remove deck 2" aria-label="Remove deck 2">Eject</button></div>
-            <div class="dj2-track" id="dj2Track"><div class="rail"><div class="fill" id="dj2Fill"></div></div></div>
-            <div class="dj2-row dj2-mix"><label>Deck 1 <input type="range" id="dj2Main" min="0" max="100" value="100" aria-label="Deck 1 volume"></label><label>Deck 2 <input type="range" id="dj2Vol" min="0" max="100" value="100" aria-label="Deck 2 volume"></label></div>
           </div>
           <div class="controls-row">
             <button class="player-like-btn player-speed-btn" id="playerSpeedBtn" title="Playback speed" aria-label="Playback speed: 1x">1x</button>
@@ -28215,6 +28232,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 603, date: '2026-12-19', items: [
+    'DJ mode, two songs: with deck 2 loaded, the art space shows both songs at once, deck 1 on top and deck 2 below it. Each deck has its own position bar with markers, volume, and for deck 2 play and eject, right beside its art. Nothing is cut off at the bottom any more, and the main controls stay where they were.',
+  ] },
   { version: 602, date: '2026-12-19', items: [
     'The footer player now has a volume slider and a mute button on a computer. On a phone the volume buttons do the job, so it stays out of the way.',
     'The footer player: the song title and artist reach closer to the edges, and a long one slides across.',
@@ -42176,33 +42196,47 @@ const DJ2_KEYS = ['KeyP', 'KeyO', 'KeyI', 'KeyU', 'KeyY', 'KeyT', 'KeyR', 'KeyE'
 function dj2Busy(){ return !!dj2.videoId; }   // the main engine's SoundCloud warm-up checks this: warm plays a standby sound, which would pause deck 2
 function dj2Can(t){ return !!(t && t.videoId && !isPodcastTrack(t) && !isAudioVideoId(t.videoId) && !isLocalVideoId(t.videoId) && !isAudiusVideoId(t.videoId)); }
 function dj2List(){ const a = djStore[dj2.videoId]; const out = Array.isArray(a) ? a.slice(0, 9) : []; while (out.length < 9) out.push(null); return out; }
+function djMarks(track, list, dur, label, onJump, titlePrefix){
+  track.querySelectorAll('.dj-mark').forEach(m => m.remove());
+  if (!dur) return;
+  list.forEach((t, i) => {
+    if (typeof t !== 'number' || t < 0 || t > dur) return;
+    const m = document.createElement('button'); m.type = 'button'; m.className = 'dj-mark'; m.textContent = label(i);
+    m.style.left = Math.min(100, t / dur * 100).toFixed(2) + '%';
+    m.style.setProperty('--dj-c', djShade(i));
+    m.title = titlePrefix + ' marker ' + label(i) + ' at ' + djFmt(t) + '. Tap to jump';
+    m.setAttribute('aria-label', titlePrefix + ': jump to marker ' + label(i) + ' at ' + djFmt(t));
+    m.addEventListener('pointerdown', (e) => e.stopPropagation());
+    m.addEventListener('click', (e) => { e.stopPropagation(); onJump(t); });
+    track.appendChild(m);
+  });
+}
 function dj2Render(force){
-  const root = $('dj2Panel'); if (!root) return;
-  root.hidden = !dj2.videoId;
+  const decks = $('djDecks'), root = $('dj2Panel'); if (!decks || !root) return;
+  decks.hidden = !dj2.videoId; root.hidden = !dj2.videoId;
   if (!dj2.videoId) return;
+  // deck 2
   const list = dj2List(), dur = Math.round(dj2.dur * 10) / 10;
   const sig = dj2.videoId + '|' + dur + '|' + list.join(',');
-  const track = $('dj2Track');
-  if (force || sig !== root._sig){
-    root._sig = sig;
-    track.querySelectorAll('.dj-mark').forEach(m => m.remove());
-    if (dur) list.forEach((t, i) => {
-      if (typeof t !== 'number' || t < 0 || t > dur) return;
-      const m = document.createElement('button'); m.type = 'button'; m.className = 'dj-mark'; m.textContent = DJ2_LETTERS[i];
-      m.style.left = Math.min(100, t / dur * 100).toFixed(2) + '%';
-      m.style.setProperty('--dj-c', djShade(i));
-      m.title = 'Deck 2 marker ' + DJ2_LETTERS[i] + ' at ' + djFmt(t) + '. Tap to jump';
-      m.setAttribute('aria-label', 'Deck 2: jump to marker ' + DJ2_LETTERS[i] + ' at ' + djFmt(t));
-      m.addEventListener('pointerdown', (e) => e.stopPropagation());
-      m.addEventListener('click', (e) => { e.stopPropagation(); dj2Seek(t); });
-      track.appendChild(m);
-    });
-  }
+  if (force || sig !== root._sig){ root._sig = sig; djMarks($('dj2Track'), list, dur, i => DJ2_LETTERS[i], dj2Seek, 'Deck 2'); }
+  if (dj2.art !== dj2.videoId && dj2.track){ dj2.art = dj2.videoId; attachArtworkFallback($('dj2Art'), dj2.track); }
   $('dj2Title').textContent = dj2.title || 'Deck 2';
   $('dj2Fill').style.transform = 'scaleX(' + (dur ? Math.min(1, dj2.pos / dur) : 0).toFixed(4) + ')';
   $('dj2Time').textContent = djFmt(dj2.pos) + (dur ? ' / ' + djFmt(dur) : '');
   const pb = $('dj2Play'); pb.setAttribute('aria-label', dj2.playing ? 'Pause deck 2' : 'Play deck 2'); pb.title = pb.getAttribute('aria-label'); pb.classList.toggle('is-active', dj2.playing);
   pb.textContent = dj2.playing ? 'Pause' : 'Play';
+  dj1Render(force);
+}
+// deck 1 = the main song: its art, position and markers beside it (read from the main engine; the master controls stay in the player)
+function dj1Render(force){
+  const ad = djDeck(), t = currentTrack(), root = $('dj1Deck'); if (!root) return;
+  const key = djKey(), dur = ad && ad.player.getDuration ? Math.round((ad.player.getDuration() || 0) * 10) / 10 : 0, pos = ad && ad.player.getCurrentTime ? ad.player.getCurrentTime() || 0 : 0;
+  if (t && root._art !== key){ root._art = key; attachArtworkFallback($('dj1Art'), t); }
+  const list = djList(), sig = key + '|' + dur + '|' + list.join(',');
+  if (force || sig !== root._sig){ root._sig = sig; djMarks($('dj1Track'), list, dur, i => String(i + 1), djJump, 'Deck 1'); }
+  $('dj1Title').textContent = t ? [t.title, t.artist].filter(Boolean).join(' - ') : 'Deck 1';
+  $('dj1Fill').style.transform = 'scaleX(' + (dur ? Math.min(1, pos / dur) : 0).toFixed(4) + ')';
+  $('dj1Time').textContent = djFmt(pos) + (dur ? ' / ' + djFmt(dur) : '');
 }
 function dj2Eject(quiet){
   dj2.gen++;
@@ -42210,7 +42244,7 @@ function dj2Eject(quiet){
   try { if (dj2.kind === 'yt' && dj2.player){ dj2.player.stopVideo(); dj2.player.destroy(); } } catch(e){}
   try { if (dj2.widget) dj2.widget.pause(); } catch(e){}
   const host = $('dj2Host'); if (host) host.textContent = '';
-  dj2.videoId = ''; dj2.title = ''; dj2.kind = ''; dj2.player = null; dj2.widget = null; dj2.pos = 0; dj2.dur = 0; dj2.playing = false; dj2.wantPlay = false; dj2.ready = false;
+  dj2.videoId = ''; dj2.title = ''; dj2.kind = ''; dj2.player = null; dj2.widget = null; dj2.track = null; dj2.art = ''; dj2.pos = 0; dj2.dur = 0; dj2.playing = false; dj2.wantPlay = false; dj2.ready = false;
   document.body.classList.remove('dj2-on');
   dj2Render(true);
   if (!quiet) showToast('Deck 2 off');
@@ -42219,7 +42253,7 @@ function dj2Load(t){
   if (!dj2Can(t)){ showToast('Deck 2 plays SoundCloud and YouTube songs'); return; }
   if (dj2.videoId) dj2Eject(true);
   const myGen = ++dj2.gen, vid = t.videoId, isSC = isSoundCloudVideoId(vid);
-  dj2.videoId = vid; dj2.title = [t.title, t.artist].filter(Boolean).join(' - '); dj2.kind = isSC ? 'sc' : 'yt'; dj2.wantPlay = true;
+  dj2.track = t; dj2.art = ''; dj2.videoId = vid; dj2.title = [t.title, t.artist].filter(Boolean).join(' - '); dj2.kind = isSC ? 'sc' : 'yt'; dj2.wantPlay = true;
   let host = $('dj2Host');
   if (!host){ host = document.createElement('div'); host.id = 'dj2Host'; document.body.appendChild(host); }
   host.textContent = '';
@@ -42294,6 +42328,11 @@ $('dj2Main').addEventListener('input', (e) => { voiceSetAppVolume(+e.target.valu
 $('dj2Track').addEventListener('pointerdown', (e) => {
   if (e.target.closest('.dj-mark') || !dj2.dur) return;
   const r = $('dj2Track').getBoundingClientRect(); dj2Seek(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dj2.dur);
+});
+$('dj1Track').addEventListener('pointerdown', (e) => {
+  const ad = djDeck(), d = ad && ad.player.getDuration ? ad.player.getDuration() || 0 : 0;
+  if (e.target.closest('.dj-mark') || !d) return;
+  const r = $('dj1Track').getBoundingClientRect(); djJump(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * d);
 });
 document.addEventListener('keydown', (e) => {
   if (!dj2.videoId || e.metaKey || e.ctrlKey || e.altKey) return;
