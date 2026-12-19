@@ -13374,7 +13374,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #921 on 2026-12-17. Same screens as #916 and #922. Built 2026-12-19: the Video link screen now has the close X inside the window and the same faint art backdrop as search results (it carries .pick-x, which turns on the shared backdrop and hides the old X behind the container). One shared look: .link-grid on both lists.
 
 ### marquee-on-hover-920: Queue and library: marquee the title and artist on hover (Geethub #920)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #920: In the queue and library, hovering a row should scroll (marquee) a cut-off title and artist.
 - **Touches:** index.html
@@ -13382,7 +13382,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #920 on 2026-12-17. Animate only transform (GPU budget); stop on mouse leave. Library done on branch claude/clever-galileo-e96bb4 (v598): library titles/counts scroll only on card hover; eco shows the full title in a wrapped block on hover. Touch: holding a card's cut-off title/count shows the full title (replaces the card menu only when held on that text; holding elsewhere still opens the menu). Queue rows (.q-row, .q-now) still scroll constantly and still need the same hover-only treatment. Built 2026-12-19 (v602, branch claude/stoic-sanderson-59972c): queue rows (.q-row, .q-now) title and artist scroll only on real hover (shared libMarqueeHover, mqSweep skips them); eco shows the full-title block on hover; touch holds the title (queue long-press shows it instead of the menu only on that text). Checked on localhost with a mock row at desktop: idle at rest, scrolls on hover, stops on leave, eco block shows. Touch hold not exercised on a real touch device.
 
 ### thumbs-down-not-a-song-919: Thumbs-down reason: Not actually a song (Geethub #919)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #919: Add a thumbs-down reason "not actually a song" (for things like podcasts, mixes, sound effects mistaken for songs).
 - **Touches:** index.html
@@ -13502,7 +13502,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #925 on 2026-12-18. Issue has no extra detail. Built 2026-12-19 (release 601): Loop button and L key loop from the marker at or before the playhead to the next marker or song end.
 
 ### progress-bar-zoom-926: Progress bar zoom with exact time at the cursor (Geethub #926)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #926: Zoom in on the progress bar and see the exact time the cursor is selecting.
 - **Touches:** index.html
@@ -13510,7 +13510,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #926 on 2026-12-18. Issue has no extra detail. Built 2026-12-19 (release 602): hover or touch shows a time bubble; drag up off the bar while scrubbing for 4x/16x/64x finer scrubbing with tenths. Verified on localhost desktop with real hover and drag plus scripted touch pointer events.
 
 ### copy-text-detail-pages-927: Highlight and copy text on detail pages (Geethub #927)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #927: Let people highlight and copy text on artist, album, playlist, radio station and other detail pages (the pages over the library window).
 - **Touches:** index.html
@@ -13518,7 +13518,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #927 on 2026-12-18. Owner detail: copy titles or any other text to paste elsewhere. Built 2026-12-19 (release 602): #libpl-panel (playlist, album, artist and other detail pages) is user-select:text; rows, buttons, links, art and the drag handle stay none. The hero title and count take pointer events so they can be selected. The global contextmenu block lets plain text on those pages (and #browsePage headings and paragraphs, which covers the radio page text) keep the native Copy menu. Song titles inside rows are not selectable: rows are natively draggable and long-press, so selecting there would fight those gestures. Verified on localhost desktop: double-click selects hero title, row tap still plays.
 
 ### song-lyrics-add-928: Add lyrics to a song in the app (Geethub #928)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #928: A text box on the song page to add and save lyrics.
 - **Touches:** index.html
@@ -13542,7 +13542,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #930 on 2026-12-18. Issue has no extra detail. Built 2026-12-19 (release 601): dot on the DJ button plus faint ticks above the progress bar when the song has marks and DJ is off.
 
 ### dj-two-track-mode-931: DJ mode: play two tracks at once with markers (Geethub #931)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #931: DJ mode where you play 2 tracks with markers at the same time.
 - **Touches:** index.html
@@ -13558,7 +13558,7 @@ Add entries in this shape:
 - **Notes:** Draft only, not built. Needs: list of gated features per tier, the upgrade path (Patreon today), copy that follows docs/BRAND-MESSAGING.md (never "everything is open", never promise unshipped perks).
 
 ### splash-slide-up-to-enter: Splash slides up to enter, and back down on hold-Home
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** The whole splash screen is a sheet: swipe up from anywhere (or tap Go) and it slides up off the screen into the app. Holding Home slides it back down. Go stays as the tap fallback and plays the same slide. A small "swipe up" cue shows on the splash.
 - **Touches:** index.html
@@ -13566,7 +13566,7 @@ Add entries in this shape:
 - **Notes:** Added 2026-12-18 from the owner's question (slider vs whole-screen slide); whole-screen chosen over a slider handle (least clicks, works with mouse, symmetrical with hold-Home). GPU budget: translateY only, sheet follows the finger on touch, pause splash visuals once covered, no blur. Related: hold-home-to-splash (shipped 600), eco-mode splash switch. Built 2026-12-19 (release 602). Once the choice shows, #splash gets is-slide: is-hidden then slides it up (translateY only, visibility flips after the slide so the existing video pause applies, no blur); first-load fade-out paths stay a fade. Pointer drag (finger or mouse) follows the pointer, commits past 22% of the height or a quick flick by pressing Go (same path as a tap), otherwise snaps back; wheel down also enters; a static "swipe up" cue sits under Go. returnToSplash (hold-Home) parks the sheet up top then slides it down. Verified in headless Chrome at 1280 and 375: snap-back, long drag enters, Go tap slides, hold-Home returns it; drags used synthetic pointer events (no real touchscreen). Found and fixed an infinite MutationObserver loop while testing.
 
 ### song-title-artist-miniplayer-935: Miniplayer: song title and artist stretch closer to the edges and slide as a marquee (Geethub #935)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #935: In the miniplayer the song title and artist should stretch closer to the edges and slide (marquee) when too long.
 - **Touches:** index.html
@@ -13574,7 +13574,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #935 on 2026-12-19. Bug. Related to the library/queue hover marquee (#920). Marquee must animate transform only and idle when not needed. Built 2026-12-19 (v602): footer padding/gap tightened (14->10 left, 8 right, gap 12->10, meta pulled 4px closer to the buttons) so title/artist stretch to the edges; the existing marquee slides long ones (verified running at 1024 and 375 wide).
 
 ### miniplayer-volume-slider-934: Miniplayer volume slider (Geethub #934)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #934: The miniplayer should have a volume slider.
 - **Touches:** index.html
@@ -13582,7 +13582,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #934 on 2026-12-19. Issue has no extra detail. Built 2026-12-19 (v602): speaker button (mute/unmute) plus 84px slider in the footer, mouse devices at 700px+ only. Drives the app master volume (voiceVolPct, same as Voice DJ), saved in ebbless:miniVol. Touch phones: hidden, system volume buttons rule (iOS ignores setVolume anyway; the 7-second volume-zero pause would also fight a slider). Live radio is not affected (uses its own audio element). Verified slider click, mute and unmute with real clicks; not heard with real audio.
 
 ### dj-marker-shades-933: DJ markers each get a different shade from the main color to a secondary color (Geethub #933)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #933: Each DJ marker gets a different shade going from the main color to a secondary color (maybe red), based on the track color.
 - **Touches:** index.html
@@ -13590,7 +13590,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #933 on 2026-12-19. Owner idea; builds on the DJ marker work shipped in release 601. Built 2026-12-19 (release 602): marker N gets `color-mix(in srgb, var(--accent) X%, #e5484d)` with X from 100% (marker 1) to 35% (marker 9), so it follows the track color and leans toward red. `--dj-secondary` can override the red. Same shades on deck 2 markers. Checked on localhost desktop and 375px.
 
 ### shift-f-main-player-size-932: Shift + F returns to the main player size (Geethub #932)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #932: Shift + F returns the player to its main size.
 - **Touches:** index.html
