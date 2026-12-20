@@ -2677,6 +2677,9 @@ html.ebb-eco .dj-rec-disc,html.reduce-motion .dj-rec-disc{animation:none}
 .dj-track:focus-visible{outline:2px solid var(--player-accent,var(--accent));outline-offset:3px;border-radius:4px}
 .dj-xf{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700}
 .dj-xf input{flex:1;min-width:0;margin:0}
+body:not(.dj-pro) .dj-deck input[type=range],body:not(.dj-pro) .dj-track .dj-mark,body:not(.dj-pro) .dj-meta,body:not(.dj-pro) .dj-pro-only{display:none}   /* Easy mode: records, bars, crossfader, Mix, Make main; Pro adds trims, markers, tempo and key, deck 2 keys */
+.dj-mode{position:absolute;right:36px;top:0;z-index:4;height:28px;padding:0 12px;border:0;border-radius:14px;background:rgba(0,0,0,.55);color:#fff;font:700 12px/28px inherit;font-family:inherit;cursor:pointer}
+.dj-mode.is-pro{background:var(--player-accent,var(--accent));color:var(--on-accent,#151107)}
 .dj-help{position:absolute;right:0;top:0;z-index:4;width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font:700 14px/28px inherit;font-family:inherit;text-align:center;cursor:pointer;padding:0}
 .dj-help-pop{position:absolute;left:0;right:0;top:0;z-index:5;padding:12px 14px;border-radius:12px;background:rgba(18,18,18,.94);color:#fff;font-size:12px;line-height:1.5}
 .dj-help-pop[hidden]{display:none}
@@ -5994,9 +5997,10 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
           <div class="dj-records">
             <div class="dj-rec dj-rec1" id="dj1Rec" role="slider" tabindex="0" aria-label="Deck 1 position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" title="Drag to rewind, fast forward or scratch. Hold to stop. Arrow keys move it"><div class="dj-rec-disc" id="dj1Disc"><img id="dj1Art" alt=""><i class="dj-rec-label"></i></div><span class="dj-deck-badge">1</span></div>
             <div class="dj-rec dj-rec2" id="dj2Rec" role="slider" tabindex="0" aria-label="Deck 2 position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" title="Drag to rewind, fast forward or scratch. Hold to stop. Arrow keys move it"><div class="dj-rec-disc" id="dj2Disc"><img id="dj2Art" alt=""><i class="dj-rec-label"></i></div><span class="dj-deck-badge">2</span></div>
+            <button type="button" class="dj-mode" id="djModeBtn" aria-pressed="false" title="Easy mode. Tap for Pro: volume trims, markers, tempo and key, deck 2 keys">Easy</button>
             <button type="button" class="dj-help" id="djHelp" aria-expanded="false" aria-controls="djHelpPop" aria-label="Keys and gestures" title="Keys and gestures">?</button>
           </div>
-          <div class="dj-help-pop" id="djHelpPop" hidden><b>Records:</b> drag to rewind, fast forward or scratch. Hold one to stop it. With a record focused, arrow keys move 1 second (Shift 5), Space plays or pauses.<br><b>Deck 1 markers:</b> keys 1 to 9 (Shift clears), 0 restarts, L loops.<br><b>Deck 2 markers:</b> P O I U Y T R E W (Shift clears), Q restarts.<br><b>Crossfader:</b> slide toward 1 or 2 to bring that song in.</div>
+          <div class="dj-help-pop" id="djHelpPop" hidden><b>Records:</b> drag to rewind, fast forward or scratch. Hold one to stop it. With a record focused, arrow keys move 1 second (Shift 5), Space plays or pauses.<br><b>Crossfader:</b> slide toward 1 or 2 to bring that song in. <b>Mix next</b> fades into the next queued song. <b>Make main</b> moves deck 2's song to the main player.<span class="dj-pro-only"><br><b>Deck 1 markers:</b> keys 1 to 9 (Shift clears), 0 restarts, L loops.<br><b>Deck 2 markers:</b> P O I U Y T R E W (Shift clears), Q restarts.</span><br><b>Easy / Pro:</b> the chip beside the ? switches. Pro adds volume trims, markers, tempo and key, and the deck 2 keys.</div>
           <div class="dj-ctls">
             <div class="dj-deck" id="dj1Deck">
               <div class="dj-deck-title" id="dj1Title"></div>
@@ -28265,6 +28269,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 607, date: '2026-12-20', items: [
+    'DJ mode, two songs: Easy and Pro. Easy (the default) shows just the two records, the crossfader, Mix next and Make main. Tap the chip beside the ? for Pro, which adds the volume trims, markers, tempo and key, and the deck 2 keys. In Easy the letter keys P O I U Y T R E W keep their normal jobs.',
+  ] },
   { version: 606, date: '2026-12-20', items: [
     'DJ mode, two songs: "Make main" on deck 2 turns its song into the main song. It picks up from where deck 2 is, fades in over 3 seconds while deck 2 fades out and clears, and the old main song fades out. Two SoundCloud songs cannot overlap, so that pair is refused.',
   ] },
@@ -42087,7 +42094,7 @@ let kbSeekLast = null; // { player, to, at }
    straight to it when it already exists; Shift+1 to 9 remove one; 0 restarts the song. While it is on the digits no
    longer switch looks. Markers are per song, kept on this device (ebbless:cues, last 200 songs). Two decks, speed
    matching and recording sets from the ticket are not built. */
-const LS_CUES = 'ebbless:cues', LS_DJ_SHOW = 'ebbless:djButton', DJ_SONGS_MAX = 200;
+const LS_CUES = 'ebbless:cues', LS_DJ_SHOW = 'ebbless:djButton', LS_DJ_PRO = 'ebbless:djPro', DJ_SONGS_MAX = 200;
 let djOn = false, djSig = '', djLoop = null, djLoopTimer = 0;
 let djStore = (() => { const v = lsGet(LS_CUES, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })();
 function djKey(){ const t = trackAt(state.queuePos); return t && t.videoId ? t.videoId : ''; }
@@ -42288,7 +42295,7 @@ function djAria(n, pos, dur){
 }
 // tempo and key under a deck (BPM and Camelot key from the worker's cached /metrics; shows nothing when unknown)
 function djMetaFor(track, el){
-  if (!track || !el) return;
+  if (!track || !el || !document.body.classList.contains('dj-pro')) return;
   const k = tagCacheKey(track); if (el._k === k) return;
   el._k = k; el.textContent = '';
   fetchTrackMetrics([track]).then(r => {
@@ -42402,6 +42409,15 @@ function djXfApply(){
   reapplyLevel(); if (dj2.player) dj2.player.vol(dj2VolNow());
 }
 $('djXf').addEventListener('input', djXfApply);
+function djApplyPro(on, quiet){
+  document.body.classList.toggle('dj-pro', on);
+  const b = $('djModeBtn'); b.textContent = on ? 'Pro' : 'Easy'; b.classList.toggle('is-pro', on); b.setAttribute('aria-pressed', String(on));
+  b.title = on ? 'Pro mode. Tap for Easy' : 'Easy mode. Tap for Pro: volume trims, markers, tempo and key, deck 2 keys';
+  if (!quiet) showToast(on ? 'Pro: volume trims, markers, tempo and key. Deck 2 keys P O I U Y T R E W set markers, Q restarts' : 'Easy: records, crossfader, Mix next, Make main');
+  if (dj2.videoId) dj2Render(true);
+}
+djApplyPro(lsGet(LS_DJ_PRO, false) === true, true);   // Easy by default
+$('djModeBtn').addEventListener('click', () => { const on = !document.body.classList.contains('dj-pro'); lsSet(LS_DJ_PRO, on); djApplyPro(on); });
 $('djHelp').addEventListener('click', () => { const pop = $('djHelpPop'); pop.hidden = !pop.hidden; $('djHelp').setAttribute('aria-expanded', String(!pop.hidden)); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('djHelpPop').hidden){ $('djHelpPop').hidden = true; $('djHelp').setAttribute('aria-expanded', 'false'); } });
 // Mix into next song: the engine's own manual-skip crossfade (both songs overlap, ads and queue handled as for Next) over at
@@ -42525,7 +42541,7 @@ function dj2Load(t, plId, idx){
     if (!document.hidden) dj2Render();
   }, 250);
   dj2Render(true);
-  showToast('Deck 2: ' + (t.title || 'song') + '. Keys P O I U Y T R E W set markers, Q restarts');
+  showToast('Deck 2: ' + (t.title || 'song') + (document.body.classList.contains('dj-pro') ? '. Keys P O I U Y T R E W set markers, Q restarts' : '. Crossfader mixes them'));
 }
 function dj2Seek(s){ if (dj2.player && dj2.ready) dj2.player.seek(Math.max(0, dj2.dur ? Math.min(s, dj2.dur - 1) : s)); dj2Render(); }
 function dj2Toggle(){ if (!dj2.player || !dj2.ready) return; dj2.wantPlay = !dj2.playing; if (dj2.playing) dj2.player.pause(); else dj2.player.play(); }
@@ -42551,7 +42567,7 @@ $('dj1Track').addEventListener('pointerdown', (e) => {
   const r = $('dj1Track').getBoundingClientRect(); djJump(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * d);
 });
 document.addEventListener('keydown', (e) => {
-  if (!dj2.videoId || !djOn || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!dj2.videoId || !djOn || !document.body.classList.contains('dj-pro') || e.metaKey || e.ctrlKey || e.altKey) return;
   const t = e.target;
   if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable || (t.tagName === 'INPUT' && !/^(range|checkbox|radio|button|submit|reset|file|color|image)$/i.test(t.type)))) return;
   const i = DJ2_KEYS.indexOf(e.code);
