@@ -2670,7 +2670,7 @@ html.ebb-eco .dj-rec-disc,html.reduce-motion .dj-rec-disc{animation:none}
 .dj-deck input[type=range]{width:100%;min-width:0;margin:2px 0 0}
 .dj-deck-title{font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dj-deck-bar{display:flex;justify-content:space-between;opacity:.8}
-.dj-deck-btns{display:flex;align-items:center;gap:6px;min-width:0}
+.dj-deck-btns{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
 .dj2-btn{flex:none;border:0;border-radius:14px;min-height:28px;padding:4px 12px;background:rgba(127,127,127,.22);color:inherit;font:inherit;font-weight:700;cursor:pointer}
 .dj2-btn.is-active{background:var(--player-accent,var(--accent));color:var(--on-accent,#151107)}
 .dj-track .dj-mark::before{content:'';position:absolute;inset:-4px -4px 0 -4px}   /* 24 px touch target, same look */
@@ -6008,7 +6008,7 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
               <div class="dj-deck-title" id="dj2Title"></div>
               <div class="dj-deck-bar"><span class="t tnum" id="dj2Time"></span><span class="dj-meta" id="dj2Meta"></span></div>
               <div class="dj-track" id="dj2Track" role="slider" tabindex="0" aria-label="Deck 2 position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="rail"><div class="fill" id="dj2Fill"></div></div></div>
-              <div class="dj-deck-btns"><button type="button" class="dj2-btn" id="dj2Play">Play</button><button type="button" class="dj2-btn" id="dj2Eject" title="Take this song off deck 2" aria-label="Remove deck 2">Remove</button></div>
+              <div class="dj-deck-btns"><button type="button" class="dj2-btn" id="dj2Play">Play</button><button type="button" class="dj2-btn" id="dj2Make" title="Fade deck 2's song into the main player, from where it is, and take it off deck 2" aria-label="Make deck 2 the main song">Make main</button><button type="button" class="dj2-btn" id="dj2Eject" title="Take this song off deck 2" aria-label="Remove deck 2">Remove</button></div>
               <input type="range" id="dj2Vol" min="0" max="100" value="100" aria-label="Deck 2 volume" title="Deck 2 volume">
             </div>
           </div>
@@ -20471,7 +20471,7 @@ function handleTrackCtxAction(action, plId, trackIdx){
   const t = pl && pl.tracks[trackIdx];
   if (action === 'like'){ if (t) toggleLikeTrack(t); }
   else if (action === 'playnext'){ queuePlayNext(trackIdx, plId); showToast('Playing next'); }
-  else if (action === 'deck2'){ if (t) dj2Load(t); }   // #931
+  else if (action === 'deck2'){ if (t) dj2Load(t, plId, trackIdx); }   // #931
   else if (action === 'addqueue'){ queueAddToEnd(trackIdx, plId); showToast('Added to queue'); }
   else if (action === 'addplaylist'){ if (t) openAddToPlaylistPicker(t); }
   else if (action === 'sleep'){ openSleepTimerChooser(); }
@@ -28265,6 +28265,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 606, date: '2026-12-20', items: [
+    'DJ mode, two songs: "Make main" on deck 2 turns its song into the main song. It picks up from where deck 2 is, fades in over 3 seconds while deck 2 fades out and clears, and the old main song fades out. Two SoundCloud songs cannot overlap, so that pair is refused.',
+  ] },
   { version: 605, date: '2026-12-20', items: [
     'DJ mode: "Mix into next" fades the song that is playing into the next one in your queue over at least 8 seconds, started whenever you tap it. It sits on the art with DJ on, and next to the crossfader when deck 2 is open. Two SoundCloud songs cannot overlap, so that pair cuts.',
   ] },
@@ -41147,6 +41150,7 @@ function finishCrossfade(old, nd, nextPos){
    iPhone with crossfade off (iOS ignores setVolume, so the two songs would
    overlap at full volume), or while an automatic crossfade is running. */
 let skipFade = null;
+let djSwap = null;   // #931: Make deck 2 the main song: set only around the playIndex call that starts it
 let skipFadeOverrideMs = 0;   // #931: Mix into next song asks for a longer fade than a plain skip
 // #745: how long a manual skip fades across with crossfade off
 const SKIP_FADE_MS = 1000;
@@ -41218,7 +41222,7 @@ function startSkipCrossfade(pos, t){
   // picked up from wherever the fade had it, so nothing jumps or stacks.
   const chaining = !!sf && !!old.fadeTimer && old.fadeTimer === sf.timer;
   if (swapInProgress && !chaining) return false;
-  const fromGain = chaining ? sf.inGain : 1;
+  const fromGain = chaining ? sf.inGain : (djSwap ? djSwap.fromGain : 1);
   const oldTs = lastTrackStartTs;
   cancelCrossfade();
   skipFade = null;
@@ -41251,7 +41255,8 @@ function startSkipCrossfade(pos, t){
   setPlayingUI(true);
 
   const now = Date.now();
-  const f = skipFade = { old, nd, fadeMs, style: blendStyle(), oldTs, waitStart: now, rampStart: now, fromGain, outGain: fromGain, outFrom: 0, inGain: 0, fadeStart: 0, timer: null, back: goingBack };
+  const f = skipFade = { old, nd, fadeMs, style: blendStyle(), oldTs, waitStart: now, rampStart: now, fromGain, outGain: fromGain, outFrom: 0, inGain: 0, fadeStart: 0, timer: null, back: goingBack, swap: djSwap };
+  if (djSwap) djSwap.engaged = true;
   const vol = (d, g) => { if (d.player && d.player.setVolume) d.player.setVolume(Math.round(effectiveVolume(d) * g)); };
   f.timer = nd.fadeTimer = setInterval(() => {
     if (skipFade !== f || activeDeck() !== nd || nd.fadeTimer !== f.timer){ clearInterval(f.timer); if (skipFade === f) skipFade = null; return; }
@@ -41259,7 +41264,7 @@ function startSkipCrossfade(pos, t){
     if (!f.fadeStart){
       // hold the old song (back up to full if a skip caught it mid-fade)
       // until the new one is really playing
-      f.outGain = Math.min(1, f.fromGain + (t1 - f.rampStart) / f.fadeMs);
+      f.outGain = f.swap ? f.fromGain : Math.min(1, f.fromGain + (t1 - f.rampStart) / f.fadeMs);   // a swap holds the old song where the crossfader had it
       // #846: Previous with a cold song: don't hold the old one at full volume for the whole load, ease it out from 0.8 s on
       if (f.back) f.outGain = Math.min(f.outGain, Math.max(0, 1 - (t1 - f.waitStart - 800) / 2500));
       vol(old, f.outGain);
@@ -41267,7 +41272,8 @@ function startSkipCrossfade(pos, t){
       if (!skipIncomingSounds(nd) && t1 - f.waitStart < SKIP_WAIT_MAX_MS) return;
       f.fadeStart = t1;
       // #846: the incoming song ran muted while it waited out its ad check, so it can be far past 0:00 - start it from the top
-      try { if (nd.player && nd.player.getCurrentTime && nd.player.seekTo && (nd.player.getCurrentTime() || 0) > 1.5) nd.player.seekTo(0, true); } catch(e){}
+      if (f.swap) f.swap.start(nd, f);   // #931: the incoming song picks up where deck 2 is, and deck 2 fades out under it
+      else try { if (nd.player && nd.player.getCurrentTime && nd.player.seekTo && (nd.player.getCurrentTime() || 0) > 1.5) nd.player.seekTo(0, true); } catch(e){}
       f.outFrom = f.outGain;
       ytFadeStart(old, nd, f.fadeMs);   // #750: picture dissolves with the sound; the old picture was held until now
       if (!ytFade && ytPanelOpen()) ytPanelSync();
@@ -42412,10 +42418,39 @@ function djMixNext(){
 }
 $('djMixA').addEventListener('click', djMixNext);
 $('djMixB').addEventListener('click', djMixNext);
+// Make main: deck 2's song becomes the main song. It goes next in the queue and the engine's skip crossfade brings it in over
+// 3 s; when it sounds it seeks to where deck 2 is (plus a little lead for the seek) while deck 2 fades out under it, then
+// deck 2 is taken off. The old main song fades out as in any skip, from wherever the crossfader had it.
+function djSwapDecks(){
+  if (!dj2.videoId || !dj2.ready || dj2.plId == null){ showToast('Deck 2 is still loading'); return; }
+  const ad = activeDeck();
+  if (state.queuePos < 0 || !ad.player || !ad.confirmed || !ad.player.getPlayerState || ad.player.getPlayerState() !== 1 || swapInProgress || routeLocked() || isFadingOut(ad)){ showToast('Play the main song first, then make deck 2 the main one'); return; }
+  if (ad.kind === 'sc' && dj2.kind === 'sc'){ showToast('Two SoundCloud songs cannot overlap, so deck 2 cannot take over smoothly'); return; }
+  const g = djXfG1;
+  queuePlayNext(dj2.idx, dj2.plId);
+  djSwap = { fromGain: g, engaged: false, start(nd, f){
+    try { if (nd.player && nd.player.seekTo) nd.player.seekTo(Math.max(0, dj2.pos + 0.7), true); } catch(e){}
+    const gen = dj2.gen, t0 = Date.now(), ms = f.fadeMs;
+    const iv = setInterval(() => {
+      if (dj2.gen !== gen){ clearInterval(iv); return; }
+      const p = Math.min(1, (Date.now() - t0) / ms);
+      if (dj2.player) dj2.player.vol(Math.round(dj2VolNow() * (1 - p)));
+      if (p >= 1){ clearInterval(iv); dj2Eject(true); }
+    }, 100);
+  } };
+  djXfG1 = 1; skipFadeOverrideMs = 3000; pendingAutoStart = false;
+  try { playIndex(state.queuePos + 1, { crossfade: true }); }
+  finally {
+    skipFadeOverrideMs = 0;
+    if (!djSwap.engaged){ djXfG1 = g; showToast("Couldn't blend into deck 2's song. Remove deck 2 if it doubles up"); }
+    djSwap = null;
+  }
+}
+$('dj2Make').addEventListener('click', djSwapDecks);
 // the empty deck 2: one tap loads the song that is up next
 $('dj2Add').addEventListener('click', () => {
-  let t = null; try { const p = computeNextPos(state.queuePos, false); t = p >= 0 ? trackAt(p) : null; } catch(err){}
-  if (t && dj2Can(t)) dj2Load(t); else showToast("Nothing up next. Open a song's menu and choose Load on deck 2");
+  let t = null, e = null; try { const p = computeNextPos(state.queuePos, false); t = p >= 0 ? trackAt(p) : null; e = p >= 0 ? state.queue[p] : null; } catch(err){}
+  if (t && dj2Can(t)) dj2Load(t, e && e.plId, e && e.idx); else showToast("Nothing up next. Open a song's menu and choose Load on deck 2");
 });
 function dj2Eject(quiet){
   dj2.gen++;
@@ -42430,11 +42465,11 @@ function dj2Eject(quiet){
   dj2Render(true);
   if (!quiet) showToast('Deck 2 off');
 }
-function dj2Load(t){
+function dj2Load(t, plId, idx){
   if (!dj2Can(t)){ showToast('Deck 2 plays SoundCloud and YouTube songs'); return; }
   if (dj2.videoId) dj2Eject(true);
   const myGen = ++dj2.gen, vid = t.videoId, isSC = isSoundCloudVideoId(vid);
-  dj2.track = t; dj2.art = ''; dj2.videoId = vid; dj2.title = [t.title, t.artist].filter(Boolean).join(' - '); dj2.kind = isSC ? 'sc' : 'yt'; dj2.wantPlay = true;
+  dj2.track = t; dj2.plId = plId == null ? null : plId; dj2.idx = idx == null ? -1 : idx; dj2.art = ''; dj2.videoId = vid; dj2.title = [t.title, t.artist].filter(Boolean).join(' - '); dj2.kind = isSC ? 'sc' : 'yt'; dj2.wantPlay = true;
   let host = $('dj2Host');
   if (!host){ host = document.createElement('div'); host.id = 'dj2Host'; document.body.appendChild(host); }
   host.textContent = '';
