@@ -2681,8 +2681,10 @@ html.ebb-eco .dj-rec-disc,html.reduce-motion .dj-rec-disc{animation:none}
 .dj-help-pop{position:absolute;left:0;right:0;top:0;z-index:5;padding:12px 14px;border-radius:12px;background:rgba(18,18,18,.94);color:#fff;font-size:12px;line-height:1.5}
 .dj-help-pop[hidden]{display:none}
 .dj-help-pop b{font-weight:700}
-.dj2-add{display:none;position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;align-items:center;max-width:90%;min-height:32px;padding:6px 14px;border:0;border-radius:16px;background:rgba(18,18,18,.82);color:#fff;font:700 12px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.dj-pills{position:absolute;left:0;right:0;bottom:10px;z-index:5;display:flex;justify-content:center;gap:8px;pointer-events:none}
+.dj2-add{display:none;pointer-events:auto;align-items:center;max-width:90%;min-height:32px;padding:6px 14px;border:0;border-radius:16px;background:rgba(18,18,18,.82);color:#fff;font:700 12px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
 body.dj-on:not(.dj2-on) .dj2-add{display:flex}
+.dj-xf .dj2-btn{flex:none;margin-left:4px}
 .dj-meta{opacity:.9}
 .dj-track{position:relative;height:14px;margin-top:14px;display:flex;align-items:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 .dj-track .rail{position:relative;flex:1;height:4px;border-radius:2px;background:rgba(127,127,127,.3);overflow:hidden}
@@ -5657,7 +5659,7 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
           </div>
         </div>
         <div class="artwork-wrap" id="artworkWrap">
-          <button type="button" class="dj2-add" id="dj2Add" aria-label="Add the up next song to deck 2">+ Deck 2: play up next too</button>
+          <div class="dj-pills"><button type="button" class="dj2-add" id="dj2Add" aria-label="Add the up next song to deck 2">+ Deck 2</button><button type="button" class="dj2-add" id="djMixA" aria-label="Mix into the next song">Mix into next</button></div>
           <img class="art" id="artA" alt="">
           <img class="art" id="artB" alt="">
           <!-- #613: nothing playing yet - the wordmark bounces around the art like the old DVD logo (CSS transform only, see .art-dvd) -->
@@ -6010,7 +6012,7 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
               <input type="range" id="dj2Vol" min="0" max="100" value="100" aria-label="Deck 2 volume" title="Deck 2 volume">
             </div>
           </div>
-          <div class="dj-xf"><span aria-hidden="true">1</span><input type="range" id="djXf" min="0" max="100" value="50" aria-label="Crossfader: left is deck 1, right is deck 2" title="Crossfader"><span aria-hidden="true">2</span></div>
+          <div class="dj-xf"><span aria-hidden="true">1</span><input type="range" id="djXf" min="0" max="100" value="50" aria-label="Crossfader: left is deck 1, right is deck 2" title="Crossfader"><span aria-hidden="true">2</span><button type="button" class="dj2-btn" id="djMixB" title="Fade into the next song" aria-label="Mix into the next song">Mix next</button></div>
         </div>
         <div class="track-meta is-empty" id="trackMeta">
           <div class="title-row">
@@ -28263,6 +28265,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 605, date: '2026-12-20', items: [
+    'DJ mode: "Mix into next" fades the song that is playing into the next one in your queue over at least 8 seconds, started whenever you tap it. It sits on the art with DJ on, and next to the crossfader when deck 2 is open. Two SoundCloud songs cannot overlap, so that pair cuts.',
+  ] },
   { version: 604, date: '2026-12-20', items: [
     'DJ mode, two songs: a plain tap on a record no longer jumps the song, and holding a record still stops its sound until you let go. Turning DJ off now takes deck 2 off too.',
     'DJ mode, two songs: a crossfader sits under the decks (middle keeps both at full volume), the left volume slider follows the app volume, and each deck shows its tempo and key when known.',
@@ -41142,6 +41147,7 @@ function finishCrossfade(old, nd, nextPos){
    iPhone with crossfade off (iOS ignores setVolume, so the two songs would
    overlap at full volume), or while an automatic crossfade is running. */
 let skipFade = null;
+let skipFadeOverrideMs = 0;   // #931: Mix into next song asks for a longer fade than a plain skip
 // #745: how long a manual skip fades across with crossfade off
 const SKIP_FADE_MS = 1000;
 // longest the old song covers for a new one that never starts sounding
@@ -41162,7 +41168,7 @@ function skipSwapArt(t, ms){
 }
 function startSkipCrossfade(pos, t){
   const sf = skipFade && swapInProgress && activeDeck() === skipFade.nd ? skipFade : null;
-  const fadeMs = crossfadePrefs.on ? crossfadePrefs.ms : SKIP_FADE_MS;
+  const fadeMs = skipFadeOverrideMs || (crossfadePrefs.on ? crossfadePrefs.ms : SKIP_FADE_MS);
   // Skipping again before the last skip's song started: the old song is
   // still the one sounding, on the standby deck. Keep it, and point the
   // loading deck at this song instead (its earlier load is dropped).
@@ -42392,6 +42398,20 @@ function djXfApply(){
 $('djXf').addEventListener('input', djXfApply);
 $('djHelp').addEventListener('click', () => { const pop = $('djHelpPop'); pop.hidden = !pop.hidden; $('djHelp').setAttribute('aria-expanded', String(!pop.hidden)); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('djHelpPop').hidden){ $('djHelpPop').hidden = true; $('djHelp').setAttribute('aria-expanded', 'false'); } });
+// Mix into next song: the engine's own manual-skip crossfade (both songs overlap, ads and queue handled as for Next) over at
+// least 8 s, started now instead of at the end. Not counted as a skip. SoundCloud into SoundCloud cannot overlap, so it cuts.
+function djMixNext(){
+  const pos = state.queuePos + 1;
+  if (state.queuePos < 0 || pos >= state.queue.length){ showToast("Nothing up next to mix into. Add a song to the queue"); return; }
+  const ad = activeDeck(), nt = trackAt(pos);
+  if (!ad.player || !ad.player.getPlayerState || ad.player.getPlayerState() !== 1){ showToast('Play a song first, then mix'); return; }
+  if (nt && ad.kind === 'sc' && isSoundCloudVideoId(nt.videoId)) showToast('SoundCloud to SoundCloud cannot overlap, so this one cuts');
+  skipFadeOverrideMs = Math.max(8000, crossfadePrefs.on ? crossfadePrefs.ms : 0);
+  pendingAutoStart = false;
+  try { playIndex(pos, { crossfade: true }); } finally { skipFadeOverrideMs = 0; }
+}
+$('djMixA').addEventListener('click', djMixNext);
+$('djMixB').addEventListener('click', djMixNext);
 // the empty deck 2: one tap loads the song that is up next
 $('dj2Add').addEventListener('click', () => {
   let t = null; try { const p = computeNextPos(state.queuePos, false); t = p >= 0 ? trackAt(p) : null; } catch(err){}
