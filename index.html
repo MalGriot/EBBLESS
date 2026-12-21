@@ -8255,6 +8255,7 @@ function ensureLoudness(videoId){
 // flipped). Fades/crossfades read effectiveVolume() every tick, so while one
 // is running it picks the new value up by itself - leave it alone.
 function reapplyLevel(){
+  try { if (typeof dj2 !== 'undefined' && dj2 && dj2.player && dj2.ready) dj2.player.vol(dj2VolNow()); } catch(e){}   // deck 2 follows the same leveling, Mute and loudness arriving late
   if (swapInProgress || playFade) return;
   const d = activeDeck();
   if (d && d.player && d.player.setVolume && d.ready) d.player.setVolume(effectiveVolume(d));
@@ -15085,6 +15086,7 @@ function showToast(msg, action, key){
 }
 // change the words of the toast that is showing now, in place (countdowns)
 function toastUpdate(key, msg){
+  const waiting = toastQ.find(q => q.key === key); if (waiting) waiting.msg = msg;   // still queued behind another toast: it shows the new text when its turn comes
   if (!toastLive || toastLive.key !== key) return;
   const tx = toastEl.querySelector('.toast-txt');
   if (tx && tx.textContent !== msg) tx.textContent = msg;
@@ -28290,6 +28292,11 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 613, date: '2026-12-21', items: [
+    'DJ mode, two songs: deck 2 is now at the same level as the main song. Before, a song on deck 2 played about 5 dB louder than the main one at the same fader spot, and Mute only silenced the main song. Deck 2 now gets the same volume leveling and goes quiet when the app volume is 0. A YouTube ad on deck 2 stays at volume 0 whatever the crossfader does.',
+    'DJ mode, two songs: deck 2 can no longer freeze from a flood of seeks (fast jog wheel, key repeat, quick dragging). Seeks to deck 2 are sent at most about 8 times a second with the last spot winning. Play and Pause ask the player what it is really doing, press Play again by itself if the deck did not start, and a deck that stops moving for 4 seconds is nudged back to life. Moving a record out of a deck 2 loop now ends the loop instead of snapping back.',
+    'A replayed DJ set now shows "Replaying a DJ set" once the first song is playing, also when another message was on screen at that moment.'
+  ] },
   { version: 612, date: '2026-12-21', items: [
     'DJ mode, two songs: MIDI controllers. In Pro, open the ? panel and tap MIDI controller (your browser asks permission then). Tap a control name, then move the fader, jog wheel or pad you want for it: crossfader, jog 1 and 2, play, Mix next, Swap and the nine markers on each deck. Mappings are remembered. Chrome and Edge only.',
   ] },
@@ -42471,12 +42478,13 @@ function djSliderKeys(el, n){   // records and deck bars: arrows move 1 s (Shift
   el.addEventListener('pointercancel', djRecUp);
   djSliderKeys(el, n); djSliderKeys($('dj' + n + 'Track'), n);
 });
-function dj2VolNow(){ return Math.round(dj2.vol * dj2.g); }
+// deck 2's level: its trim and the crossfader like before, plus the same loudness leveling the main deck gets (a song sat at 100 against a main song at 56 was about 5 dB louder), and silent when the app volume is zero (Mute)
+function dj2VolNow(){ return voiceVolPct > 0 ? Math.round(dj2.vol * dj2.g * levelGainFor(dj2.videoId)) : 0; }
 // crossfader: 50 keeps both decks at full volume; toward either end the far deck fades out (flat-top curve, like a hardware fader)
 function djXfApply(){
   const x = (+$('djXf').value || 0) / 100;
   djXfG1 = Math.min(1, 2 * (1 - x)); dj2.g = Math.min(1, 2 * x);
-  reapplyLevel(); if (dj2.player) dj2.player.vol(dj2VolNow());
+  reapplyLevel();   // also levels deck 2
   djRecEv('X', Math.round(x * 100));
 }
 $('djXf').addEventListener('input', djXfApply);
@@ -42561,6 +42569,7 @@ window.addEventListener('pagehide', dj2Save);
 $('dj2Back').addEventListener('click', () => { const v = dj2Saved(); if (!v){ dj2Forget(); return; } dj2Load(v.track, v.plId, v.idx, { at: Math.max(0, +v.pos || 0) }); });
 function dj2Eject(quiet){
   dj2.gen++; dj2LoopStop();
+  clearTimeout(dj2.seekT); dj2.seekT = 0; dj2.seekWant = null; dj2._wd = null;
   clearInterval(dj2.tick); dj2.tick = 0;
   try { if (dj2.kind === 'yt' && dj2.player){ dj2.player.stopVideo(); dj2.player.destroy(); } } catch(e){}
   try { if (dj2.widget) dj2.widget.pause(); } catch(e){}
@@ -42618,12 +42627,13 @@ function dj2Load(t, plId, idx, o){
         if (!ok()) return;
         if (e.data === 1){ dj2.playing = true; dj2.ended = false; }
         else if (e.data === 2){ dj2.playing = false; dj2.wantPlay = false; }
+        else if (e.data === -1 || e.data === 5){ dj2.playing = false; }   // unstarted or cued: not playing, the Play button must say Play
         else if (e.data === 0){ dj2.playing = false; dj2.wantPlay = false; dj2.pos = 0; dj2.ended = true; showToast('Deck 2 finished. Tap Next song, Replay or Remove'); }
         dj2Render();
       },
       onError: () => { if (ok()){ showToast("Deck 2 can't play this song"); dj2Eject(true); } }
     } });
-    dj2.player = { play(){ p.playVideo(); }, pause(){ p.pauseVideo(); }, seek(s){ p.seekTo(s, true); dj2.pos = s; }, vol(v){ p.setVolume(v); } };
+    dj2.player = { play(){ p.playVideo(); }, pause(){ p.pauseVideo(); }, seek(s){ p.seekTo(s, true); dj2.pos = s; }, vol(v){ p.setVolume(dj2._ad ? 0 : v); } };   // an ad on deck 2 stays at volume 0 whatever the crossfader does
     dj2.yt = p;
   }
   // one light poll while deck 2 holds a song: YouTube position/duration, and an ad is kept silent (its video id is not the song's)
@@ -42633,11 +42643,20 @@ function dj2Load(t, plId, idx, o){
     if (dj2.kind === 'yt' && dj2.yt && dj2.ready && dj2.yt.getCurrentTime){
       dj2.pos = dj2.yt.getCurrentTime() || 0; const d = dj2.yt.getDuration && dj2.yt.getDuration(); if (d) dj2.dur = d;
       const vd = dj2.yt.getVideoData && dj2.yt.getVideoData(), adNow = !!(vd && vd.video_id && vd.video_id !== dj2.videoId);
-      if (adNow !== dj2._ad){ dj2._ad = adNow; if (adNow) dj2.yt.mute(); else dj2.yt.unMute(); }
+      if (adNow !== dj2._ad){ dj2._ad = adNow; if (adNow) dj2.yt.mute(); else dj2.yt.unMute(); dj2.player.vol(dj2VolNow()); }
     }
+    // watchdog: playing but the position has not moved for 4 s (a stalled player after a seek flood): re-seek and play, at most once every 10 s
+    if (dj2.playing && dj2.wantPlay && dj2.ready && !dj2._ad && !document.hidden && !(djDrag && djDrag.deck === 2) && !dj2.seekT){
+      const now = Date.now(), pos = dj2Now();
+      if (dj2Frozen(dj2._wd, pos, now, 4000)){
+        if (now - (dj2._kickAt || 0) > 10000){ dj2._kickAt = now; try { dj2.player.seek(Math.max(0, pos)); dj2.player.play(); } catch(e){} }
+        dj2._wd = { pos, at: now };
+      } else if (!dj2._wd || Math.abs(pos - dj2._wd.pos) >= 0.05) dj2._wd = { pos, at: now };
+    } else dj2._wd = null;
     if (++dj2.saveN % 20 === 0) dj2Save();
     if (!document.hidden) dj2Render();
   }, 250);
+  if (!isSC) ensureLoudness(vid);
   dj2Save(); dj2Render(true);
   if (!o.noRec) djRecEv('L', djRecTrack(t), Math.round(o.at || 0), o.paused ? 0 : 1);
   djHint('djHint2', 'Tip: drag a record to rewind or scratch, hold it to stop it. The ? shows every key');
@@ -42694,8 +42713,53 @@ function djBeatSync(){
 $('dj1Beat').addEventListener('click', () => djBeatCycle(1));
 $('dj2Beat').addEventListener('click', () => djBeatCycle(2));
 $('dj2Loop').addEventListener('click', dj2LoopToggle);
-function dj2Seek(s, quiet){ if (!quiet) djRecEv('S', 2, Math.round(s)); if (dj2.player && dj2.ready) dj2.player.seek(Math.max(0, dj2.dur ? Math.min(s, dj2.dur - 1) : s)); dj2Render(); }
-function dj2Toggle(){ if (!dj2.player || !dj2.ready) return; dj2.hold = false; dj2.wantPlay = !dj2.playing; djRecEv('P', 2, dj2.wantPlay ? 1 : 0); if (dj2.playing) dj2.player.pause(); else dj2.player.play(); }
+// Seeks to deck 2 are coalesced: at most one reaches the player every DJ2_SEEK_GAP ms and the last target always wins, so a jog wheel,
+// key repeat or fast drag cannot flood the iframe (a seek flood left the YouTube player frozen and the Play button dead, #931).
+var DJ2_SEEK_GAP = 120;
+function dj2SeekGate(lastAt, now, gap){ const w = lastAt + gap - now; return w <= 0 ? 0 : w; }   // ms to wait before the next seek may be sent (0 = now)
+// frozen: the deck claims to play but its position has not moved for freezeMs (not while hidden, buffering through an ad, or dragged)
+function dj2Frozen(prev, pos, now, freezeMs){ return !!prev && Math.abs(pos - prev.pos) < 0.05 && now - prev.at >= freezeMs; }
+function dj2SeekSend(){
+  dj2.seekT = 0; dj2.seekAt = Date.now();
+  const s = dj2.seekWant; dj2.seekWant = null;
+  if (s != null && dj2.player && dj2.ready) try { dj2.player.seek(s); } catch(e){}
+}
+function dj2Seek(s, quiet){
+  if (!quiet) djRecEv('S', 2, Math.round(s));
+  if (dj2.player && dj2.ready){
+    const t = Math.max(0, dj2.dur ? Math.min(s, dj2.dur - 1) : s);
+    // a hand seek that leaves the loop ends it, instead of the loop timer yanking the deck back
+    if (!quiet && dj2Loop && (t < dj2Loop.a - 0.5 || t > dj2Loop.b)){ dj2LoopStop(); showToast('Deck 2 loop off'); }
+    dj2.pos = t; dj2.seekWant = t;
+    const w = dj2SeekGate(dj2.seekAt || 0, Date.now(), DJ2_SEEK_GAP);
+    if (w <= 0){ clearTimeout(dj2.seekT); dj2SeekSend(); } else if (!dj2.seekT) dj2.seekT = setTimeout(dj2SeekSend, w);
+  }
+  dj2Render();
+}
+// the deck's real state, not the last event we heard: YouTube answers getPlayerState, so a missed or odd state change cannot leave Play and Pause swapped
+function dj2RealPlaying(cb){
+  try {
+    if (dj2.kind === 'yt' && dj2.yt && dj2.yt.getPlayerState){ const st = dj2.yt.getPlayerState(); cb(st === 1 || (st === 3 && dj2.wantPlay)); return; }
+    if (dj2.kind === 'sc' && dj2.widget && dj2.widget.isPaused){ dj2.widget.isPaused(p => cb(!p)); return; }
+  } catch(e){}
+  cb(dj2.playing);
+}
+// Play always works: it asks the player what it is really doing, sends the command, then checks a moment later and, if the deck did not start,
+// re-seeks to where it was and plays again (once)
+function dj2Toggle(){
+  if (!dj2.player || !dj2.ready) return;
+  dj2.hold = false;
+  dj2RealPlaying(playing => {
+    dj2.wantPlay = !playing; djRecEv('P', 2, dj2.wantPlay ? 1 : 0);
+    if (playing){ dj2.playing = false; dj2.player.pause(); dj2Render(); return; }
+    dj2.playing = true; dj2.player.play(); dj2Render();
+    const myGen = dj2.gen;
+    setTimeout(() => {
+      if (dj2.gen !== myGen || !dj2.wantPlay) return;
+      dj2RealPlaying(now => { if (now) return; dj2.player.seek(Math.max(0, dj2.pos)); dj2.player.play(); });
+    }, 1500);
+  });
+}
 function dj2Press(n, clear){
   if (!dj2.videoId || !dj2.ready) return;
   const list = dj2List(), L = DJ2_LETTERS[n - 1];
