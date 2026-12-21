@@ -2642,8 +2642,8 @@ body.split-desktop .ads-report-btn{margin-bottom:20px}
 .controls-row .player-dj-btn{position:relative}
 .controls-row .player-dj-btn.is-active,.controls-row .player-dj-btn.is-active:hover{background:var(--player-accent);color:var(--on-accent,#151107)}
 body.dj-btn-off:not(.dj-on) #playerDjBtn{display:none}
-#playerDjLoopBtn{display:none}
-body.dj-on #playerDjLoopBtn{display:flex}
+#playerDjLoopBtn,#playerDjMarkBtn{display:none;width:44px;min-width:44px;padding:0;justify-content:center}   /* Mark on the left, Loop on the right: the pill stays symmetric around Play with DJ on */
+body.dj-on #playerDjLoopBtn,body.dj-on #playerDjMarkBtn{display:flex}
 .player-dj-btn.has-marks:not(.is-active)::after{content:'';position:absolute;top:5px;right:5px;width:4px;height:4px;border-radius:50%;background:var(--player-accent);opacity:.7}
 .dj-decks[hidden],.dj-deck[hidden]{display:none}
 body.dj2-on .artwork-wrap,body.dj2-on #trackMeta{display:none}   /* the deck rows carry the titles */   /* hidden = stopped: its animations and visuals rest while the two decks show */
@@ -2682,10 +2682,15 @@ body.dj-on.dj2-saved:not(.dj2-on) .dj2-add#dj2Back{display:flex}
 .dj-wave{position:absolute;left:0;top:0;width:100%;height:100%;opacity:.3;color:var(--player-accent,var(--accent));pointer-events:none}   /* drawn once, never animated: SoundCloud songs only, Pro only */
 body:not(.dj-pro) .dj-wave{display:none}
 body.dj-pro .dj-track.has-wave{height:28px}
+.dj-mark{touch-action:none;user-select:none;-webkit-user-select:none}
+.dj-mark.is-drag{z-index:6;transform:translateX(-50%) scale(1.2)}
+.dj-mark:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.dj-ms{position:absolute;bottom:calc(100% + 26px);transform:translateX(-50%);padding:2px 7px;border-radius:5px;background:rgba(0,0,0,.82);color:#fff;font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:7;font-variant-numeric:tabular-nums}
+.dj-deck.is-active{outline:1px solid color-mix(in srgb,var(--player-accent,var(--accent)) 55%,transparent);outline-offset:4px;border-radius:6px}   /* the deck the keys 1 to 9 act on */
 .dj-track:focus-visible{outline:2px solid var(--player-accent,var(--accent));outline-offset:3px;border-radius:4px}
 .dj-xf{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700}
 .dj-xf input{flex:1;min-width:0;margin:0}
-body:not(.dj-pro) .dj-deck input[type=range],body:not(.dj-pro) .dj-track .dj-mark,body:not(.dj-pro) .dj-meta,body:not(.dj-pro) .dj-pro-only{display:none}   /* Easy mode: records, bars, crossfader, Mix, Make main; Pro adds trims, markers, tempo and key, deck 2 keys */
+body:not(.dj-pro) .dj-deck input[type=range],body:not(.dj-pro) .dj-meta,body:not(.dj-pro) .dj-pro-only{display:none}   /* Easy mode: records, bars, crossfader, Mix, Make main; Pro adds trims, markers, tempo and key, deck 2 keys */
 .dj-mode{position:absolute;right:36px;top:0;z-index:4;height:28px;padding:0 12px;border:0;border-radius:14px;background:rgba(0,0,0,.55);color:#fff;font:700 12px/28px inherit;font-family:inherit;cursor:pointer}
 .dj-mode.is-pro{background:var(--player-accent,var(--accent));color:var(--on-accent,#151107)}
 .dj-help{position:absolute;right:0;top:0;z-index:4;width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font:700 14px/28px inherit;font-family:inherit;text-align:center;cursor:pointer;padding:0}
@@ -6019,20 +6024,20 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
             <button type="button" class="dj-mode" id="djModeBtn" aria-pressed="false" title="Easy mode. Tap for Pro: volume trims, markers, tempo and key, deck 2 keys">Easy</button>
             <button type="button" class="dj-help" id="djHelp" aria-expanded="false" aria-controls="djHelpPop" aria-label="Keys and gestures" title="Keys and gestures">?</button>
           </div>
-          <div class="dj-help-pop" id="djHelpPop" hidden><b>Records:</b> drag to rewind, fast forward or scratch. Hold one to stop it. With a record focused, arrow keys move 1 second (Shift 5), Space plays or pauses.<br><b>Crossfader:</b> slide toward 1 or 2 to bring that song in. <b>Mix next</b> fades into the next queued song. <b>Swap</b> brings deck 2's song in as the main one and cues the old main song on deck 2.<span class="dj-pro-only"><br><b>Deck 1 markers:</b> keys 1 to 9 (Shift clears), 0 restarts, L loops.<br><b>Deck 2 markers:</b> P O I U Y T R E W (Shift clears), Q restarts, Shift+Q loops it. <b>Beat loop</b> repeats the next 8, 16 or 32 beats when the tempo is known.</span><br><b>Easy / Pro:</b> the chip beside the ? switches. Pro adds volume trims, markers, tempo and key, and the deck 2 keys.<div class="dj-sets dj-pro-only"><button type="button" class="dj2-btn" id="djRecBtn" aria-pressed="false" title="Record what you do on the decks, then replay it or share it as a link">Record set</button><div id="djSetList"></div></div><div class="dj-midi dj-pro-only"><button type="button" class="dj2-btn" id="djMidiBtn" title="Use a MIDI controller: faders, jog wheels, pads. Your browser asks permission when you tap">MIDI controller</button><div id="djMidiMap" hidden></div></div></div>
+          <div class="dj-help-pop" id="djHelpPop" hidden><b>Records:</b> drag to rewind, fast forward or scratch. Hold one to stop it. With a record focused, arrow keys move 1 second (Shift 5), Space plays or pauses.<br><b>Crossfader:</b> slide toward 1 or 2 to bring that song in. <b>Mix next</b> fades into the next queued song. <b>Swap</b> brings deck 2's song in as the main one and cues the old main song on deck 2.<span class="dj-pro-only"><br><b>Markers:</b> tap Mark to drop one. Tap a marker to jump, drag it to move it (slide up for finer, down to 1 ms), press and hold to remove. On a keyboard a focused marker moves 1 ms with the arrows (Shift 100 ms).<br><b>Deck 1 markers:</b> keys 1 to 9 act on the deck you touched last (Shift clears), 0 restarts, L loops.<br><b>Deck 2 markers:</b> P O I U Y T R E W (Shift clears), Q restarts, Shift+Q loops it. <b>Beat loop</b> repeats the next 8, 16 or 32 beats when the tempo is known.</span><br><b>Easy / Pro:</b> the chip beside the ? switches. Pro adds volume trims, tempo and key, loops and the deck 2 keys.<div class="dj-sets dj-pro-only"><button type="button" class="dj2-btn" id="djRecBtn" aria-pressed="false" title="Record what you do on the decks, then replay it or share it as a link">Record set</button><div id="djSetList"></div></div><div class="dj-midi dj-pro-only"><button type="button" class="dj2-btn" id="djMidiBtn" title="Use a MIDI controller: faders, jog wheels, pads. Your browser asks permission when you tap">MIDI controller</button><div id="djMidiMap" hidden></div></div></div>
           <div class="dj-ctls">
             <div class="dj-deck" id="dj1Deck">
               <div class="dj-deck-title" id="dj1Title"></div>
               <div class="dj-deck-bar"><span class="t tnum" id="dj1Time"></span><span class="dj-meta" id="dj1Meta"></span></div>
               <div class="dj-track" id="dj1Track" role="slider" tabindex="0" aria-label="Deck 1 position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><canvas class="dj-wave" width="360" height="28" hidden></canvas><div class="rail"><div class="fill" id="dj1Fill"></div></div></div>
-              <div class="dj-deck-btns dj-pro-only"><button type="button" class="dj2-btn" id="dj1Beat" aria-pressed="false" title="Loop the next 8, 16 or 32 beats from here (needs a known tempo)" aria-label="Beat loop, deck 1">Beat loop</button></div>
+              <div class="dj-deck-btns"><button type="button" class="dj2-btn" id="dj1Mark" title="Drop a marker here. Tap a marker to jump, drag it to move it (drag up for finer steps down to 1 ms), press and hold to remove" aria-label="Add a marker to deck 1 here">Mark</button><button type="button" class="dj2-btn dj-pro-only" id="dj1Beat" aria-pressed="false" title="Loop the next 8, 16 or 32 beats from here (needs a known tempo)" aria-label="Beat loop, deck 1">Beat loop</button></div>
               <input type="range" id="dj1Vol" min="0" max="100" value="100" aria-label="Deck 1 volume" title="Deck 1 volume">
             </div>
             <div class="dj-deck" id="dj2Panel" hidden>
               <div class="dj-deck-title" id="dj2Title"></div>
               <div class="dj-deck-bar"><span class="t tnum" id="dj2Time"></span><span class="dj-meta" id="dj2Meta"></span></div>
               <div class="dj-track" id="dj2Track" role="slider" tabindex="0" aria-label="Deck 2 position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><canvas class="dj-wave" width="360" height="28" hidden></canvas><div class="rail"><div class="fill" id="dj2Fill"></div></div></div>
-              <div class="dj-deck-btns"><button type="button" class="dj2-btn" id="dj2Play">Play</button><button type="button" class="dj2-btn" id="dj2Make" title="Fade deck 2's song into the main player, from where it is; the old main song is cued on deck 2" aria-label="Swap decks: deck 2 becomes the main song and the old main song is cued on deck 2">Swap</button><button type="button" class="dj2-btn dj-pro-only" id="dj2Loop" aria-pressed="false" title="Loop between deck 2 markers (Shift+Q)" aria-label="Loop between deck 2 markers">Loop</button><button type="button" class="dj2-btn dj-pro-only" id="dj2Beat" aria-pressed="false" title="Loop the next 8, 16 or 32 beats from here (needs a known tempo)" aria-label="Beat loop, deck 2">Beat loop</button><button type="button" class="dj2-btn" id="dj2Next" hidden title="Load the next queued song on deck 2" aria-label="Load the next song on deck 2">Next song</button><button type="button" class="dj2-btn" id="dj2Eject" title="Take this song off deck 2" aria-label="Remove deck 2">Remove</button></div>
+              <div class="dj-deck-btns"><button type="button" class="dj2-btn" id="dj2Play">Play</button><button type="button" class="dj2-btn" id="dj2Make" title="Fade deck 2's song into the main player, from where it is; the old main song is cued on deck 2" aria-label="Swap decks: deck 2 becomes the main song and the old main song is cued on deck 2">Swap</button><button type="button" class="dj2-btn" id="dj2Mark" title="Drop a marker here. Tap a marker to jump, drag it to move it (drag up for finer steps down to 1 ms), press and hold to remove" aria-label="Add a marker to deck 2 here">Mark</button><button type="button" class="dj2-btn dj-pro-only" id="dj2Loop" aria-pressed="false" title="Loop between deck 2 markers (Shift+Q)" aria-label="Loop between deck 2 markers">Loop</button><button type="button" class="dj2-btn dj-pro-only" id="dj2Beat" aria-pressed="false" title="Loop the next 8, 16 or 32 beats from here (needs a known tempo)" aria-label="Beat loop, deck 2">Beat loop</button><button type="button" class="dj2-btn" id="dj2Next" hidden title="Load the next queued song on deck 2" aria-label="Load the next song on deck 2">Next song</button><button type="button" class="dj2-btn" id="dj2Eject" title="Take this song off deck 2" aria-label="Remove deck 2">Remove</button></div>
               <input type="range" id="dj2Vol" min="0" max="100" value="100" aria-label="Deck 2 volume" title="Deck 2 volume">
             </div>
           </div>
@@ -6082,6 +6087,7 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
             <span class="t tnum" id="timeDur">0:00</span>
           </div>
           <div class="controls-row">
+            <button class="player-like-btn player-dj-btn player-dj-loop-btn" id="playerDjMarkBtn" type="button" title="Drop a marker here (tap a marker to jump, drag it to move it, press and hold to remove)" aria-label="Add a marker here">Mark</button>
             <button class="player-like-btn player-speed-btn" id="playerSpeedBtn" title="Playback speed" aria-label="Playback speed: 1x">1x</button>
             <button class="ctl-btn small" id="shuffleBtn" title="Shuffle" aria-label="Shuffle" aria-pressed="false">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zM14.83 13.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
@@ -28292,6 +28298,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 614, date: '2026-12-21', items: [
+    'DJ mode, two songs: markers work on a touchscreen. The player controls stay symmetric around Play with DJ on: Mark sits on the left where Loop sits on the right. Each deck has a Mark button that drops a marker at the playing spot in the first free slot (Undo in the toast). Tap a marker to jump to it, drag it to move it, press and hold to remove it (Undo again). While you drag, slide your finger up from the bar for finer steps: fine, finer, then 1 millisecond steps, with the exact time shown above the marker. Markers are now kept to the millisecond. On a keyboard, a focused marker moves 1 ms with the arrow keys (Shift 100 ms) and Delete removes it, and keys 1 to 9 act on the deck you touched last, shown with a thin ring. Markers now show in Easy mode too.'
+  ] },
   { version: 613, date: '2026-12-21', items: [
     'DJ mode, two songs: the crossfader is now equal-power. The middle puts both decks at about 71% each, so the mix is no louder than one deck alone, and a move toward either end fades the far deck smoothly.',
     'DJ mode, two songs: deck 2 is now at the same level as the main song. Before, a song on deck 2 played about 5 dB louder than the main one at the same fader spot, and Mute only silenced the main song. Deck 2 now gets the same volume leveling and goes quiet when the app volume is 0. A YouTube ad on deck 2 stays at volume 0 whatever the crossfader does.',
@@ -39617,6 +39626,7 @@ function playerControlsPlace(){
   [playerLikeEl, playerMoreEl].forEach(el => el.classList.remove('art-fs-btn', 'art-like-btn', 'art-more-btn'));
   $('shuffleBtn').before($('playerSpeedBtn'));
   $('playerSpeedBtn').before(playerLikeEl);
+  playerLikeEl.before($('playerDjMarkBtn'));
   $('repeatBtn').after($('playerDjBtn'));
   $('playerDjBtn').after($('playerDjLoopBtn'));
   $('playerDjLoopBtn').after(playerMoreEl);
@@ -42168,8 +42178,8 @@ function djPress(n, clear){
   const list = djList();
   if (clear){ if (list[n - 1] != null){ list[n - 1] = null; djSave(key, list); showToast('Marker ' + n + ' cleared'); } }
   else if (list[n - 1] == null){
-    const t = Math.round((ad.player.getCurrentTime() || 0) * 10) / 10;
-    list[n - 1] = t; djSave(key, list); showToast('Marker ' + n + ' set at ' + djFmt(t)); djBuzz(12);
+    const t = Math.round((ad.player.getCurrentTime() || 0) * 1000) / 1000;
+    list[n - 1] = t; djSave(key, list); showToast('Marker ' + n + ' set at ' + djFmtMs(t)); djBuzz(12);
   } else djJump(list[n - 1]);
   djRender(true);
 }
@@ -42258,6 +42268,7 @@ function djLoopToggle(){
   djRender(true);
 }
 $('playerDjLoopBtn').addEventListener('click', () => djLoopToggle());
+$('playerDjMarkBtn').addEventListener('click', () => djMarkAdd(1));
 $('djBtn').addEventListener('click', () => djToggle());
 // #924: Settings > Customize can hide the DJ button (it still shows while DJ markers are on)
 function djApplyShow(on){
@@ -42279,8 +42290,9 @@ document.addEventListener('keydown', (e) => {
   e.preventDefault(); e.stopImmediatePropagation();
   if (e.repeat) return;
   const n = +m[1];
-  if (n === 0){ if (djKey() && !liveActive()) djJump(0); }
-  else djPress(n, e.shiftKey);
+  const on2 = djActive === 2 && dj2.videoId && dj2.ready;
+  if (n === 0){ if (on2) dj2Seek(0); else if (djKey() && !liveActive()) djJump(0); }
+  else if (on2) dj2Press(n, e.shiftKey); else djPress(n, e.shiftKey);
 }, true);
 
 // #932: Shift+F steps out of every bigger view (fLUX full screen, lyrics full screen, immersive flow, the desktop
@@ -42308,6 +42320,82 @@ const DJ2_KEYS = ['KeyP', 'KeyO', 'KeyI', 'KeyU', 'KeyY', 'KeyT', 'KeyR', 'KeyE'
 function dj2Busy(){ return !!dj2.videoId; }   // the main engine's SoundCloud warm-up checks this: warm plays a standby sound, which would pause deck 2
 function dj2Can(t){ return !!(t && t.videoId && !isPodcastTrack(t) && !isAudioVideoId(t.videoId) && !isLocalVideoId(t.videoId) && !isAudiusVideoId(t.videoId)); }
 function dj2List(){ const a = djStore[dj2.videoId]; const out = Array.isArray(a) ? a.slice(0, 9) : []; while (out.length < 9) out.push(null); return out; }
+// markers by hand (touch or mouse): Mark drops one at the playing spot, a tap jumps, a drag moves it, press and hold removes it (Undo in the toast).
+// While dragging, moving the finger up from the bar makes the drag finer: x1, then x0.1, x0.01 and x0.001 (a pixel is under a millisecond to a few),
+// with the exact time shown. A focused marker moves 1 ms with the arrow keys (Shift 100 ms), Delete removes it. Times are kept to the millisecond.
+var djActive = 1;   // the deck the digit keys 1 to 9 act on: the last one touched
+function djSetActive(n){
+  djActive = n;
+  const a = $('dj1Deck'), b = $('dj2Panel');
+  if (a) a.classList.toggle('is-active', n === 1 && !!dj2.videoId);
+  if (b) b.classList.toggle('is-active', n === 2 && !!dj2.videoId);
+}
+function djFmtMs(t){ const ms = Math.round(Math.max(0, t) * 1000); return formatTime(Math.floor(ms / 1000)) + '.' + String(ms % 1000).padStart(3, '0'); }
+function djMarkLabel(n, i){ return (n === 2 ? 'Deck 2 marker ' + DJ2_LETTERS[i] : 'Marker ' + (i + 1)); }
+function djMarkPut(n, i, t, refocus, key){
+  key = key || (n === 2 ? dj2.videoId : djKey()); if (!key || !(i >= 0 && i < 9)) return;
+  const a = djStore[key], list = Array.isArray(a) ? a.slice(0, 9) : []; while (list.length < 9) list.push(null);
+  list[i] = typeof t === 'number' && isFinite(t) ? Math.round(Math.max(0, t) * 1000) / 1000 : null;
+  djSave(key, list);
+  if (n === 2){ if (dj2.videoId === key) dj2Render(true); } else { djRender(true); dj1Render(true); }
+  if (refocus){ const b = $('dj' + n + 'Track').querySelector('.dj-mark[data-i="' + i + '"]'); if (b) b.focus(); }
+}
+function djMarkClear(n, i, t, key){
+  djMarkPut(n, i, null, false, key);
+  showToast(djMarkLabel(n, i) + ' removed', { label: 'Undo', run: () => djMarkPut(n, i, t, false, key) });
+}
+function djMarkAdd(n){
+  const key = n === 2 ? dj2.videoId : djKey();
+  if (!key || (n === 1 && (!djDeck() || liveActive())) || (n === 2 && !dj2.ready)) return;
+  djSetActive(n);
+  const a = djStore[key], list = Array.isArray(a) ? a.slice(0, 9) : [], i = (() => { for (let k = 0; k < 9; k++) if (typeof list[k] !== 'number') return k; return -1; })();
+  if (i < 0){ showToast('All 9 markers are used. Press and hold one to remove it'); return; }
+  const t = Math.round((n === 2 ? dj2Now() : (djDeck().player.getCurrentTime() || 0)) * 1000) / 1000;
+  djMarkPut(n, i, t, false, key); djBuzz(12);
+  showToast(djMarkLabel(n, i) + ' set at ' + djFmtMs(t), { label: 'Undo', run: () => djMarkPut(n, i, null, false, key) });
+}
+function djMarkBind(m, n, i, t, dur, track, onJump, key){
+  let st = null;
+  const home = () => { m.style.left = Math.min(100, t / dur * 100).toFixed(3) + '%'; m.classList.remove('is-drag'); const r = track.querySelector('.dj-ms'); if (r) r.remove(); };
+  const end = () => { if (st) clearTimeout(st.hold); st = null; };
+  m.addEventListener('pointerdown', (e) => {
+    e.stopPropagation(); if (e.button > 0) return;
+    djSetActive(n);
+    try { m.setPointerCapture(e.pointerId); } catch(_){}
+    st = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, cur: t, moved: false, held: false };
+    const mine = st;
+    st.hold = setTimeout(() => { if (st === mine && !mine.moved){ mine.held = true; djBuzz(25); djMarkClear(n, i, t, key); } }, 550);
+  });
+  m.addEventListener('pointermove', (e) => {
+    if (!st || e.pointerId !== st.id || st.held) return;
+    const dy = Math.abs(e.clientY - st.y);
+    if (!st.moved){ if (Math.abs(e.clientX - st.x) < 4 && dy < 6) return; st.moved = true; clearTimeout(st.hold); m.classList.add('is-drag'); }
+    const ratio = dy >= 130 ? 0.001 : dy >= 80 ? 0.01 : dy >= 30 ? 0.1 : 1, w = Math.max(1, track.getBoundingClientRect().width);
+    st.cur = Math.max(0, Math.min(dur, st.cur + (e.clientX - st.lx) / w * dur * ratio)); st.lx = e.clientX;
+    const left = Math.min(100, st.cur / dur * 100).toFixed(3) + '%'; m.style.left = left;
+    let r = track.querySelector('.dj-ms'); if (!r){ r = document.createElement('span'); r.className = 'dj-ms'; track.appendChild(r); }
+    r.style.left = left; r.textContent = djFmtMs(st.cur) + (ratio === 1 ? '' : ratio === 0.1 ? '  fine' : ratio === 0.01 ? '  finer' : '  1 ms steps');
+  });
+  m.addEventListener('pointerup', (e) => {
+    if (!st || e.pointerId !== st.id) return;
+    const s = st; end();
+    const ro = track.querySelector('.dj-ms'); if (ro) ro.remove();
+    if (s.held) return;
+    if (s.moved){ djMarkPut(n, i, s.cur, false, key); djBuzz(8); }
+    else onJump(t);
+  });
+  m.addEventListener('pointercancel', () => { end(); home(); });
+  m.addEventListener('click', (e) => { e.stopPropagation(); if (e.detail === 0) onJump(t); });   // keyboard Enter or Space; a pointer tap already jumped on pointerup
+  m.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Enter' || e.key === ' '){ e.stopPropagation(); return; }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
+      e.preventDefault(); e.stopPropagation();
+      const nt = Math.max(0, Math.min(dur, t + (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 0.1 : 0.001)));
+      djMarkPut(n, i, nt, true, key); showToast(djMarkLabel(n, i) + ' at ' + djFmtMs(nt), null, 'djmark');
+    } else if (e.key === 'Delete' || e.key === 'Backspace'){ e.preventDefault(); e.stopPropagation(); djMarkClear(n, i, t, key); }
+  });
+}
 function djMarks(track, list, dur, label, onJump, titlePrefix, deck2){
   track.querySelectorAll('.dj-mark').forEach(m => m.remove());
   if (!dur) return;
@@ -42316,10 +42404,10 @@ function djMarks(track, list, dur, label, onJump, titlePrefix, deck2){
     const m = document.createElement('button'); m.type = 'button'; m.className = 'dj-mark'; m.textContent = label(i);
     m.style.left = Math.min(100, t / dur * 100).toFixed(2) + '%';
     m.style.setProperty('--dj-c', djShade(i, deck2));
-    m.title = titlePrefix + ' marker ' + label(i) + ' at ' + djFmt(t) + '. Tap to jump';
+    m.dataset.i = String(i);
+    m.title = titlePrefix + ' marker ' + label(i) + ' at ' + djFmtMs(t) + '. Tap to jump, drag to move (drag up for finer), press and hold to remove';
     m.setAttribute('aria-label', titlePrefix + ': jump to marker ' + label(i) + ' at ' + djFmt(t));
-    m.addEventListener('pointerdown', (e) => e.stopPropagation());
-    m.addEventListener('click', (e) => { e.stopPropagation(); onJump(t); });
+    djMarkBind(m, deck2 ? 2 : 1, i, t, dur, track, onJump, deck2 ? dj2.videoId : djKey());
     track.appendChild(m);
   });
 }
@@ -42340,6 +42428,7 @@ function dj2Render(force){
   const pb = $('dj2Play'); pb.setAttribute('aria-label', dj2.playing ? 'Pause deck 2' : 'Play deck 2'); pb.title = pb.getAttribute('aria-label'); pb.classList.toggle('is-active', dj2.playing);
   pb.textContent = dj2.playing ? 'Pause' : (dj2.ended ? 'Replay' : 'Play');
   djAria(2, p2, dur); djMetaFor(dj2.track, $('dj2Meta'));
+  djSetActive(dj2.videoId ? djActive : 1);
   dj1Render(force);
   djSpinSync();
 }
@@ -42578,7 +42667,7 @@ function dj2Eject(quiet){
   dj2.videoId = ''; dj2.title = ''; dj2.kind = ''; dj2.player = null; dj2.widget = null; dj2.track = null; dj2.art = ''; dj2.pos = 0; dj2.dur = 0; dj2.playing = false; dj2.wantPlay = false; dj2.ready = false; dj2.ended = false; dj2._ad = false; djWave(2, ''); dj2.g = 1; djXfG1 = 1;
   [1, 2].forEach(n => { const el = $('dj' + n + 'Disc'); if (el){ el.style.rotate = ''; el.classList.remove('is-spin'); } DJ_REC[n].a = 0; });
   $('djXf').value = 50; try { reapplyLevel(); } catch(e){}
-  document.body.classList.remove('dj2-on');
+  document.body.classList.remove('dj2-on'); djSetActive(1);
   dj2Render(true);
   if (!quiet) showToast('Deck 2 off');
 }
@@ -42765,11 +42854,15 @@ function dj2Press(n, clear){
   if (!dj2.videoId || !dj2.ready) return;
   const list = dj2List(), L = DJ2_LETTERS[n - 1];
   if (clear){ if (list[n - 1] != null){ list[n - 1] = null; djSave(dj2.videoId, list); showToast('Deck 2 marker ' + L + ' cleared'); } }
-  else if (list[n - 1] == null){ const t = Math.round(dj2.pos * 10) / 10; list[n - 1] = t; djSave(dj2.videoId, list); showToast('Deck 2 marker ' + L + ' set at ' + djFmt(t)); djBuzz(12); }
+  else if (list[n - 1] == null){ const t = Math.round(dj2Now() * 1000) / 1000; list[n - 1] = t; djSave(dj2.videoId, list); showToast('Deck 2 marker ' + L + ' set at ' + djFmtMs(t)); djBuzz(12); }
   else dj2Seek(list[n - 1]);
   dj2Render(true); djRender(true);
 }
 $('dj2Play').addEventListener('click', dj2Toggle);
+$('dj1Mark').addEventListener('click', () => djMarkAdd(1));
+$('dj2Mark').addEventListener('click', () => djMarkAdd(2));
+$('dj1Deck').addEventListener('pointerdown', () => djSetActive(1), true);
+$('dj2Panel').addEventListener('pointerdown', () => djSetActive(2), true);
 $('dj2Eject').addEventListener('click', () => { djRecEv('E'); dj2Forget(); dj2Eject(); });
 $('dj2Vol').addEventListener('input', (e) => { dj2.vol = +e.target.value; if (dj2.player) dj2.player.vol(dj2VolNow()); });
 $('dj1Vol').addEventListener('input', (e) => { voiceSetAppVolume(+e.target.value); });
