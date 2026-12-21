@@ -2692,6 +2692,11 @@ body:not(.dj-pro) .dj-deck input[type=range],body:not(.dj-pro) .dj-track .dj-mar
 .dj-help-pop{position:absolute;left:0;right:0;top:0;z-index:5;padding:12px 14px;border-radius:12px;background:rgba(18,18,18,.94);color:#fff;font-size:12px;line-height:1.5}
 .dj-help-pop[hidden]{display:none}
 .dj-help-pop b{font-weight:700}
+.dj-sets{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.dj-set-row{display:flex;align-items:center;gap:6px}
+.dj-set-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dj-help.is-rec{background:#e5484d;color:#fff}
+.dj-sets .dj2-btn{align-self:flex-start}
 .dj-pills{position:absolute;left:0;right:0;bottom:10px;z-index:5;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;pointer-events:none}
 .dj2-add{display:none;pointer-events:auto;align-items:center;max-width:90%;min-height:32px;padding:6px 14px;border:0;border-radius:16px;background:rgba(18,18,18,.82);color:#fff;font:700 12px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
 body.dj-on:not(.dj2-on) .dj2-add{display:flex}
@@ -6008,7 +6013,7 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
             <button type="button" class="dj-mode" id="djModeBtn" aria-pressed="false" title="Easy mode. Tap for Pro: volume trims, markers, tempo and key, deck 2 keys">Easy</button>
             <button type="button" class="dj-help" id="djHelp" aria-expanded="false" aria-controls="djHelpPop" aria-label="Keys and gestures" title="Keys and gestures">?</button>
           </div>
-          <div class="dj-help-pop" id="djHelpPop" hidden><b>Records:</b> drag to rewind, fast forward or scratch. Hold one to stop it. With a record focused, arrow keys move 1 second (Shift 5), Space plays or pauses.<br><b>Crossfader:</b> slide toward 1 or 2 to bring that song in. <b>Mix next</b> fades into the next queued song. <b>Swap</b> brings deck 2's song in as the main one and cues the old main song on deck 2.<span class="dj-pro-only"><br><b>Deck 1 markers:</b> keys 1 to 9 (Shift clears), 0 restarts, L loops.<br><b>Deck 2 markers:</b> P O I U Y T R E W (Shift clears), Q restarts, Shift+Q loops it. <b>Beat loop</b> repeats the next 8, 16 or 32 beats when the tempo is known.</span><br><b>Easy / Pro:</b> the chip beside the ? switches. Pro adds volume trims, markers, tempo and key, and the deck 2 keys.</div>
+          <div class="dj-help-pop" id="djHelpPop" hidden><b>Records:</b> drag to rewind, fast forward or scratch. Hold one to stop it. With a record focused, arrow keys move 1 second (Shift 5), Space plays or pauses.<br><b>Crossfader:</b> slide toward 1 or 2 to bring that song in. <b>Mix next</b> fades into the next queued song. <b>Swap</b> brings deck 2's song in as the main one and cues the old main song on deck 2.<span class="dj-pro-only"><br><b>Deck 1 markers:</b> keys 1 to 9 (Shift clears), 0 restarts, L loops.<br><b>Deck 2 markers:</b> P O I U Y T R E W (Shift clears), Q restarts, Shift+Q loops it. <b>Beat loop</b> repeats the next 8, 16 or 32 beats when the tempo is known.</span><br><b>Easy / Pro:</b> the chip beside the ? switches. Pro adds volume trims, markers, tempo and key, and the deck 2 keys.<div class="dj-sets dj-pro-only"><button type="button" class="dj2-btn" id="djRecBtn" aria-pressed="false" title="Record what you do on the decks, then replay it or share it as a link">Record set</button><div id="djSetList"></div></div></div>
           <div class="dj-ctls">
             <div class="dj-deck" id="dj1Deck">
               <div class="dj-deck-title" id="dj1Title"></div>
@@ -24329,6 +24334,7 @@ function beginImportFromParsedLink(parsed, targetIndex){
 // successful import) so a bad/expired link can't get stuck re-triggering on
 // every reload of the same tab.
 function applySharedImportFromUrl(){
+  try { if (djSetFromUrl()) return; } catch(e){}
   let sourceLink, trackParam;
   try{
     const params = new URLSearchParams(location.search);
@@ -28278,6 +28284,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 611, date: '2026-12-21', items: [
+    'DJ mode, two songs: saved sets. In Pro, open the ? panel and tap Record set, play with the decks (load deck 2, move a record, the crossfader, Swap), then Stop. The set is kept on your device with Replay, Link and Delete. A link opens straight into the replay: one tap on Play set, and the songs and your moves play back. It records moves, not audio, and nothing is stored on a server.',
+  ] },
   { version: 610, date: '2026-12-21', items: [
     'DJ mode, two songs: in Pro, a SoundCloud song shows its waveform behind its deck bar. On Android, a record gives a short tick every quarter turn while you drag it, and setting a marker ticks too. The first time you turn DJ on, and the first time you load deck 2, a short tip says what to tap next.',
   ] },
@@ -42125,8 +42134,9 @@ function djSave(key, list){
   lsSet(LS_CUES, djStore);
 }
 function djDeck(){ const ad = activeDeck(); return ad && ad.player && ad.player.getCurrentTime && ad.player.seekTo ? ad : null; }
-function djJump(sec){
+function djJump(sec, quiet){
   const ad = djDeck(); if (!ad) return;
+  if (!quiet) djRecEv('S', 1, Math.round(sec));
   const dur = ad.player.getDuration ? ad.player.getDuration() || 0 : 0;
   ad.player.seekTo(Math.max(0, dur ? Math.min(sec, dur - 1) : sec), true);
   try { updateSeekUI(); } catch(e){}
@@ -42195,7 +42205,7 @@ function djToggle(on){
     const l = 'DJ markers: ' + (djOn ? 'on' : 'off'); pb.title = l; pb.setAttribute('aria-label', l);
   }
   document.body.classList.toggle('dj-on', djOn);
-  if (!djOn){ djLoopStop(); if (dj2.videoId){ dj2Save(); dj2Eject(true); } }   // #931: DJ off takes deck 2 off too, so its keys are free again
+  if (!djOn){ djReplayStop(true); djRecStop(); djLoopStop(); if (dj2.videoId){ dj2Save(); dj2Eject(true); } }   // #931: DJ off takes deck 2 off too, so its keys are free again
   showToast(djOn ? 'DJ markers on: 1 to 9 set or jump, Shift+1 to 9 clear, 0 restarts' : 'DJ markers off');
   if (djOn) djHint('djHint1', 'Tip: tap + Deck 2 to play the next song alongside this one, then slide the crossfader');
   djRender(true);
@@ -42210,7 +42220,7 @@ function djLoopRun(key, a, b, beat){
     if (!djLoop || djKey() !== djLoop.key){ djLoopStop(); djRender(true); return; }
     const d = djDeck(); if (!d || djDrag) return;   // a scratch past the loop start is allowed; the loop picks up when the hand lifts
     const t = d.player.getCurrentTime() || 0;
-    if (t >= djLoop.b - 0.15 || t < djLoop.a - 1) djJump(djLoop.a);
+    if (t >= djLoop.b - 0.15 || t < djLoop.a - 1) djJump(djLoop.a, true);
   }, 150);
   djBeatSync();
 }
@@ -42458,6 +42468,7 @@ function djXfApply(){
   const x = (+$('djXf').value || 0) / 100;
   djXfG1 = Math.min(1, 2 * (1 - x)); dj2.g = Math.min(1, 2 * x);
   reapplyLevel(); if (dj2.player) dj2.player.vol(dj2VolNow());
+  djRecEv('X', Math.round(x * 100));
 }
 $('djXf').addEventListener('input', djXfApply);
 function djApplyPro(on, quiet){
@@ -42469,7 +42480,7 @@ function djApplyPro(on, quiet){
 }
 djApplyPro(lsGet(LS_DJ_PRO, false) === true, true);   // Easy by default
 $('djModeBtn').addEventListener('click', () => { const on = !document.body.classList.contains('dj-pro'); lsSet(LS_DJ_PRO, on); djApplyPro(on); });
-$('djHelp').addEventListener('click', () => { const pop = $('djHelpPop'); pop.hidden = !pop.hidden; $('djHelp').setAttribute('aria-expanded', String(!pop.hidden)); });
+$('djHelp').addEventListener('click', () => { const pop = $('djHelpPop'); pop.hidden = !pop.hidden; if (!pop.hidden) djSetList(); $('djHelp').setAttribute('aria-expanded', String(!pop.hidden)); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('djHelpPop').hidden){ $('djHelpPop').hidden = true; $('djHelp').setAttribute('aria-expanded', 'false'); } });
 // Mix into next song: the engine's own manual-skip crossfade (both songs overlap, ads and queue handled as for Next) over at
 // least 8 s, started now instead of at the end. Not counted as a skip. SoundCloud into SoundCloud cannot overlap, so it cuts.
@@ -42505,7 +42516,7 @@ function djSwapDecks(){
       if (p >= 1){
         clearInterval(iv); dj2Forget(); dj2Eject(true);
         // the old main song is cued on deck 2 where it faded out, paused: press Play to bring it back in
-        if (oldTr && dj2Can(oldTr)) dj2Load(oldTr, oldE && oldE.plId, oldE && oldE.idx, { at: oldPos + (Date.now() - swapT0) / 1000, paused: true });
+        if (oldTr && dj2Can(oldTr)) dj2Load(oldTr, oldE && oldE.plId, oldE && oldE.idx, { at: oldPos + (Date.now() - swapT0) / 1000, paused: true, noRec: true });
       }
     }, 100);
   } };
@@ -42513,6 +42524,7 @@ function djSwapDecks(){
   try { playIndex(state.queuePos + 1, { crossfade: true }); }
   finally {
     skipFadeOverrideMs = 0;
+    if (djSwap.engaged) djRecEv('W');
     if (!djSwap.engaged){ djXfG1 = g; showToast("Couldn't blend into deck 2's song. Remove deck 2 if it doubles up"); }
     djSwap = null;
   }
@@ -42578,7 +42590,7 @@ function dj2Load(t, plId, idx, o){
       if (!ok()) return;
       if (dj2.playing && dj2.wantPlay){
         // the main player's next SoundCloud song took deck 2's lane and SoundCloud paused it: put deck 2 in the lane the main song is not in, from where it was (once per 20 s, so it cannot loop)
-        if (SC_LANES && Date.now() - (dj2.recAt || 0) > 20000){ const t = dj2.track, pl = dj2.plId, ix = dj2.idx, at = dj2.pos; setTimeout(() => { if (dj2.gen === myGen){ dj2Load(t, pl, ix, { at }); dj2.recAt = Date.now(); } }, 0); return; }
+        if (SC_LANES && Date.now() - (dj2.recAt || 0) > 20000){ const t = dj2.track, pl = dj2.plId, ix = dj2.idx, at = dj2.pos; setTimeout(() => { if (dj2.gen === myGen){ dj2Load(t, pl, ix, { at, noRec: true }); dj2.recAt = Date.now(); } }, 0); return; }
         showToast('SoundCloud paused deck 2 because the main song is also SoundCloud. Tap Play on deck 2');
       }
       dj2.playing = false; dj2.wantPlay = false; dj2Render();
@@ -42618,6 +42630,7 @@ function dj2Load(t, plId, idx, o){
     if (!document.hidden) dj2Render();
   }, 250);
   dj2Save(); dj2Render(true);
+  if (!o.noRec) djRecEv('L', djRecTrack(t), Math.round(o.at || 0), o.paused ? 0 : 1);
   djHint('djHint2', 'Tip: drag a record to rewind or scratch, hold it to stop it. The ? shows every key');
   showToast('Deck 2: ' + (t.title || 'song') + (document.body.classList.contains('dj-pro') ? '. Keys P O I U Y T R E W set markers, Q restarts' : '. Crossfader mixes them'));
 }
@@ -42631,7 +42644,7 @@ function dj2LoopRun(a, b, beat){
     if (!dj2Loop || dj2.videoId !== dj2Loop.key){ dj2LoopStop(); return; }
     if (djDrag && djDrag.deck === 2) return;
     const t = dj2Now();
-    if (t >= dj2Loop.b - 0.15 || t < dj2Loop.a - 1) dj2Seek(dj2Loop.a);
+    if (t >= dj2Loop.b - 0.15 || t < dj2Loop.a - 1) dj2Seek(dj2Loop.a, true);
   }, 150);
   djBeatSync();
 }
@@ -42672,8 +42685,8 @@ function djBeatSync(){
 $('dj1Beat').addEventListener('click', () => djBeatCycle(1));
 $('dj2Beat').addEventListener('click', () => djBeatCycle(2));
 $('dj2Loop').addEventListener('click', dj2LoopToggle);
-function dj2Seek(s){ if (dj2.player && dj2.ready) dj2.player.seek(Math.max(0, dj2.dur ? Math.min(s, dj2.dur - 1) : s)); dj2Render(); }
-function dj2Toggle(){ if (!dj2.player || !dj2.ready) return; dj2.hold = false; dj2.wantPlay = !dj2.playing; if (dj2.playing) dj2.player.pause(); else dj2.player.play(); }
+function dj2Seek(s, quiet){ if (!quiet) djRecEv('S', 2, Math.round(s)); if (dj2.player && dj2.ready) dj2.player.seek(Math.max(0, dj2.dur ? Math.min(s, dj2.dur - 1) : s)); dj2Render(); }
+function dj2Toggle(){ if (!dj2.player || !dj2.ready) return; dj2.hold = false; dj2.wantPlay = !dj2.playing; djRecEv('P', 2, dj2.wantPlay ? 1 : 0); if (dj2.playing) dj2.player.pause(); else dj2.player.play(); }
 function dj2Press(n, clear){
   if (!dj2.videoId || !dj2.ready) return;
   const list = dj2List(), L = DJ2_LETTERS[n - 1];
@@ -42683,7 +42696,7 @@ function dj2Press(n, clear){
   dj2Render(true); djRender(true);
 }
 $('dj2Play').addEventListener('click', dj2Toggle);
-$('dj2Eject').addEventListener('click', () => { dj2Forget(); dj2Eject(); });
+$('dj2Eject').addEventListener('click', () => { djRecEv('E'); dj2Forget(); dj2Eject(); });
 $('dj2Vol').addEventListener('input', (e) => { dj2.vol = +e.target.value; if (dj2.player) dj2.player.vol(dj2VolNow()); });
 $('dj1Vol').addEventListener('input', (e) => { voiceSetAppVolume(+e.target.value); });
 $('dj2Track').addEventListener('pointerdown', (e) => {
@@ -42705,6 +42718,141 @@ document.addEventListener('keydown', (e) => {
   if (e.repeat) return;
   if (i < 0){ if (e.shiftKey) dj2LoopToggle(); else dj2Seek(0); } else dj2Press(i + 1, e.shiftKey);
 }, true);
+
+/* ---------- DJ sets (#931): record what you do on the decks, replay it, share it as a link ----------
+   A set is data, not audio: the song list, where the main song started, and a timeline of moves (load deck 2, seek,
+   play or pause deck 2, crossfader, Swap, Remove). The link carries it in ?djset= (url-safe base64 of a small JSON, at
+   most DJSET_MAX chars, so no server and nothing stored anywhere). Opening it shows one "Play set" tap (browsers need a
+   tap before sound); replay drives the same functions a hand would. Anything in the link is validated before use:
+   song ids must look like YouTube or SoundCloud ids, text is trimmed, every number is clamped, unknown moves dropped. */
+const LS_DJSETS = 'ebbless:djSets', DJSET_MAX = 3400, DJSET_EVENTS = 300, DJSET_CODES = 'LSPXWE';
+var djRec = null, djPlay = null;
+function djSetEnc(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function djSetDec(str){ let b = String(str).replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '='; return JSON.parse(decodeURIComponent(escape(atob(b)))); }
+function djSetParse(str){   // returns a clean set or null
+  if (typeof str !== 'string' || !str || str.length > DJSET_MAX + 200 || !/^[A-Za-z0-9_-]+$/.test(str)) return null;
+  let o; try { o = djSetDec(str); } catch(e){ return null; }
+  if (!o || o.v !== 1 || !Array.isArray(o.tr) || o.tr.length < 1 || o.tr.length > 8 || !Array.isArray(o.ev) || o.ev.length > DJSET_EVENTS) return null;
+  const clean = (x) => String(x == null ? '' : x).replace(/[\u0000-\u001f\u007f<>]/g, '').slice(0, 100);
+  const num = (x, lo, hi) => { x = +x; return isFinite(x) ? Math.max(lo, Math.min(hi, x)) : null; };
+  const tr = [];
+  for (const x of o.tr){ if (!x || typeof x.v !== 'string' || !(/^[A-Za-z0-9_-]{11}$/.test(x.v) || /^sc:\d{1,12}$/.test(x.v))) return null; tr.push({ v: x.v, t: clean(x.t), a: clean(x.a) }); }
+  const ev = [];
+  for (const e of o.ev){
+    if (!Array.isArray(e) || e.length < 2 || e.length > 5 || typeof e[1] !== 'string' || e[1].length !== 1 || DJSET_CODES.indexOf(e[1]) < 0) continue;
+    const t = num(e[0], 0, 72000), c = e[1]; if (t == null) continue;
+    if (c === 'L'){ const i = num(e[2], 0, tr.length - 1), at = num(e[3], 0, 36000); if (i == null || at == null) continue; ev.push({ t, c, i: Math.floor(i), at, play: e[4] ? 1 : 0 }); }
+    else if (c === 'S'){ const n = e[2] === 2 ? 2 : 1, sec = num(e[3], 0, 36000); if (sec == null) continue; ev.push({ t, c, n, sec }); }
+    else if (c === 'P'){ ev.push({ t, c, play: e[3] ? 1 : 0 }); }
+    else if (c === 'X'){ const x = num(e[2], 0, 100); if (x == null) continue; ev.push({ t, c, x }); }
+    else ev.push({ t, c });
+  }
+  ev.sort((a, b) => a.t - b.t);
+  return { tr, p: num(o.p, 0, 36000) || 0, ev };
+}
+function djRecTrack(t){
+  let i = djRec ? djRec.tr.findIndex(x => x.v === t.videoId) : 0;
+  if (djRec && i < 0){ djRec.tr.push({ v: t.videoId, t: String(t.title || '').slice(0, 100), a: String(t.artist || '').slice(0, 100) }); i = djRec.tr.length - 1; }
+  return i;
+}
+function djRecEv(code){
+  if (!djRec || djPlay) return;
+  const a = [Math.round((Date.now() - djRec.t0) / 100), code];
+  const args = Array.prototype.slice.call(arguments, 1);
+  if (code === 'L'){ a.push(args[0], args[1], args[2]); } else if (code === 'S'){ a.push(args[0], args[1]); } else if (code === 'P'){ a.push(args[0], args[1]); } else if (code === 'X'){ a.push(args[0]); }
+  const last = djRec.ev[djRec.ev.length - 1];
+  if (last && a[1] === last[1] && (code === 'X' || (code === 'S' && last[2] === args[0])) && a[0] - last[0] < 3) djRec.ev[djRec.ev.length - 1] = a; else djRec.ev.push(a);
+  if (djRec.ev.length > DJSET_EVENTS || djSetEnc({ v: 1, tr: djRec.tr, p: djRec.p, ev: djRec.ev }).length > DJSET_MAX){ djRec.ev.pop(); djRecStop('That set is full, so it stopped here'); }
+}
+function djRecUI(on){ const b = $('djRecBtn'), h = $('djHelp'); if (b){ b.textContent = on ? 'Stop recording' : 'Record set'; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', String(on)); } if (h) h.classList.toggle('is-rec', on); }
+function djRecStart(){
+  const t = currentTrack(), ad = djDeck();
+  if (!djOn || !t || !ad || !dj2Can(t)){ showToast('Turn DJ on and play a YouTube or SoundCloud song first'); return; }
+  djReplayStop(true);
+  djRec = { t0: Date.now(), tr: [], ev: [], p: Math.round(ad.player.getCurrentTime() || 0) };
+  djRecTrack(t);
+  if (dj2.videoId && dj2.track) djRecEv('L', djRecTrack(dj2.track), Math.round(dj2.pos), dj2.playing ? 1 : 0);
+  djRecUI(true); showToast('Recording your moves on the decks. Stop it from the ? panel');
+}
+function djRecStop(msg){
+  if (!djRec) return;
+  const r = djRec; djRec = null; djRecUI(false);
+  if (!r.ev.length){ showToast('Nothing recorded: load deck 2 and move a record or the crossfader first'); return; }
+  const secs = Math.round(r.ev[r.ev.length - 1][0] / 10), list = lsGet(LS_DJSETS, []).filter(x => x && typeof x.d === 'string').slice(0, 4);
+  const item = { id: Date.now().toString(36), name: (r.tr[0].t || 'Set') + ' ' + djFmt(secs), d: djSetEnc({ v: 1, tr: r.tr, p: r.p, ev: r.ev }) };
+  list.unshift(item); lsSet(LS_DJSETS, list); djSetList();
+  showToast((msg || 'Set saved') + '. Open the ? panel to replay it', { label: 'Copy link', run: () => djSetCopy(item) });
+}
+function djSetLink(item){ return location.origin + location.pathname + '?djset=' + item.d; }
+function djSetCopy(item){
+  const url = djSetLink(item);
+  try { navigator.clipboard.writeText(url).then(() => showToast('Link copied. Anyone who opens it can replay your set'), () => showToast('Could not copy. Your browser blocked it')); }
+  catch(e){ showToast('Could not copy. Your browser blocked it'); }
+}
+function djSetList(){
+  const box = $('djSetList'); if (!box) return; box.textContent = '';
+  lsGet(LS_DJSETS, []).forEach(item => {
+    if (!item || typeof item.d !== 'string') return;
+    const row = document.createElement('div'); row.className = 'dj-set-row';
+    const nm = document.createElement('span'); nm.textContent = String(item.name || 'Set').slice(0, 60); row.appendChild(nm);
+    const mk = (txt, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dj2-btn'; b.textContent = txt; b.setAttribute('aria-label', label + ': ' + nm.textContent); b.addEventListener('click', fn); row.appendChild(b); };
+    mk('Replay', 'Replay set', () => { const set = djSetParse(item.d); if (set) djReplayStart(set); else showToast("That set can't be replayed"); });
+    mk('Link', 'Copy link to set', () => djSetCopy(item));
+    mk('Delete', 'Delete set', () => { lsSet(LS_DJSETS, lsGet(LS_DJSETS, []).filter(x => x && x.id !== item.id)); djSetList(); });
+    box.appendChild(row);
+  });
+}
+$('djRecBtn').addEventListener('click', () => { if (djRec) djRecStop(); else djRecStart(); });
+function djReplayStop(quiet){
+  if (!djPlay) return;
+  djPlay.timers.forEach(clearTimeout); clearInterval(djPlay.wait); djPlay = null;
+  try { toastClose('djset'); } catch(e){}
+  if (!quiet) showToast('Replay stopped');
+}
+function djReplayStart(set){
+  djReplayStop(true); djRecStop();
+  const pl = { id: 'djset-' + Date.now().toString(36), name: 'DJ set', source: 'djset', tracks: set.tr.map(x => ({ videoId: x.v, title: x.t || 'Song', artist: x.a })) };
+  if (!djOn) djToggle(true);
+  loadPlaylistIntoPlayer(pl); setView('player'); buildQueueFrom(0, pl.id); loadIndex(state.queuePos, true);
+  const run = { timers: [], wait: 0, pl }; djPlay = run;
+  toastPush({ key: 'djset', msg: 'Replaying a DJ set. Waiting for the first song', action: { label: 'Stop', run: () => djReplayStop() }, ms: 30000 });
+  let tries = 0;
+  run.wait = setInterval(() => {   // start the clock once the main song is really playing (an ad can come first)
+    if (djPlay !== run){ clearInterval(run.wait); return; }
+    const ad = djDeck();
+    if (!(ad && ad.confirmed && ad.player.getPlayerState && ad.player.getPlayerState() === 1 && (ad.player.getDuration() || 0) > 0)){ if (++tries > 120){ djReplayStop(); showToast("The set couldn't start: the first song didn't play"); } return; }
+    clearInterval(run.wait);
+    if (set.p > 2) djJump(set.p, true);
+    toastUpdate('djset', 'Replaying a DJ set');
+    set.ev.forEach(e => run.timers.push(setTimeout(() => { if (djPlay === run) djReplayDo(e, run); }, e.t * 100)));
+    const end = (set.ev.length ? set.ev[set.ev.length - 1].t * 100 : 0) + 1500;
+    run.timers.push(setTimeout(() => { if (djPlay === run){ djPlay = null; showToast('Set finished'); } }, end));
+  }, 500);
+}
+function djWhenDeck2(run, fn, n){   // deck 2 is still loading when the move comes: try again for up to 10 s
+  n = n || 0;
+  if (djPlay !== run) return;
+  if (dj2.ready) fn(); else if (dj2.videoId && n < 14) run.timers.push(setTimeout(() => djWhenDeck2(run, fn, n + 1), 700));
+}
+function djReplayDo(e, run){
+  try {
+    if (e.c === 'L'){ const t = run.pl.tracks[e.i]; if (t) dj2Load(t, run.pl.id, e.i, { at: e.at, paused: !e.play, noRec: true }); }
+    else if (e.c === 'S'){ if (e.n === 2) djWhenDeck2(run, () => dj2Seek(e.sec, true)); else djJump(e.sec, true); }
+    else if (e.c === 'P'){ djWhenDeck2(run, () => { if (!!dj2.playing !== !!e.play) dj2Toggle(); }); }
+    else if (e.c === 'X'){ $('djXf').value = e.x; djXfApply(); }
+    else if (e.c === 'W'){ djSwapDecks(); }
+    else if (e.c === 'E'){ dj2Forget(); dj2Eject(true); }
+  } catch(err){}
+}
+function djSetFromUrl(){   // ?djset= : validate, strip it from the address, offer one tap to play
+  const q = new URLSearchParams(location.search), raw = q.get('djset'); if (raw == null) return false;
+  try { q.delete('djset'); const rest = q.toString(); history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch(e){}
+  const set = djSetParse(raw);
+  if (!set){ showToast("That DJ set link isn't valid"); return true; }
+  const first = set.tr[0].t || 'a DJ set';
+  toastPush({ key: 'djset-open', msg: 'A DJ set was shared with you: ' + first, action: { label: 'Play set', run: () => djReplayStart(set) }, ms: 60000 });
+  return true;
+}
 
 function kbSeekBy(delta){
   if (state.queuePos < 0) return;
