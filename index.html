@@ -28293,6 +28293,7 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
   { version: 613, date: '2026-12-21', items: [
+    'DJ mode, two songs: the crossfader is now equal-power. The middle puts both decks at about 71% each, so the mix is no louder than one deck alone, and a move toward either end fades the far deck smoothly.',
     'DJ mode, two songs: deck 2 is now at the same level as the main song. Before, a song on deck 2 played about 5 dB louder than the main one at the same fader spot, and Mute only silenced the main song. Deck 2 now gets the same volume leveling and goes quiet when the app volume is 0. A YouTube ad on deck 2 stays at volume 0 whatever the crossfader does.',
     'DJ mode, two songs: deck 2 can no longer freeze from a flood of seeks (fast jog wheel, key repeat, quick dragging). Seeks to deck 2 are sent at most about 8 times a second with the last spot winning. Play and Pause ask the player what it is really doing, press Play again by itself if the deck did not start, and a deck that stops moving for 4 seconds is nudged back to life. Moving a record out of a deck 2 loop now ends the loop instead of snapping back.',
     'A replayed DJ set now shows "Replaying a DJ set" once the first song is playing, also when another message was on screen at that moment.'
@@ -28323,7 +28324,7 @@ const WHATS_NEW = [
   ] },
   { version: 604, date: '2026-12-20', items: [
     'DJ mode, two songs: a plain tap on a record no longer jumps the song, and holding a record still stops its sound until you let go. Turning DJ off now takes deck 2 off too.',
-    'DJ mode, two songs: a crossfader sits under the decks (middle keeps both at full volume), the left volume slider follows the app volume, and each deck shows its tempo and key when known.',
+    'DJ mode, two songs: a crossfader sits under the decks (equal-power: the middle puts both decks at about 71%), the left volume slider follows the app volume, and each deck shows its tempo and key when known.',
     'DJ mode: with DJ on, a "+ Deck 2" button on the art plays the up next song on deck 2 in one tap. A "?" explains the keys, and records and deck bars work with the keyboard (arrows, Space). Eject is now Remove, and a finished deck 2 says Replay.',
     'The spinning records stop in Eco mode, with reduced motion, when the player is covered, and while paused. A lock-screen pause now silences deck 2 too.',
   ] },
@@ -42480,10 +42481,10 @@ function djSliderKeys(el, n){   // records and deck bars: arrows move 1 s (Shift
 });
 // deck 2's level: its trim and the crossfader like before, plus the same loudness leveling the main deck gets (a song sat at 100 against a main song at 56 was about 5 dB louder), and silent when the app volume is zero (Mute)
 function dj2VolNow(){ return voiceVolPct > 0 ? Math.round(dj2.vol * dj2.g * levelGainFor(dj2.videoId)) : 0; }
-// crossfader: 50 keeps both decks at full volume; toward either end the far deck fades out (flat-top curve, like a hardware fader)
+// crossfader: equal-power curve. The middle puts both decks at about 71% each so the mix is as loud as one deck at full; each end is one deck alone
 function djXfApply(){
   const x = (+$('djXf').value || 0) / 100;
-  djXfG1 = Math.min(1, 2 * (1 - x)); dj2.g = Math.min(1, 2 * x);
+  djXfG1 = Math.cos(x * Math.PI / 2); dj2.g = Math.sin(x * Math.PI / 2);
   reapplyLevel();   // also levels deck 2
   djRecEv('X', Math.round(x * 100));
 }
