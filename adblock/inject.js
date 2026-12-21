@@ -35,7 +35,10 @@
     addCss();
     document.addEventListener('DOMContentLoaded', addCss);
     const skipSel = cfg.sel.skip.join(',');
-    let sped = null; // { muted, rate } the page had before we touched an ad
+    // { muted, rate } the page had before we touched an ad. Kept on window, not in
+    // this run: the app injects this script again on every frame event (navigate,
+    // finish-load, dom-ready, Reload now), and a run that lost this while an ad was
+    // playing left the song muted at 16x speed once the ad ended (#946).
     const tick = () => {
       try {
         addCss();
@@ -48,7 +51,7 @@
         if (isAd) {
           const skip = document.querySelector(skipSel);
           if (skip) { skip.click(); stats.skipped++; }
-          if (!sped) sped = { muted: video.muted, rate: video.playbackRate };
+          if (!window.__ebblessAdSped) window.__ebblessAdSped = { muted: video.muted, rate: video.playbackRate };
           video.muted = true;
           video.playbackRate = 16;
           // Jump ahead only inside what the ad has already loaded. Seeking to the
@@ -60,11 +63,12 @@
             if (video.readyState >= 3 && end - video.currentTime > 1) video.currentTime = end - 0.3;
           } catch (e) {}
           stats.sped++;
-        } else if (sped) {
+        } else if (window.__ebblessAdSped) {
           // ad over: hand the player back the way the page had it
-          video.playbackRate = sped.rate || 1;
+          const sped = window.__ebblessAdSped;
+          window.__ebblessAdSped = null;
+          video.playbackRate = sped.rate && sped.rate <= 2 ? sped.rate : 1;
           if (!sped.muted) video.muted = false;
-          sped = null;
         }
       } catch (e) {}
     };
