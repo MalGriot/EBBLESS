@@ -2679,6 +2679,9 @@ html.ebb-eco .dj-rec-disc,html.reduce-motion .dj-rec-disc{animation:none}
 .dj2-add#dj2Back{display:none}
 body.dj-on.dj2-saved:not(.dj2-on) .dj2-add#dj2Back{display:flex}
 .dj-track .dj-mark::before{content:'';position:absolute;inset:-4px -4px 0 -4px}   /* 24 px touch target, same look */
+.dj-wave{position:absolute;left:0;top:0;width:100%;height:100%;opacity:.3;color:var(--player-accent,var(--accent));pointer-events:none}   /* drawn once, never animated: SoundCloud songs only, Pro only */
+body:not(.dj-pro) .dj-wave{display:none}
+body.dj-pro .dj-track.has-wave{height:28px}
 .dj-track:focus-visible{outline:2px solid var(--player-accent,var(--accent));outline-offset:3px;border-radius:4px}
 .dj-xf{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700}
 .dj-xf input{flex:1;min-width:0;margin:0}
@@ -6010,14 +6013,14 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
             <div class="dj-deck" id="dj1Deck">
               <div class="dj-deck-title" id="dj1Title"></div>
               <div class="dj-deck-bar"><span class="t tnum" id="dj1Time"></span><span class="dj-meta" id="dj1Meta"></span></div>
-              <div class="dj-track" id="dj1Track" role="slider" tabindex="0" aria-label="Deck 1 position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="rail"><div class="fill" id="dj1Fill"></div></div></div>
+              <div class="dj-track" id="dj1Track" role="slider" tabindex="0" aria-label="Deck 1 position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><canvas class="dj-wave" width="360" height="28" hidden></canvas><div class="rail"><div class="fill" id="dj1Fill"></div></div></div>
               <div class="dj-deck-btns dj-pro-only"><button type="button" class="dj2-btn" id="dj1Beat" aria-pressed="false" title="Loop the next 8, 16 or 32 beats from here (needs a known tempo)" aria-label="Beat loop, deck 1">Beat loop</button></div>
               <input type="range" id="dj1Vol" min="0" max="100" value="100" aria-label="Deck 1 volume" title="Deck 1 volume">
             </div>
             <div class="dj-deck" id="dj2Panel" hidden>
               <div class="dj-deck-title" id="dj2Title"></div>
               <div class="dj-deck-bar"><span class="t tnum" id="dj2Time"></span><span class="dj-meta" id="dj2Meta"></span></div>
-              <div class="dj-track" id="dj2Track" role="slider" tabindex="0" aria-label="Deck 2 position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="rail"><div class="fill" id="dj2Fill"></div></div></div>
+              <div class="dj-track" id="dj2Track" role="slider" tabindex="0" aria-label="Deck 2 position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><canvas class="dj-wave" width="360" height="28" hidden></canvas><div class="rail"><div class="fill" id="dj2Fill"></div></div></div>
               <div class="dj-deck-btns"><button type="button" class="dj2-btn" id="dj2Play">Play</button><button type="button" class="dj2-btn" id="dj2Make" title="Fade deck 2's song into the main player, from where it is; the old main song is cued on deck 2" aria-label="Swap decks: deck 2 becomes the main song and the old main song is cued on deck 2">Swap</button><button type="button" class="dj2-btn dj-pro-only" id="dj2Loop" aria-pressed="false" title="Loop between deck 2 markers (Shift+Q)" aria-label="Loop between deck 2 markers">Loop</button><button type="button" class="dj2-btn dj-pro-only" id="dj2Beat" aria-pressed="false" title="Loop the next 8, 16 or 32 beats from here (needs a known tempo)" aria-label="Beat loop, deck 2">Beat loop</button><button type="button" class="dj2-btn" id="dj2Next" hidden title="Load the next queued song on deck 2" aria-label="Load the next song on deck 2">Next song</button><button type="button" class="dj2-btn" id="dj2Eject" title="Take this song off deck 2" aria-label="Remove deck 2">Remove</button></div>
               <input type="range" id="dj2Vol" min="0" max="100" value="100" aria-label="Deck 2 volume" title="Deck 2 volume">
             </div>
@@ -28275,6 +28278,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 610, date: '2026-12-21', items: [
+    'DJ mode, two songs: in Pro, a SoundCloud song shows its waveform behind its deck bar. On Android, a record gives a short tick every quarter turn while you drag it, and setting a marker ticks too. The first time you turn DJ on, and the first time you load deck 2, a short tip says what to tap next.',
+  ] },
   { version: 609, date: '2026-12-21', items: [
     'DJ mode, two songs: "Make main" is now "Swap". Deck 2\'s song comes in as the main song, and the old main song is cued on deck 2, paused where it faded out, so Play brings it back. In Pro, deck 2 gets a Loop button (Shift+Q) between its markers, and both decks get a Beat loop button that repeats the next 8, 16 or 32 beats when the song\'s tempo is known.',
   ] },
@@ -35407,6 +35413,7 @@ function createSCDeckPlayer(deck, videoId, opts){
   const old = host.doc.getElementById(deck.scId);
   if (old) old.replaceWith(iframe); else host.box.appendChild(iframe);
   const widget = host.SC.Widget(iframe);
+  deck._scWidget = widget;   // #931: the DJ deck bar reads the song's waveform picture from it
   deck.player = makeSCPlayerAdapter(deck, widget, myGen);
   widget.bind(host.SC.Widget.Events.READY, function(){
     if (deck.gen !== myGen) return;
@@ -42126,6 +42133,7 @@ function djJump(sec){
 }
 // #933: shade for marker i (0 to 8): the track accent mixed toward a secondary color (red) in even steps, up to 65%
 function djShade(i, deck2){ if (deck2) return 'color-mix(in srgb, #3fb6e8 ' + (100 - Math.round(i / 8 * 65)) + '%, #7a6cff)'; return 'color-mix(in srgb, var(--accent) ' + (100 - Math.round(i / 8 * 65)) + '%, var(--dj-secondary,#e5484d))'; }
+function djBuzz(ms){ try { if (navigator.vibrate && !document.documentElement.classList.contains('reduce-motion')) navigator.vibrate(ms); } catch(e){} }   // Android only; a short tick per quarter turn of a record and when a marker is set
 function djFmt(t){ return formatTime(Math.round(t)); }
 function djPress(n, clear){
   const key = djKey(), ad = djDeck();
@@ -42134,7 +42142,7 @@ function djPress(n, clear){
   if (clear){ if (list[n - 1] != null){ list[n - 1] = null; djSave(key, list); showToast('Marker ' + n + ' cleared'); } }
   else if (list[n - 1] == null){
     const t = Math.round((ad.player.getCurrentTime() || 0) * 10) / 10;
-    list[n - 1] = t; djSave(key, list); showToast('Marker ' + n + ' set at ' + djFmt(t));
+    list[n - 1] = t; djSave(key, list); showToast('Marker ' + n + ' set at ' + djFmt(t)); djBuzz(12);
   } else djJump(list[n - 1]);
   djRender(true);
 }
@@ -42175,6 +42183,10 @@ function djRender(force){
     track.appendChild(m);
   });
 }
+function djHint(key, msg){   // each first-run hint shows once, a few seconds after the toast before it
+  const k = 'ebbless:' + key; if (lsGet(k, false)) return; lsSet(k, true);
+  setTimeout(() => showToast(msg), 3800);
+}
 function djToggle(on){
   djOn = on === undefined ? !djOn : !!on;
   const b = $('djBtn'); if (b){ b.setAttribute('aria-checked', String(djOn)); b.classList.toggle('is-active', djOn); }
@@ -42185,6 +42197,7 @@ function djToggle(on){
   document.body.classList.toggle('dj-on', djOn);
   if (!djOn){ djLoopStop(); if (dj2.videoId){ dj2Save(); dj2Eject(true); } }   // #931: DJ off takes deck 2 off too, so its keys are free again
   showToast(djOn ? 'DJ markers on: 1 to 9 set or jump, Shift+1 to 9 clear, 0 restarts' : 'DJ markers off');
+  if (djOn) djHint('djHint1', 'Tip: tap + Deck 2 to play the next song alongside this one, then slide the crossfader');
   djRender(true);
 }
 // #925: loop between markers. L loops from the marker at or before the playhead to the next one (or the song end); L again stops.
@@ -42303,6 +42316,24 @@ function dj2Render(force){
   dj1Render(force);
   djSpinSync();
 }
+function djWave(n, url){   // SoundCloud's own waveform (a small JSON of peaks) drawn once onto a static canvas behind a deck bar; YouTube has none
+  const tr = $('dj' + n + 'Track'), cv = tr && tr.querySelector('.dj-wave'); if (!cv) return;
+  const tok = cv._tok = (cv._tok || 0) + 1;
+  const done = (ok) => { cv.hidden = !ok; tr.classList.toggle('has-wave', ok); };
+  const ok = typeof url === 'string' && url.length < 300 && /^https:\/\/[a-z0-9.-]+\.sndcdn\.com\/[A-Za-z0-9_\-]+\.json$/.test(url);
+  if (!ok){ done(false); return; }
+  fetch(url).then(r => r.ok ? r.json() : null).then(j => {
+    if (cv._tok !== tok || !j || !Array.isArray(j.samples) || j.samples.length < 10 || j.samples.length > 6000){ if (cv._tok === tok) done(false); return; }
+    const smp = j.samples, hMax = Math.max(1, ...smp.map(v => +v || 0)), W = cv.width, H = cv.height, g = cv.getContext('2d');
+    g.clearRect(0, 0, W, H); g.fillStyle = getComputedStyle(cv).color;
+    for (let x = 0; x < W; x++){
+      const from = Math.floor(x / W * smp.length), to = Math.max(from + 1, Math.floor((x + 1) / W * smp.length)); let m = 0;
+      for (let i = from; i < to; i++) m = Math.max(m, +smp[i] || 0);
+      const h = Math.max(1, m / hMax * H); g.fillRect(x, (H - h) / 2, 1, h);
+    }
+    done(true);
+  }).catch(() => { if (cv._tok === tok) done(false); });
+}
 function djAria(n, pos, dur){
   [$('dj' + n + 'Rec'), $('dj' + n + 'Track')].forEach(el => {
     if (!el) return;
@@ -42327,6 +42358,7 @@ function dj1Render(force){
   const ad = djDeck(), t = currentTrack(), root = $('dj1Deck'); if (!root) return;
   const key = djKey(), dur = ad && ad.player.getDuration ? Math.round((ad.player.getDuration() || 0) * 10) / 10 : 0, pos = djDrag && djDrag.deck === 1 ? djDrag.target : (ad && ad.player.getCurrentTime ? ad.player.getCurrentTime() || 0 : 0);
   if (t && root._art !== key){ root._art = key; attachArtworkFallback($('dj1Art'), t); }
+  if (root._wk !== key){ root._wk = key; djWave(1, ''); try { if (ad && ad.kind === 'sc' && ad._scWidget) ad._scWidget.getCurrentSound(sd => { if (root._wk === key && sd) djWave(1, sd.waveform_url); }); } catch(e){} }
   const list = djList(), sig = key + '|' + dur + '|' + list.join(',');
   if (force || sig !== root._sig){ root._sig = sig; djMarks($('dj1Track'), list, dur, i => String(i + 1), djJump, 'Deck 1'); }
   $('dj1Title').textContent = t ? [t.title, t.artist].filter(Boolean).join(' - ') : 'Deck 1';
@@ -42379,6 +42411,7 @@ function djRecMove(e){
   let da = a - d.last; if (da > Math.PI) da -= 2 * Math.PI; else if (da < -Math.PI) da += 2 * Math.PI;
   d.last = a; const deg = da * 180 / Math.PI;
   d.turn += deg; DJ_REC[d.deck].a += deg;
+  d.buzz = (d.buzz || 0) + deg; if (Math.abs(d.buzz) >= 90){ d.buzz = 0; djBuzz(8); }
   $('dj' + d.deck + 'Disc').style.rotate = DJ_REC[d.deck].a.toFixed(1) + 'deg';
   if (!d.moved){
     if (Math.abs(d.turn) < DJ_MOVE_DEG) return;
@@ -42511,7 +42544,7 @@ function dj2Eject(quiet){
   try { if (dj2.kind === 'yt' && dj2.player){ dj2.player.stopVideo(); dj2.player.destroy(); } } catch(e){}
   try { if (dj2.widget) dj2.widget.pause(); } catch(e){}
   const host = $('dj2Host'); if (host) host.textContent = '';
-  dj2.videoId = ''; dj2.title = ''; dj2.kind = ''; dj2.player = null; dj2.widget = null; dj2.track = null; dj2.art = ''; dj2.pos = 0; dj2.dur = 0; dj2.playing = false; dj2.wantPlay = false; dj2.ready = false; dj2.ended = false; dj2._ad = false; dj2.g = 1; djXfG1 = 1;
+  dj2.videoId = ''; dj2.title = ''; dj2.kind = ''; dj2.player = null; dj2.widget = null; dj2.track = null; dj2.art = ''; dj2.pos = 0; dj2.dur = 0; dj2.playing = false; dj2.wantPlay = false; dj2.ready = false; dj2.ended = false; dj2._ad = false; djWave(2, ''); dj2.g = 1; djXfG1 = 1;
   [1, 2].forEach(n => { const el = $('dj' + n + 'Disc'); if (el){ el.style.rotate = ''; el.classList.remove('is-spin'); } DJ_REC[n].a = 0; });
   $('djXf').value = 50; try { reapplyLevel(); } catch(e){}
   document.body.classList.remove('dj2-on');
@@ -42538,7 +42571,7 @@ function dj2Load(t, plId, idx, o){
     host.appendChild(f); dj2.iframe = f;
     const w = SC.Widget(f); dj2.widget = w;
     const E = SC.Widget.Events, ok = () => dj2.gen === myGen;
-    w.bind(E.READY, () => { if (!ok()) return; dj2.ready = true; w.setVolume(dj2VolNow()); w.getDuration(d => { if (ok()) dj2.dur = (d || 0) / 1000; }); if (o.at > 1){ w.seekTo(Math.round(o.at * 1000)); dj2.pos = o.at; } if (!o.paused) w.play(); });
+    w.bind(E.READY, () => { if (!ok()) return; try { w.getCurrentSound(sd => { if (ok() && sd) djWave(2, sd.waveform_url); }); } catch(e){} dj2.ready = true; w.setVolume(dj2VolNow()); w.getDuration(d => { if (ok()) dj2.dur = (d || 0) / 1000; }); if (o.at > 1){ w.seekTo(Math.round(o.at * 1000)); dj2.pos = o.at; } if (!o.paused) w.play(); });
     w.bind(E.PLAY, () => { if (!ok()) return; if (dj2.hold){ w.pause(); return; }   // cued on purpose (Swap): a seek can start SoundCloud, keep it paused until Play
       dj2.playing = true; dj2.ended = false; w.getDuration(d => { if (ok() && d) dj2.dur = d / 1000; }); dj2Render(); });
     w.bind(E.PAUSE, () => {
@@ -42585,6 +42618,7 @@ function dj2Load(t, plId, idx, o){
     if (!document.hidden) dj2Render();
   }, 250);
   dj2Save(); dj2Render(true);
+  djHint('djHint2', 'Tip: drag a record to rewind or scratch, hold it to stop it. The ? shows every key');
   showToast('Deck 2: ' + (t.title || 'song') + (document.body.classList.contains('dj-pro') ? '. Keys P O I U Y T R E W set markers, Q restarts' : '. Crossfader mixes them'));
 }
 var dj2Loop = null, dj2LoopTimer = 0;
@@ -42644,7 +42678,7 @@ function dj2Press(n, clear){
   if (!dj2.videoId || !dj2.ready) return;
   const list = dj2List(), L = DJ2_LETTERS[n - 1];
   if (clear){ if (list[n - 1] != null){ list[n - 1] = null; djSave(dj2.videoId, list); showToast('Deck 2 marker ' + L + ' cleared'); } }
-  else if (list[n - 1] == null){ const t = Math.round(dj2.pos * 10) / 10; list[n - 1] = t; djSave(dj2.videoId, list); showToast('Deck 2 marker ' + L + ' set at ' + djFmt(t)); }
+  else if (list[n - 1] == null){ const t = Math.round(dj2.pos * 10) / 10; list[n - 1] = t; djSave(dj2.videoId, list); showToast('Deck 2 marker ' + L + ' set at ' + djFmt(t)); djBuzz(12); }
   else dj2Seek(list[n - 1]);
   dj2Render(true); djRender(true);
 }
