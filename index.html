@@ -6005,19 +6005,20 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
             <button type="button" class="dj-mode" id="djModeBtn" aria-pressed="false" title="Easy mode. Tap for Pro: volume trims, markers, tempo and key, deck 2 keys">Easy</button>
             <button type="button" class="dj-help" id="djHelp" aria-expanded="false" aria-controls="djHelpPop" aria-label="Keys and gestures" title="Keys and gestures">?</button>
           </div>
-          <div class="dj-help-pop" id="djHelpPop" hidden><b>Records:</b> drag to rewind, fast forward or scratch. Hold one to stop it. With a record focused, arrow keys move 1 second (Shift 5), Space plays or pauses.<br><b>Crossfader:</b> slide toward 1 or 2 to bring that song in. <b>Mix next</b> fades into the next queued song. <b>Make main</b> moves deck 2's song to the main player.<span class="dj-pro-only"><br><b>Deck 1 markers:</b> keys 1 to 9 (Shift clears), 0 restarts, L loops.<br><b>Deck 2 markers:</b> P O I U Y T R E W (Shift clears), Q restarts.</span><br><b>Easy / Pro:</b> the chip beside the ? switches. Pro adds volume trims, markers, tempo and key, and the deck 2 keys.</div>
+          <div class="dj-help-pop" id="djHelpPop" hidden><b>Records:</b> drag to rewind, fast forward or scratch. Hold one to stop it. With a record focused, arrow keys move 1 second (Shift 5), Space plays or pauses.<br><b>Crossfader:</b> slide toward 1 or 2 to bring that song in. <b>Mix next</b> fades into the next queued song. <b>Swap</b> brings deck 2's song in as the main one and cues the old main song on deck 2.<span class="dj-pro-only"><br><b>Deck 1 markers:</b> keys 1 to 9 (Shift clears), 0 restarts, L loops.<br><b>Deck 2 markers:</b> P O I U Y T R E W (Shift clears), Q restarts, Shift+Q loops it. <b>Beat loop</b> repeats the next 8, 16 or 32 beats when the tempo is known.</span><br><b>Easy / Pro:</b> the chip beside the ? switches. Pro adds volume trims, markers, tempo and key, and the deck 2 keys.</div>
           <div class="dj-ctls">
             <div class="dj-deck" id="dj1Deck">
               <div class="dj-deck-title" id="dj1Title"></div>
               <div class="dj-deck-bar"><span class="t tnum" id="dj1Time"></span><span class="dj-meta" id="dj1Meta"></span></div>
               <div class="dj-track" id="dj1Track" role="slider" tabindex="0" aria-label="Deck 1 position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="rail"><div class="fill" id="dj1Fill"></div></div></div>
+              <div class="dj-deck-btns dj-pro-only"><button type="button" class="dj2-btn" id="dj1Beat" aria-pressed="false" title="Loop the next 8, 16 or 32 beats from here (needs a known tempo)" aria-label="Beat loop, deck 1">Beat loop</button></div>
               <input type="range" id="dj1Vol" min="0" max="100" value="100" aria-label="Deck 1 volume" title="Deck 1 volume">
             </div>
             <div class="dj-deck" id="dj2Panel" hidden>
               <div class="dj-deck-title" id="dj2Title"></div>
               <div class="dj-deck-bar"><span class="t tnum" id="dj2Time"></span><span class="dj-meta" id="dj2Meta"></span></div>
               <div class="dj-track" id="dj2Track" role="slider" tabindex="0" aria-label="Deck 2 position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="rail"><div class="fill" id="dj2Fill"></div></div></div>
-              <div class="dj-deck-btns"><button type="button" class="dj2-btn" id="dj2Play">Play</button><button type="button" class="dj2-btn" id="dj2Make" title="Fade deck 2's song into the main player, from where it is, and take it off deck 2" aria-label="Make deck 2 the main song">Make main</button><button type="button" class="dj2-btn" id="dj2Next" hidden title="Load the next queued song on deck 2" aria-label="Load the next song on deck 2">Next song</button><button type="button" class="dj2-btn" id="dj2Eject" title="Take this song off deck 2" aria-label="Remove deck 2">Remove</button></div>
+              <div class="dj-deck-btns"><button type="button" class="dj2-btn" id="dj2Play">Play</button><button type="button" class="dj2-btn" id="dj2Make" title="Fade deck 2's song into the main player, from where it is; the old main song is cued on deck 2" aria-label="Swap decks: deck 2 becomes the main song and the old main song is cued on deck 2">Swap</button><button type="button" class="dj2-btn dj-pro-only" id="dj2Loop" aria-pressed="false" title="Loop between deck 2 markers (Shift+Q)" aria-label="Loop between deck 2 markers">Loop</button><button type="button" class="dj2-btn dj-pro-only" id="dj2Beat" aria-pressed="false" title="Loop the next 8, 16 or 32 beats from here (needs a known tempo)" aria-label="Beat loop, deck 2">Beat loop</button><button type="button" class="dj2-btn" id="dj2Next" hidden title="Load the next queued song on deck 2" aria-label="Load the next song on deck 2">Next song</button><button type="button" class="dj2-btn" id="dj2Eject" title="Take this song off deck 2" aria-label="Remove deck 2">Remove</button></div>
               <input type="range" id="dj2Vol" min="0" max="100" value="100" aria-label="Deck 2 volume" title="Deck 2 volume">
             </div>
           </div>
@@ -28274,11 +28275,14 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 609, date: '2026-12-21', items: [
+    'DJ mode, two songs: "Make main" is now "Swap". Deck 2\'s song comes in as the main song, and the old main song is cued on deck 2, paused where it faded out, so Play brings it back. In Pro, deck 2 gets a Loop button (Shift+Q) between its markers, and both decks get a Beat loop button that repeats the next 8, 16 or 32 beats when the song\'s tempo is known.',
+  ] },
   { version: 608, date: '2026-12-21', items: [
     'DJ mode, two songs: deck 2 is now blue so the two decks differ by more than a number. When deck 2 finishes, a Next song button loads the next queued song. If SoundCloud pauses deck 2 because the main song is also SoundCloud, deck 2 moves itself to the other lane and carries on. A YouTube ad on deck 2 shows "Ad playing, muted" and the record rests. Reload mid-mix and tap "Bring back deck 2" (shown when DJ is on) to put the song back where it was. Scratching a record past a loop start no longer snaps back until you let go.',
   ] },
   { version: 607, date: '2026-12-20', items: [
-    'DJ mode, two songs: Easy and Pro. Easy (the default) shows just the two records, the crossfader, Mix next and Make main. Tap the chip beside the ? for Pro, which adds the volume trims, markers, tempo and key, and the deck 2 keys. In Easy the letter keys P O I U Y T R E W keep their normal jobs.',
+    'DJ mode, two songs: Easy and Pro. Easy (the default) shows just the two records, the crossfader, Mix next and Swap. Tap the chip beside the ? for Pro, which adds the volume trims, markers, tempo and key, and the deck 2 keys. In Easy the letter keys P O I U Y T R E W keep their normal jobs.',
   ] },
   { version: 606, date: '2026-12-20', items: [
     'DJ mode, two songs: "Make main" on deck 2 turns its song into the main song. It picks up from where deck 2 is, fades in over 3 seconds while deck 2 fades out and clears, and the old main song fades out. Two SoundCloud songs cannot overlap, so that pair is refused.',
@@ -42184,7 +42188,19 @@ function djToggle(on){
   djRender(true);
 }
 // #925: loop between markers. L loops from the marker at or before the playhead to the next one (or the song end); L again stops.
-function djLoopStop(){ djLoop = null; clearInterval(djLoopTimer); djLoopTimer = 0; const lb = $('playerDjLoopBtn'); if (lb){ lb.classList.remove('is-active'); lb.setAttribute('aria-pressed', 'false'); } }
+function djLoopStop(){ djLoop = null; clearInterval(djLoopTimer); djLoopTimer = 0; const lb = $('playerDjLoopBtn'); if (lb){ lb.classList.remove('is-active'); lb.setAttribute('aria-pressed', 'false'); } djBeatSync(); }
+function djLoopRun(key, a, b, beat){
+  djLoop = { key, a, b, beat: beat || 0 };
+  const lb = $('playerDjLoopBtn'); if (lb){ lb.classList.add('is-active'); lb.setAttribute('aria-pressed', 'true'); }
+  clearInterval(djLoopTimer);
+  djLoopTimer = setInterval(() => {   // runs only while a loop is set
+    if (!djLoop || djKey() !== djLoop.key){ djLoopStop(); djRender(true); return; }
+    const d = djDeck(); if (!d || djDrag) return;   // a scratch past the loop start is allowed; the loop picks up when the hand lifts
+    const t = d.player.getCurrentTime() || 0;
+    if (t >= djLoop.b - 0.15 || t < djLoop.a - 1) djJump(djLoop.a);
+  }, 150);
+  djBeatSync();
+}
 function djLoopToggle(){
   if (djLoop){ djLoopStop(); showToast('Loop off'); djRender(true); return; }
   const key = djKey(), ad = djDeck();
@@ -42196,15 +42212,7 @@ function djLoopToggle(){
   let a = 0; marks.forEach(t => { if (t <= now + 0.3) a = t; });
   let bb = marks.find(t => t > a + 0.5); if (bb == null) bb = dur;
   if (bb - a < 1){ showToast('Markers are too close to loop'); return; }
-  djLoop = { key, a, b: bb };
-  const lb = $('playerDjLoopBtn'); if (lb){ lb.classList.add('is-active'); lb.setAttribute('aria-pressed', 'true'); }
-  clearInterval(djLoopTimer);
-  djLoopTimer = setInterval(() => {   // runs only while a loop is set
-    if (!djLoop || djKey() !== djLoop.key){ djLoopStop(); djRender(true); return; }
-    const d = djDeck(); if (!d || djDrag) return;   // a scratch past the loop start is allowed; the loop picks up when the hand lifts
-    const t = d.player.getCurrentTime() || 0;
-    if (t >= djLoop.b - 0.15 || t < djLoop.a - 1) djJump(djLoop.a);
-  }, 150);
+  djLoopRun(key, a, bb);
   if (now < a || now >= bb) djJump(a);
   showToast('Looping ' + djFmt(a) + ' to ' + djFmt(bb) + '. L to stop');
   djRender(true);
@@ -42255,7 +42263,7 @@ function kbMainSize(){
    engine's own PLAY guard bounces a standby deck. Deck 2 is not a deck (no guard) and its SoundCloud iframe is
    `credentialless` (own partition), in the lane the main player's song is not in. Known limit: if the main player's
    NEXT SoundCloud song starts in the same lane as deck 2's, SoundCloud pauses deck 2 (shown as paused with a toast). */
-var dj2 = { videoId: '', title: '', kind: '', player: null, widget: null, iframe: null, gen: 0, pos: 0, dur: 0, playing: false, vol: 100, g: 1, ended: false, saveN: 0, tick: 0, wantPlay: false, ready: false };
+var dj2 = { videoId: '', title: '', kind: '', player: null, widget: null, iframe: null, gen: 0, pos: 0, dur: 0, playing: false, vol: 100, g: 1, ended: false, hold: false, saveN: 0, tick: 0, wantPlay: false, ready: false };
 const DJ2_KEYS = ['KeyP', 'KeyO', 'KeyI', 'KeyU', 'KeyY', 'KeyT', 'KeyR', 'KeyE', 'KeyW'], DJ2_RESTART = 'KeyQ', DJ2_LETTERS = 'POIUYTREW';
 function dj2Busy(){ return !!dj2.videoId; }   // the main engine's SoundCloud warm-up checks this: warm plays a standby sound, which would pause deck 2
 function dj2Can(t){ return !!(t && t.videoId && !isPodcastTrack(t) && !isAudioVideoId(t.videoId) && !isLocalVideoId(t.videoId) && !isAudiusVideoId(t.videoId)); }
@@ -42306,9 +42314,10 @@ function djAria(n, pos, dur){
 function djMetaFor(track, el){
   if (!track || !el || !document.body.classList.contains('dj-pro')) return;
   const k = tagCacheKey(track); if (el._k === k) return;
-  el._k = k; el.textContent = '';
+  el._k = k; el._bpm = 0; el.textContent = '';
   fetchTrackMetrics([track]).then(r => {
     const m = r && r[0]; if (el._k !== k || !m || !(m.bpm > 0)) return;
+    el._bpm = m.bpm;
     const c = camelotNumber(m.key, m.mode);
     el.textContent = Math.round(m.bpm) + ' BPM' + (c ? ' · ' + c + (m.mode ? 'B' : 'A') : '');
   }).catch(() => {});
@@ -42422,7 +42431,7 @@ function djApplyPro(on, quiet){
   document.body.classList.toggle('dj-pro', on);
   const b = $('djModeBtn'); b.textContent = on ? 'Pro' : 'Easy'; b.classList.toggle('is-pro', on); b.setAttribute('aria-pressed', String(on));
   b.title = on ? 'Pro mode. Tap for Easy' : 'Easy mode. Tap for Pro: volume trims, markers, tempo and key, deck 2 keys';
-  if (!quiet) showToast(on ? 'Pro: volume trims, markers, tempo and key. Deck 2 keys P O I U Y T R E W set markers, Q restarts' : 'Easy: records, crossfader, Mix next, Make main');
+  if (!quiet) showToast(on ? 'Pro: volume trims, markers, tempo and key. Deck 2 keys P O I U Y T R E W set markers, Q restarts' : 'Easy: records, crossfader, Mix next, Swap');
   if (dj2.videoId) dj2Render(true);
 }
 djApplyPro(lsGet(LS_DJ_PRO, false) === true, true);   // Easy by default
@@ -42451,7 +42460,7 @@ function djSwapDecks(){
   const ad = activeDeck();
   if (state.queuePos < 0 || !ad.player || !ad.confirmed || !ad.player.getPlayerState || ad.player.getPlayerState() !== 1 || swapInProgress || routeLocked() || isFadingOut(ad)){ showToast('Play the main song first, then make deck 2 the main one'); return; }
   if (ad.kind === 'sc' && dj2.kind === 'sc'){ showToast('Two SoundCloud songs cannot overlap, so deck 2 cannot take over smoothly'); return; }
-  const g = djXfG1;
+  const g = djXfG1, oldTr = currentTrack(), oldE = state.queue[state.queuePos], oldPos = ad.player.getCurrentTime ? ad.player.getCurrentTime() || 0 : 0, swapT0 = Date.now();
   queuePlayNext(dj2.idx, dj2.plId);
   djSwap = { fromGain: g, engaged: false, start(nd, f){
     try { if (nd.player && nd.player.seekTo) nd.player.seekTo(Math.max(0, dj2.pos + 0.7), true); } catch(e){}
@@ -42460,7 +42469,11 @@ function djSwapDecks(){
       if (dj2.gen !== gen){ clearInterval(iv); return; }
       const p = Math.min(1, (Date.now() - t0) / ms);
       if (dj2.player) dj2.player.vol(Math.round(dj2VolNow() * (1 - p)));
-      if (p >= 1){ clearInterval(iv); dj2Forget(); dj2Eject(true); }
+      if (p >= 1){
+        clearInterval(iv); dj2Forget(); dj2Eject(true);
+        // the old main song is cued on deck 2 where it faded out, paused: press Play to bring it back in
+        if (oldTr && dj2Can(oldTr)) dj2Load(oldTr, oldE && oldE.plId, oldE && oldE.idx, { at: oldPos + (Date.now() - swapT0) / 1000, paused: true });
+      }
     }, 100);
   } };
   djXfG1 = 1; skipFadeOverrideMs = 3000; pendingAutoStart = false;
@@ -42493,7 +42506,7 @@ if (dj2Saved()) document.body.classList.add('dj2-saved');
 window.addEventListener('pagehide', dj2Save);
 $('dj2Back').addEventListener('click', () => { const v = dj2Saved(); if (!v){ dj2Forget(); return; } dj2Load(v.track, v.plId, v.idx, { at: Math.max(0, +v.pos || 0) }); });
 function dj2Eject(quiet){
-  dj2.gen++;
+  dj2.gen++; dj2LoopStop();
   clearInterval(dj2.tick); dj2.tick = 0;
   try { if (dj2.kind === 'yt' && dj2.player){ dj2.player.stopVideo(); dj2.player.destroy(); } } catch(e){}
   try { if (dj2.widget) dj2.widget.pause(); } catch(e){}
@@ -42510,7 +42523,7 @@ function dj2Load(t, plId, idx, o){
   if (!dj2Can(t)){ showToast('Deck 2 plays SoundCloud and YouTube songs'); return; }
   if (dj2.videoId) dj2Eject(true);
   const myGen = ++dj2.gen, vid = t.videoId, isSC = isSoundCloudVideoId(vid);
-  dj2.track = t; dj2.plId = plId == null ? null : plId; dj2.idx = idx == null ? -1 : idx; dj2.art = ''; dj2.videoId = vid; dj2.title = [t.title, t.artist].filter(Boolean).join(' - '); dj2.kind = isSC ? 'sc' : 'yt'; dj2.wantPlay = true; dj2.pos = o.at > 1 ? o.at : 0;
+  dj2.track = t; dj2.plId = plId == null ? null : plId; dj2.idx = idx == null ? -1 : idx; dj2.art = ''; dj2.videoId = vid; dj2.title = [t.title, t.artist].filter(Boolean).join(' - '); dj2.kind = isSC ? 'sc' : 'yt'; dj2.wantPlay = !o.paused; dj2.hold = !!o.paused; dj2.pos = o.at > 1 ? o.at : 0;
   let host = $('dj2Host');
   if (!host){ host = document.createElement('div'); host.id = 'dj2Host'; document.body.appendChild(host); }
   host.textContent = '';
@@ -42521,12 +42534,13 @@ function dj2Load(t, plId, idx, o){
     const ad = activeDeck(), lane = SC_LANES && !(ad.kind === 'sc' && ad.scLane === 'C') ? 'C' : 'N';
     const f = document.createElement('iframe'); f.setAttribute('allow', 'autoplay'); f.id = 'dj2Sc';
     if (SC_LANES && lane === 'C') f.setAttribute('credentialless', '');
-    f.src = soundCloudWidgetSrc(vid, true, null);
+    f.src = soundCloudWidgetSrc(vid, !o.paused, null);
     host.appendChild(f); dj2.iframe = f;
     const w = SC.Widget(f); dj2.widget = w;
     const E = SC.Widget.Events, ok = () => dj2.gen === myGen;
-    w.bind(E.READY, () => { if (!ok()) return; dj2.ready = true; w.setVolume(dj2VolNow()); w.getDuration(d => { if (ok()) dj2.dur = (d || 0) / 1000; }); if (o.at > 1){ w.seekTo(Math.round(o.at * 1000)); dj2.pos = o.at; } w.play(); });
-    w.bind(E.PLAY, () => { if (!ok()) return; dj2.playing = true; dj2.ended = false; w.getDuration(d => { if (ok() && d) dj2.dur = d / 1000; }); dj2Render(); });
+    w.bind(E.READY, () => { if (!ok()) return; dj2.ready = true; w.setVolume(dj2VolNow()); w.getDuration(d => { if (ok()) dj2.dur = (d || 0) / 1000; }); if (o.at > 1){ w.seekTo(Math.round(o.at * 1000)); dj2.pos = o.at; } if (!o.paused) w.play(); });
+    w.bind(E.PLAY, () => { if (!ok()) return; if (dj2.hold){ w.pause(); return; }   // cued on purpose (Swap): a seek can start SoundCloud, keep it paused until Play
+      dj2.playing = true; dj2.ended = false; w.getDuration(d => { if (ok() && d) dj2.dur = d / 1000; }); dj2Render(); });
     w.bind(E.PAUSE, () => {
       if (!ok()) return;
       if (dj2.playing && dj2.wantPlay){
@@ -42544,8 +42558,8 @@ function dj2Load(t, plId, idx, o){
     if (!(window.YT && YT.Player)){ showToast('YouTube is still loading, try again'); dj2Eject(true); return; }
     const d = document.createElement('div'); d.id = 'dj2Yt'; host.appendChild(d);
     const ok = () => dj2.gen === myGen;
-    const p = new YT.Player('dj2Yt', { videoId: vid, playerVars: Object.assign({ autoplay: 1, playsinline: 1, vq: LOWEST_QUALITY }, o.at > 1 ? { start: Math.floor(o.at) } : {}), events: {
-      onReady: () => { if (!ok()) return; dj2.ready = true; p.setVolume(dj2VolNow()); p.playVideo(); },
+    const p = new YT.Player('dj2Yt', { videoId: vid, playerVars: Object.assign({ autoplay: o.paused ? 0 : 1, playsinline: 1, vq: LOWEST_QUALITY }, o.at > 1 ? { start: Math.floor(o.at) } : {}), events: {
+      onReady: () => { if (!ok()) return; dj2.ready = true; p.setVolume(dj2VolNow()); if (!o.paused) p.playVideo(); },
       onStateChange: (e) => {
         if (!ok()) return;
         if (e.data === 1){ dj2.playing = true; dj2.ended = false; }
@@ -42573,8 +42587,59 @@ function dj2Load(t, plId, idx, o){
   dj2Save(); dj2Render(true);
   showToast('Deck 2: ' + (t.title || 'song') + (document.body.classList.contains('dj-pro') ? '. Keys P O I U Y T R E W set markers, Q restarts' : '. Crossfader mixes them'));
 }
+var dj2Loop = null, dj2LoopTimer = 0;
+function dj2Now(){ try { if (dj2.kind === 'yt' && dj2.yt && dj2.yt.getCurrentTime) return dj2.yt.getCurrentTime() || 0; } catch(e){} return dj2.pos; }
+function dj2LoopStop(){ dj2Loop = null; clearInterval(dj2LoopTimer); dj2LoopTimer = 0; djBeatSync(); }
+function dj2LoopRun(a, b, beat){
+  dj2Loop = { key: dj2.videoId, a, b, beat: beat || 0 };
+  clearInterval(dj2LoopTimer);
+  dj2LoopTimer = setInterval(() => {   // runs only while a loop is set
+    if (!dj2Loop || dj2.videoId !== dj2Loop.key){ dj2LoopStop(); return; }
+    if (djDrag && djDrag.deck === 2) return;
+    const t = dj2Now();
+    if (t >= dj2Loop.b - 0.15 || t < dj2Loop.a - 1) dj2Seek(dj2Loop.a);
+  }, 150);
+  djBeatSync();
+}
+function dj2LoopToggle(){
+  if (dj2Loop){ dj2LoopStop(); showToast('Deck 2 loop off'); return; }
+  if (!dj2.videoId || !dj2.ready || !dj2.dur) return;
+  const marks = dj2List().filter(v => typeof v === 'number' && v >= 0 && v < dj2.dur).sort((x, y) => x - y), now = dj2Now();
+  if (!marks.length){ showToast('Set a deck 2 marker first (Pro: P O I U Y T R E W)'); return; }
+  let a = 0; marks.forEach(t => { if (t <= now + 0.3) a = t; });
+  let b = marks.find(t => t > a + 0.5); if (b == null) b = dj2.dur;
+  if (b - a < 1){ showToast('Markers are too close to loop'); return; }
+  dj2LoopRun(a, b); if (now < a || now >= b) dj2Seek(a);
+  showToast('Deck 2 looping ' + djFmt(a) + ' to ' + djFmt(b));
+}
+// beat loops: 8, 16, 32 beats from where the song is, length from the song's tempo (shorter loops drift: each pass is a seek with about 0.15 s of timing slack). Same button cycles 8 > 16 > 32 > off.
+function djBeatCycle(n){
+  const cur = n === 2 ? dj2Loop : djLoop, order = [8, 16, 32];
+  if (cur && cur.beat){ const i = order.indexOf(cur.beat); if (i >= 0 && i < order.length - 1) return djBeatStart(n, order[i + 1]); n === 2 ? dj2LoopStop() : djLoopStop(); showToast('Beat loop off'); return; }
+  djBeatStart(n, order[0]);
+}
+function djBeatStart(n, beats){
+  const bpm = +$('dj' + n + 'Meta')._bpm || 0;
+  if (!bpm){ showToast('No tempo known for this song, so no beat loop'); return; }
+  const now = n === 2 ? dj2Now() : (djDeck() ? djDeck().player.getCurrentTime() || 0 : 0), dur = n === 2 ? dj2.dur : (djDeck() ? djDeck().player.getDuration() || 0 : 0);
+  if (!dur || (n === 2 && !dj2.ready) || (n === 1 && liveActive())) return;
+  const a = Math.round(now * 10) / 10, b = a + beats * 60 / bpm;
+  if (b > dur - 0.5){ showToast('Not enough song left for ' + beats + ' beats'); return; }
+  if (n === 2) dj2LoopRun(a, b, beats); else djLoopRun(djKey(), a, b, beats);
+  showToast(beats + '-beat loop at ' + Math.round(bpm) + ' BPM');
+}
+function djBeatSync(){
+  [1, 2].forEach(n => {
+    const lp = n === 2 ? dj2Loop : djLoop, b = $('dj' + n + 'Beat'); if (!b) return;
+    b.textContent = lp && lp.beat ? lp.beat + ' beats' : 'Beat loop'; b.classList.toggle('is-active', !!(lp && lp.beat)); b.setAttribute('aria-pressed', String(!!(lp && lp.beat)));
+  });
+  const l2 = $('dj2Loop'); if (l2){ l2.classList.toggle('is-active', !!(dj2Loop && !dj2Loop.beat)); l2.setAttribute('aria-pressed', String(!!(dj2Loop && !dj2Loop.beat))); }
+}
+$('dj1Beat').addEventListener('click', () => djBeatCycle(1));
+$('dj2Beat').addEventListener('click', () => djBeatCycle(2));
+$('dj2Loop').addEventListener('click', dj2LoopToggle);
 function dj2Seek(s){ if (dj2.player && dj2.ready) dj2.player.seek(Math.max(0, dj2.dur ? Math.min(s, dj2.dur - 1) : s)); dj2Render(); }
-function dj2Toggle(){ if (!dj2.player || !dj2.ready) return; dj2.wantPlay = !dj2.playing; if (dj2.playing) dj2.player.pause(); else dj2.player.play(); }
+function dj2Toggle(){ if (!dj2.player || !dj2.ready) return; dj2.hold = false; dj2.wantPlay = !dj2.playing; if (dj2.playing) dj2.player.pause(); else dj2.player.play(); }
 function dj2Press(n, clear){
   if (!dj2.videoId || !dj2.ready) return;
   const list = dj2List(), L = DJ2_LETTERS[n - 1];
@@ -42604,7 +42669,7 @@ document.addEventListener('keydown', (e) => {
   if (i < 0 && e.code !== DJ2_RESTART) return;
   e.preventDefault(); e.stopImmediatePropagation();
   if (e.repeat) return;
-  if (i < 0) dj2Seek(0); else dj2Press(i + 1, e.shiftKey);
+  if (i < 0){ if (e.shiftKey) dj2LoopToggle(); else dj2Seek(0); } else dj2Press(i + 1, e.shiftKey);
 }, true);
 
 function kbSeekBy(delta){
