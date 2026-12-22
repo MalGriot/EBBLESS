@@ -867,6 +867,15 @@ body.lib-appx-on #libAppx{display:block;position:absolute;inset:0;overflow-y:aut
 .lib-sortrow{display:flex;justify-content:flex-end;margin:6px 0 4px;position:relative;z-index:10;isolation:isolate}   /* sort below Recents; above the thumb bevels (.lib-card .art::after is z-index 5), which sit in the same stacking context as this row */
 .lib-sortrow .lib-sort-btn{width:30px;height:30px}
 .lib-view-btn svg{width:16px;height:16px}
+/* #939/#940: the sort row holds three controls: Sort by (menu), Layout (one tap each: grid, small grid, list), and Group by artist (albums). Centered under Recents. */
+.lib-sortrow{justify-content:center;align-items:center;gap:6px}
+.lib-layout-group{display:flex;align-items:center;gap:2px;padding:2px;border-radius:10px;background:var(--panel-2)}
+.lib-layout-group .lib-layout-btn{background:transparent}
+.lib-layout-group .lib-layout-btn.is-active{background:var(--accent);color:var(--on-accent,#151107)}
+.lib-layout-btn svg{width:15px;height:15px}
+.lib-group-btn.is-active{background:var(--accent);color:var(--on-accent,#151107)}
+.lib-group-btn.hidden{display:none}
+@media (max-width:859.98px){.lib-layout-group .lib-sort-btn{width:36px;height:36px}}
 /* #607: pills and the View icon share one row; compact pills; title sits lower, thumbs tighter under it */
 .lib-pillrow{display:flex;align-items:center;gap:6px;margin-top:12px}
 .lib-pillrow .lib-filter{flex:1 1 auto;min-width:0;margin-top:0}
@@ -882,7 +891,7 @@ body.lib-appx-on #libAppx{display:block;position:absolute;inset:0;overflow-y:aut
   body.split-desktop .lib-filter{gap:2px}   /* #913: one bar, buttons sit close together (#758 spacing replaced) */
   body.split-desktop .lib-filter-btn{height:26px}   /* #758: pills match the 26px Discover / icon buttons in the Queue header */
   /* #882/#867: the pills keep their words inside them: natural width, and they wrap to a second row in the narrow library instead of squeezing */
-  body.split-desktop .lib-filter{flex-wrap:wrap;row-gap:2px}
+  body.split-desktop .lib-filter{flex-wrap:wrap;row-gap:2px;justify-content:center}   /* #939: the pills sit centered, not hugging the left */
   body.split-desktop .lib-filter-btn{flex:0 0 auto;min-width:auto;padding:0 12px;font-size:12.5px}
 }
 .lib-menu-head{padding:8px 10px 4px;font-size:11px;font-weight:600;color:var(--faint-2);letter-spacing:.02em}
@@ -5548,7 +5557,7 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
         <div class="home-shelf home-shelf-lib" id="libShelf" hidden></div>
         <div class="lib-sortrow">
         <div class="lib-sort">
-              <button type="button" class="view-toggle-btn lib-sort-btn lib-tb-btn lib-view-btn" id="libSortBtn" title="View: sort and layout" aria-label="View: sort and layout" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2" fill="var(--bg,#000)"/><circle cx="15" cy="12" r="2" fill="var(--bg,#000)"/><circle cx="8" cy="17" r="2" fill="var(--bg,#000)"/></svg></button>
+              <button type="button" class="view-toggle-btn lib-sort-btn lib-tb-btn lib-view-btn" id="libSortBtn" title="Sort by" aria-label="Sort by" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2" fill="var(--bg,#000)"/><circle cx="15" cy="12" r="2" fill="var(--bg,#000)"/><circle cx="8" cy="17" r="2" fill="var(--bg,#000)"/></svg></button>
               <div class="art-style-menu lib-sort-menu" id="libSortMenu">
                 <div class="lib-menu-head">Sort by</div>
                 <button class="art-style-opt" data-sort="recent">
@@ -5571,30 +5580,20 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
                   <span class="art-style-label">Most songs</span>
                   <svg class="art-style-check" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2l-3.5-3.5L4 14.2l5 5 11-11-1.5-1.5z"/></svg>
                 </button>
-                <div class="lib-menu-head">Layout</div>
-                <div id="libViewToggle" role="group" aria-label="Library layout">
-                  <button type="button" class="art-style-opt" data-mode="grid">
-                    <svg class="lib-view-ico" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
-                    <span class="art-style-label">Grid</span>
-                    <svg class="art-style-check" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2l-3.5-3.5L4 14.2l5 5 11-11-1.5-1.5z"/></svg>
-                  </button>
-                  <button type="button" class="art-style-opt" data-mode="compact">
-                    <svg class="lib-view-ico" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="2.5" y="2.5" width="5.5" height="5.5" rx="1"/><rect x="9.25" y="2.5" width="5.5" height="5.5" rx="1"/><rect x="16" y="2.5" width="5.5" height="5.5" rx="1"/><rect x="2.5" y="9.25" width="5.5" height="5.5" rx="1"/><rect x="9.25" y="9.25" width="5.5" height="5.5" rx="1"/><rect x="16" y="9.25" width="5.5" height="5.5" rx="1"/><rect x="2.5" y="16" width="5.5" height="5.5" rx="1"/><rect x="9.25" y="16" width="5.5" height="5.5" rx="1"/><rect x="16" y="16" width="5.5" height="5.5" rx="1"/></svg>
-                    <span class="art-style-label">Small grid</span>
-                    <svg class="art-style-check" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2l-3.5-3.5L4 14.2l5 5 11-11-1.5-1.5z"/></svg>
-                  </button>
-                  <button type="button" class="art-style-opt" data-mode="list">
-                    <svg class="lib-view-ico" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4.5" width="5" height="5" rx="1"/><rect x="3" y="14.5" width="5" height="5" rx="1"/><rect x="10.5" y="6" width="10.5" height="2" rx="1"/><rect x="10.5" y="16" width="10.5" height="2" rx="1"/></svg>
-                    <span class="art-style-label">List</span>
-                    <svg class="art-style-check" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2l-3.5-3.5L4 14.2l5 5 11-11-1.5-1.5z"/></svg>
-                  </button>
-                </div>
-                <div class="lib-menu-head">Albums</div>
-                <button type="button" class="art-style-opt" id="libAlbSecBtn"><span class="art-style-label">Group by artist</span>
-                  <svg class="art-style-check" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2l-3.5-3.5L4 14.2l5 5 11-11-1.5-1.5z"/></svg>
-                </button>
               </div>
             </div>
+        <div id="libViewToggle" class="lib-layout-group" role="group" aria-label="Library layout">
+                  <button type="button" class="view-toggle-btn lib-sort-btn lib-tb-btn lib-layout-btn" data-mode="grid" title="Grid" aria-label="Grid" aria-pressed="false">
+                    <svg class="lib-view-ico" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+                  </button>
+                  <button type="button" class="view-toggle-btn lib-sort-btn lib-tb-btn lib-layout-btn" data-mode="compact" title="Small grid" aria-label="Small grid" aria-pressed="false">
+                    <svg class="lib-view-ico" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="2.5" y="2.5" width="5.5" height="5.5" rx="1"/><rect x="9.25" y="2.5" width="5.5" height="5.5" rx="1"/><rect x="16" y="2.5" width="5.5" height="5.5" rx="1"/><rect x="2.5" y="9.25" width="5.5" height="5.5" rx="1"/><rect x="9.25" y="9.25" width="5.5" height="5.5" rx="1"/><rect x="16" y="9.25" width="5.5" height="5.5" rx="1"/><rect x="2.5" y="16" width="5.5" height="5.5" rx="1"/><rect x="9.25" y="16" width="5.5" height="5.5" rx="1"/><rect x="16" y="16" width="5.5" height="5.5" rx="1"/></svg>
+                  </button>
+                  <button type="button" class="view-toggle-btn lib-sort-btn lib-tb-btn lib-layout-btn" data-mode="list" title="List" aria-label="List" aria-pressed="false">
+                    <svg class="lib-view-ico" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4.5" width="5" height="5" rx="1"/><rect x="3" y="14.5" width="5" height="5" rx="1"/><rect x="10.5" y="6" width="10.5" height="2" rx="1"/><rect x="10.5" y="16" width="10.5" height="2" rx="1"/></svg>
+                  </button>
+                </div>
+        <button type="button" class="view-toggle-btn lib-sort-btn lib-tb-btn lib-group-btn" id="libAlbSecBtn" title="Group albums by artist" aria-label="Group albums by artist" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M17 5v6M14 8h6"/></svg></button>
         </div>
         <div class="lib-sec">
         <div class="section-label-row hidden" id="libraryPlaylistsHead">
@@ -11060,7 +11059,12 @@ document.addEventListener('click', (e) => {
     if (!el) return;
     const t = el.getAttribute('title');
     if (t){ el.setAttribute('data-tip', t); el.removeAttribute('title'); if (!el.getAttribute('aria-label') && !el.textContent.trim()) el.setAttribute('aria-label', t); }
+    // #949: the hint shows once. A title further up the tree would still raise the browser's own tooltip beside ours, so move those too.
+    for (let n = el.parentElement; n && n !== document.body; n = n.parentElement){ const nt = n.getAttribute('title'); if (nt){ n.setAttribute('data-tip', nt); n.removeAttribute('title'); } }
     const text = el.getAttribute('data-tip'); if (!text) return;
+    // #949: a hint that only repeats the words already on the button (a labelled pill, a title already printed on the row) adds nothing
+    const seen = (el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase(), said = text.replace(/\s+/g, ' ').trim().toLowerCase();
+    if (seen && (seen === said || seen.indexOf(said) === 0)) return;
     cur = el;
     timer = setTimeout(() => { if (cur !== el || !el.isConnected) return; tip.textContent = text; place(el); tip.classList.add('is-on'); }, 1000);
   }, true);
@@ -11103,8 +11107,8 @@ function ebbSetEco(on){
    eco mode never scrolls, a cut-off title opens in a wrapped block above its neighbours while hovered.
    The block is one fixed, pointer-events:none element on <body>, so it is never clipped by the card or list and
    moves nothing around it. Nothing runs when nothing is hovered. */
-const LIB_HOVER_LINES = '.lib-card .name:not(.marquee), .lib-card .count:not(.marquee), .q-row .title, .q-row .artist, .q-now .title, .q-now .artist';   // #920: queue rows share the library's hover-only scroll
-const MQ_HOVER_ROW = '.lib-card, .q-row, .q-now';
+const LIB_HOVER_LINES = '.lib-card .name:not(.marquee), .lib-card .count:not(.marquee), .q-row .title, .q-row .artist, .q-now .title, .q-now .artist, .home-shelf-item .home-shelf-name';   // #920 / #941: Recents tiles share the hover-only scroll: queue rows share the library's hover-only scroll
+const MQ_HOVER_ROW = '.lib-card, .q-row, .q-now, .home-shelf-item';
 function libMarqueeHover(card, on){
   if (!card) return;
   card.querySelectorAll('.is-marquee').forEach(el => {   // title over the thumb and the description line
@@ -16310,6 +16314,7 @@ function setLibraryView(mode){
   librarySetsGrid.classList.toggle('is-compact', mode === 'compact');
   libViewToggle.querySelectorAll('[data-mode]').forEach(btn => {
     btn.classList.toggle('is-active', btn.dataset.mode === mode);
+    btn.setAttribute('aria-pressed', btn.dataset.mode === mode ? 'true' : 'false');
   });
   // All's overview keeps two rows per section, so a new column count needs a
   // fresh trim (#487); grids are still empty at startup, so boot skips this
@@ -16440,6 +16445,7 @@ function applyLibSortUI(){
   libSortMenu.querySelectorAll('.art-style-opt[data-sort]').forEach(b => b.classList.toggle('is-active', b.dataset.sort === mode));
   libSortBtn.classList.toggle('is-active', mode !== 'recent');
   $('libAlbSecBtn').classList.toggle('is-active', !albumsFlat());
+  $('libAlbSecBtn').setAttribute('aria-pressed', albumsFlat() ? 'false' : 'true');
 }
 $('libAlbSecBtn').addEventListener('click', (e) => {
   e.stopPropagation();
@@ -16641,6 +16647,7 @@ function renderLibrary(){
   { const vis = [...libFilter.querySelectorAll('.lib-filter-btn:not(.hidden)')].map(b => b.dataset.filter), open = vis.filter(k => !libFolded[k]);
     if (vis.length && open.length !== 1) setOnlyLibPill(open[0] || vis[0]); }
   libFilter.querySelectorAll('.lib-filter-btn').forEach(btn => btn.classList.toggle('is-active', !libFolded[btn.dataset.filter]));
+  $('libAlbSecBtn').classList.toggle('hidden', !libHasAlbums || !!libFolded.albums);   // #940: Group by artist only shows while the Albums pill is the one open
   try{ renderHomeShelf(); } catch(e){}   // Recents follow the active pill
   libAfterRender();
   const showPlaylists = (filter === 'all' || filter === 'playlists') && !advHide.includes('playlist');
@@ -28420,6 +28427,7 @@ const WHATS_NEW = [
   { version: 619, date: '2026-12-22', items: [
     'Fix songs that won\'t play now actually fixes them, and fast. It checks which songs have a dead or missing link, finds a new version for just those (several at a time) and leaves the working songs alone. Before, it re-searched the whole playlist one song at a time and kept handing back the same broken link.',
     'DJ mode: removing the end marker of a loop now stops the loop (removing the start marker does too). Hover a marker and its time shows at once. While you drag a marker, its time grows and a ruler zooms in around it as you slide up for finer steps, down to a tenth of a second across the ruler and 1 ms steps.',
+    'Library: the one View menu is now three controls under Recents, centered. Sort by (a short menu), Layout (Grid, Small grid and List, one tap each) and Group by artist (shows only while Albums is the open tab). Recents names that were too long no longer run over each other: they are cut with dots, and the full name scrolls when you hover it. Hover hints no longer show twice, or repeat words already printed on the button.'
   ] },
   { version: 618, date: '2026-12-22', items: [
     'DJ mode: drag a song onto a deck. Pick up a song from the library, the queue, the player art or the matching links window, and with DJ on two drop zones appear over the decks: Deck 1 plays it now, Deck 2 loads it there (an empty Deck 2 shows "Drop a song here"). Podcasts, local files and Audius songs cannot go on deck 2 and say so. On a phone, use a song\'s menu: Load on deck 2.'
