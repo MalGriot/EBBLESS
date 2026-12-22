@@ -10648,21 +10648,89 @@ function reResolveStaleInBackground(id, type){
   }).catch(() => {});
 }
 
-// User-triggered version of the above (playlist-relink-all): same
-// resolvePlaylist() call that automatic staleness recovery already uses -
-// re-fetches the source tracklist and re-searches every track against it -
-// just invoked on demand from the playlist's context menu instead of only
-// when the cached resolveVersion is behind RESOLVE_LOGIC_VERSION. Unlike the
-// silent background version, this one is a direct user action so it gives
-// toast feedback either way.
+// "Fix songs that won't play" (#948). It used to re-resolve the WHOLE playlist:
+// re-fetch the source, then search every song one at a time with a pause
+// between each (slow on a big list), and the search reused the saved
+// title/artist match, so a dead link just came straight back (didn't fix).
+// Now it only touches songs that can't play (no link, a link that failed this
+// session, or a link YouTube says is removed/private/not embeddable), searches
+// them fresh in parallel while skipping the dead video, and saves once.
+const RELINK_FIX_PARALLEL = 4;
+async function ytLinkIsDead(videoId){
+  try{
+    const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + videoId));
+    return r.status === 401 || r.status === 403 || r.status === 404;
+  } catch(e){ return false; }   // offline / blocked: unknown, leave the link alone
+}
+async function fixSongsThatWontPlay(id){
+  const snap = getCachedPlaylist(id);
+  if (!snap) return { fixed: 0, left: 0, checked: 0 };
+  const todo = [];   // { i, dead } - dead: the failed videoId to steer away from
+  const toCheck = [];
+  snap.tracks.forEach((t, i) => {
+    if (!t || t.podcast || !t.title) return;
+    if (!t.videoId) todo.push({ i, dead: '' });
+    else if (isNativeVideoId(t.videoId)) return;
+    else if (brokenLinkTried.has(t.videoId)) todo.push({ i, dead: t.videoId });
+    else toCheck.push(i);
+  });
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(RELINK_FIX_PARALLEL, toCheck.length) }, async () => {
+    while (next < toCheck.length){
+      const i = toCheck[next++];
+      const vid = snap.tracks[i].videoId;
+      if (await ytLinkIsDead(vid)) todo.push({ i, dead: vid });
+    }
+  }));
+  const deadIds = new Set(todo.map(d => d.dead).filter(Boolean));   // never pick a link already known dead
+  const found = new Map();
+  let n = 0, left = 0;
+  await Promise.all(Array.from({ length: Math.min(RELINK_FIX_PARALLEL, todo.length) }, async () => {
+    while (n < todo.length){
+      const { i, dead } = todo[n++];
+      const t = snap.tracks[i];
+      try{
+        const data = await searchYouTube(t.title, t.artist, t.srcDuration ? t.srcDuration * 1000 : 0, RELINK_CANDIDATE_COUNT);
+        const list = (data.candidates && data.candidates.length) ? data.candidates : (data.videoId ? [data] : []);
+        const best = list.find(c => c && c.videoId && !deadIds.has(c.videoId) && !brokenLinkTried.has(c.videoId));
+        if (best) found.set(i, { dead, best }); else left++;
+      } catch(e){ left++; }
+    }
+  }));
+  if (!found.size) return { fixed: 0, left, checked: snap.tracks.length };
+  // re-read so anything edited while searching isn't clobbered; only touch a row still on the same link
+  const pl = getCachedPlaylist(id);
+  if (!pl) return { fixed: 0, left, checked: snap.tracks.length };
+  let fixed = 0;
+  found.forEach(({ dead, best }, i) => {
+    const t = pl.tracks[i], o = snap.tracks[i];
+    if (!t || t.title !== o.title || (t.videoId || '') !== (o.videoId || '')) return;
+    t.videoId = best.videoId; t.matchedTitle = best.title || ''; t.channel = best.channel || ''; t.duration = best.duration || 0;
+    const live = resolvingTracks.get(id), lt = live && live[i];
+    if (lt && lt.title === t.title) ['videoId', 'matchedTitle', 'channel', 'duration'].forEach(k => { lt[k] = t[k]; });
+    if (dead) brokenLinkTried.add(dead);
+    cacheTrackMatch(t.title, t.artist, best);   // so the dead video isn't served again from the match cache
+    fixed++;
+  });
+  if (fixed){
+    persistPlaylistObj(pl, true);
+    if (state.playlist && state.playlist.id === id) state.playlist = pl;
+    const q = state.queue[state.queuePos];
+    const cur = q && q.plId === id ? pl.tracks[q.idx] : null;
+    renderLibrary();
+    if (cur && found.has(q.idx) && cur.videoId === found.get(q.idx).best.videoId) loadIndex(state.queuePos, true);
+    refreshMatchSummary(id);
+  }
+  return { fixed, left, checked: snap.tracks.length };
+}
 function manualRelinkPlaylist(id){
   const pl = getCachedPlaylist(id);
   if (!pl || pl.type === 'custom') return;
-  showToast('Fixing songs…');
-  resolvePlaylist(id, pl.type, () => {}).then(newPl => {
-    if (state.playlist && state.playlist.id === id) state.playlist = newPl;
-    renderLibrary();
-    showToast('All set. Try playing it again.');
+  showToast('Checking your songs…');
+  fixSongsThatWontPlay(id).then(r => {
+    if (r.fixed) showToast(r.fixed === 1 ? 'Fixed 1 song.' : 'Fixed ' + r.fixed + ' songs.');
+    else if (r.left) showToast("Couldn't find another version of " + (r.left === 1 ? 'that song' : 'those songs') + ' yet.');
+    else showToast('Every song has a working link.');
   }).catch(() => {
     showToast("Couldn't fix the songs right now. Try again in a minute.");
   });
@@ -28344,6 +28412,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 619, date: '2026-12-22', items: [
+    'Fix songs that won\'t play now actually fixes them, and fast. It checks which songs have a dead or missing link, finds a new version for just those (several at a time) and leaves the working songs alone. Before, it re-searched the whole playlist one song at a time and kept handing back the same broken link.',
+  ] },
   { version: 618, date: '2026-12-22', items: [
     'DJ mode: drag a song onto a deck. Pick up a song from the library, the queue, the player art or the matching links window, and with DJ on two drop zones appear over the decks: Deck 1 plays it now, Deck 2 loads it there (an empty Deck 2 shows "Drop a song here"). Podcasts, local files and Audius songs cannot go on deck 2 and say so. On a phone, use a song\'s menu: Load on deck 2.'
   ] },
