@@ -2702,6 +2702,12 @@ body:not(.dj-pro) .dj-deck input[type=range],body:not(.dj-pro) .dj-meta,body:not
 .dj-help-pop ul{margin:6px 0 0;padding-left:18px}
 .dj-help-pop li{margin:3px 0}
 .dj-tools[hidden]{display:none}
+.dj-drop{position:fixed;z-index:20400;display:flex;gap:10px}   /* drag a song onto a deck: shown only while a song is being dragged */
+.dj-drop[hidden]{display:none}
+.dj-drop-zone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px dashed rgba(255,255,255,.7);border-radius:16px;background:rgba(18,18,18,.8);color:#fff;font-size:15px;text-align:center}
+.dj-drop-zone b{font-size:18px}
+.dj-drop-zone.is-over{border-style:solid;border-color:var(--player-accent,var(--accent));background:rgba(18,18,18,.92)}
+.dj-drop-zone.is-bad{border-color:#e5484d;color:#ffb4b6}
 .dj-tools-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .dj-tools-sec{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.14)}
 .dj-tools-sec h4{margin:0 0 4px;font-size:14px}
@@ -6048,6 +6054,7 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
               <li>Deck 2 keys: P O I U Y T R E W. Q restarts it.</li>
               <li>Shift+click a deck to select both. Drag a song onto a deck to load it.</li>
             </ul></div>
+          <div class="dj-drop" id="djDrop" hidden aria-hidden="true"><div class="dj-drop-zone" id="djDrop1" data-n="1"><b>Deck 1</b><span>Play now</span></div><div class="dj-drop-zone" id="djDrop2" data-n="2"><b>Deck 2</b><span id="djDrop2Sub">Drop a song here</span></div></div>
           <div class="dj-tools" id="djTools" role="dialog" aria-label="DJ sets and MIDI" hidden>
             <div class="dj-tools-head"><b>Sets and MIDI</b><button type="button" class="dj2-btn" id="djToolsClose" aria-label="Close sets and MIDI">Close</button></div>
             <section class="dj-tools-sec" aria-label="Sets">
@@ -28337,6 +28344,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 618, date: '2026-12-22', items: [
+    'DJ mode: drag a song onto a deck. Pick up a song from the library, the queue, the player art or the matching links window, and with DJ on two drop zones appear over the decks: Deck 1 plays it now, Deck 2 loads it there (an empty Deck 2 shows "Drop a song here"). Podcasts, local files and Audius songs cannot go on deck 2 and say so. On a phone, use a song\'s menu: Load on deck 2.'
+  ] },
   { version: 617, date: '2026-12-22', items: [
     'DJ mode: the ? tip is now a short list of keys and gestures and sits above everything (the full screen player, lyrics, the library). Record set, replay and MIDI left that tip for their own Sets and MIDI sheet (Pro mode, next to the ? button). It shows the recording as it happens (moves and time, also on the button), your saved sets with Play, Rename, Copy link and Delete, and for a MIDI controller its connection, a prompt while you teach it a control, each control\'s mapping with Learn and Clear, and a plain message when MIDI is blocked or missing.'
   ] },
@@ -42981,6 +42991,71 @@ $('dj2Mark').addEventListener('click', () => djMarkAdd(2));
   el.addEventListener('click', (e) => { if (e.shiftKey && dj2.videoId){ e.preventDefault(); e.stopPropagation(); } }, true);
 });
 $('djSelBoth').addEventListener('click', () => djSelSet(true, true));
+/* Drag a song onto a deck (#931). Desktop mouse drags only (the app's song drags are armed on a mouse press; touch has none, so on a phone
+   use a song's menu: Load on deck 2). While a song from the library, the queue, the player art or a link window is dragged and DJ is on,
+   two drop zones cover the deck area: Deck 1 plays it now (same as dropping it on the player), Deck 2 loads it there. Lists and artists are not songs, so
+   they get no zones. The zones stop the drop, so the player's own "play now" drop and the queue drop do not also fire. */
+var djDragSrc = null;
+function djDragFrom(el){   // {plId, idx} | {get} (found later) | {pick: track} | null
+  if (!el || !el.closest) return null;
+  if (el.closest('#artworkWrap')){ const en = state.queue[state.queuePos]; return en ? { plId: en.plId, idx: en.idx } : null; }
+  const lp = el.closest('#relinkCandidates .search-pick, ' + PICK_DRAG_SEL);
+  if (lp){
+    let t = null;
+    if (lp.closest('#relinkCandidates')){
+      const c = relinkDragCtx && relinkDragCtx.list[parseInt(lp.dataset.i, 10)], src = relinkDragCtx && relinkDragCtx.t;
+      if (c && src) t = { title: src.title, artist: src.artist, videoId: c.videoId, matchedTitle: c.title || '', channel: c.channel || '', duration: c.duration || 0, art: src.art || null, plays: 0 };
+    } else { const c = dragCandOf(lp); if (c) t = addSongsCandidateToTrack(c); }
+    return t && t.videoId ? { pick: t } : null;
+  }
+  const row = el.closest('.q-row, .track-row'); if (!row) return null;
+  if (row.classList.contains('q-row')){ const en = state.queue[parseInt(row.dataset.pos, 10)]; return en ? { plId: en.plId, idx: en.idx } : null; }
+  if (row._dragColl) return null;
+  if (row._dragSong) return { get: row._dragSong.get };
+  if (row.dataset.plId) return { plId: row.dataset.plId, idx: parseInt(row.dataset.idx, 10) };
+  return null;
+}
+function djDragTrack(src){ if (!src) return null; if (src.pick) return src.pick; const pl = src.plId && playlistById(src.plId); return pl ? pl.tracks[src.idx] || null : null; }
+function djDropShow(){
+  const box = $('djDrop'), dk = $('djDecks'), art = $('artworkWrap');
+  let r = dk && !dk.hidden ? dk.getBoundingClientRect() : art ? art.getBoundingClientRect() : null;
+  const w = Math.min(480, innerWidth * 0.94);
+  let left = r && r.width ? r.left + r.width / 2 - w / 2 : (innerWidth - w) / 2, top = r && r.height > 120 ? r.top : innerHeight * 0.2, h = r && r.height > 120 ? r.height : innerHeight * 0.4;
+  left = Math.max(4, Math.min(innerWidth - w - 4, left));
+  box.style.left = Math.round(left) + 'px'; box.style.top = Math.round(top) + 'px'; box.style.width = Math.round(w) + 'px'; box.style.height = Math.round(h) + 'px';
+  const t = djDragTrack(djDragSrc), bad = !!t && !dj2Can(t);
+  $('djDrop2').classList.toggle('is-bad', bad);
+  $('djDrop2Sub').textContent = bad ? "Can't play here" : (dj2.videoId ? 'Load here' : 'Drop a song here');
+  box.hidden = false;
+}
+function djDropEnd(){ djDragSrc = null; const b = $('djDrop'); if (b){ b.hidden = true; b.querySelectorAll('.is-over').forEach(z => z.classList.remove('is-over')); } }
+function djDropOn(n){
+  const src = djDragSrc; djDropEnd(); if (!src) return;
+  const find = src.get ? src.get().then(r => r ? { plId: r.plId, idx: r.idx } : null, () => null)
+    : src.pick ? Promise.resolve((() => { const id = 'picked:' + src.pick.videoId; persistPlaylistObj({ id, type: 'custom', name: src.pick.title, image: src.pick.art || null, tracks: [src.pick], ts: Date.now() }); return { plId: id, idx: 0 }; })())
+    : Promise.resolve(src);
+  find.then(r => {
+    const pl = r && playlistById(r.plId), t = pl && pl.tracks[r.idx];
+    if (!t || !t.videoId){ showToast("Couldn't find that song"); return; }
+    if (n === 2){
+      if (!dj2Can(t)){ showToast("Deck 2 can't play podcasts, local files or Audius songs. Drop it on deck 1 instead"); return; }
+      dj2Load(t, r.plId, r.idx);
+    } else { const had = state.queuePos >= 0; queuePlayNext(r.idx, r.plId); if (had) queueJumpTo(state.queuePos + 1); }
+  });
+}
+document.body.appendChild($('djDrop'));
+document.addEventListener('dragstart', (e) => {
+  djDropEnd();
+  if (!djOn) return;
+  const src = djDragFrom(e.target); if (!src) return;
+  setTimeout(() => { if (e.defaultPrevented) return; djDragSrc = src; djDropShow(); }, 0);   // after the app's own handlers have run, and not inside the drag start itself
+}, true);
+document.addEventListener('dragend', djDropEnd, true);
+document.querySelectorAll('.dj-drop-zone').forEach(z => {
+  z.addEventListener('dragover', (e) => { if (!djDragSrc) return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy'; z.classList.add('is-over'); views.player.classList.remove('is-drop-target'); });
+  z.addEventListener('dragleave', () => z.classList.remove('is-over'));
+  z.addEventListener('drop', (e) => { if (!djDragSrc) return; e.preventDefault(); e.stopPropagation(); djDropOn(+z.dataset.n); });
+});
 [1, 2].forEach(n => { const r = $('dj' + n + 'Rec'); if (r) r.addEventListener('pointerdown', (e) => { if (e.shiftKey && dj2.videoId){ e.preventDefault(); e.stopPropagation(); djSelSet(true, true); } else if (dj2.videoId) djSetActive(n); }, true); });
 $('dj2Eject').addEventListener('click', () => { djRecEv('E'); dj2Forget(); dj2Eject(); });
 $('dj2Vol').addEventListener('input', (e) => { dj2.vol = +e.target.value; if (dj2.player) dj2.player.vol(dj2VolNow()); });
