@@ -2685,6 +2685,11 @@ body.dj-pro .dj-track.has-wave{height:28px}
 .dj-mark{touch-action:none;user-select:none;-webkit-user-select:none}
 .dj-mark.is-drag{z-index:6;transform:translateX(-50%) scale(1.2)}
 .dj-mark:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.dj-ms.is-hover{bottom:calc(100% + 24px)}
+.dj-ms .dj-zm{display:none;position:relative;width:160px;height:10px;margin-top:3px;overflow:hidden;border-top:1px solid rgba(255,255,255,.4)}
+.dj-ms .dj-zm::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--accent)}
+.dj-ms .dj-zt{position:absolute;left:-16px;top:0;width:352px;height:6px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 1px,transparent 1px 16px)}
+.dj-ms:not(.is-hover) .dj-zm{display:block}
 .dj-ms{position:absolute;bottom:calc(100% + 26px);transform:translateX(-50%);padding:2px 7px;border-radius:5px;background:rgba(0,0,0,.82);color:#fff;font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:7;font-variant-numeric:tabular-nums}
 .dj-deck.is-selected{outline:2px solid var(--player-accent,var(--accent));outline-offset:4px;border-radius:6px}   /* a selected deck is outlined AND its title starts with a check, so it does not rely on colour */
 .dj-deck.is-selected .dj-deck-title::before{content:'\2713  '}
@@ -28344,6 +28349,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 619, date: '2026-12-22', items: [
+    'DJ mode: removing the end marker of a loop now stops the loop (removing the start marker does too). Hover a marker and its time shows at once. While you drag a marker, its time grows and a ruler zooms in around it as you slide up for finer steps, down to a tenth of a second across the ruler and 1 ms steps.',
+  ] },
   { version: 618, date: '2026-12-22', items: [
     'DJ mode: drag a song onto a deck. Pick up a song from the library, the queue, the player art or the matching links window, and with DJ on two drop zones appear over the decks: Deck 1 plays it now, Deck 2 loads it there (an empty Deck 2 shows "Drop a song here"). Podcasts, local files and Audius songs cannot go on deck 2 and say so. On a phone, use a song\'s menu: Load on deck 2.'
   ] },
@@ -42235,6 +42243,13 @@ function djSave(key, list){
   const keys = Object.keys(djStore);
   if (keys.length > DJ_SONGS_MAX) keys.slice(0, keys.length - DJ_SONGS_MAX).forEach(k => delete djStore[k]);
   lsSet(LS_CUES, djStore);
+  djLoopCheck(key, list);
+}
+// #947: a loop between markers ends when either of its markers is removed (or moved off the loop edge, see djMarkPut)
+function djLoopCheck(key, list){
+  const gone = (lp) => lp && !lp.beat && lp.key === key && ((lp.am && !list.includes(lp.a)) || (lp.bm && !list.includes(lp.b)));
+  if (gone(djLoop)){ djLoopStop(); showToast('Loop off: marker removed'); djSig = ''; }
+  if (gone(dj2Loop)){ dj2LoopStop(); showToast('Deck 2 loop off: marker removed'); }
 }
 function djDeck(){ const ad = activeDeck(); return ad && ad.player && ad.player.getCurrentTime && ad.player.seekTo ? ad : null; }
 function djJump(sec, quiet){
@@ -42269,7 +42284,7 @@ function djRender(force){
   if (!force && sig === djSig) return;
   djSig = sig;
   const pb = $('playerDjBtn'); if (pb) pb.classList.toggle('has-marks', has);
-  track.querySelectorAll('.dj-mark,.dj-tick,.dj-loop-region').forEach(m => m.remove());
+  track.querySelectorAll('.dj-mark,.dj-tick,.dj-loop-region,.dj-ms.is-hover').forEach(m => m.remove());
   if (!dur) return;
   if (!djOn){   // #930: very faint ticks so a song with marks shows it even with DJ mode off
     list.forEach(t => {
@@ -42289,7 +42304,7 @@ function djRender(force){
     const m = document.createElement('button'); m.type = 'button'; m.className = 'dj-mark'; m.textContent = String(i + 1);
     m.style.left = Math.min(100, t / dur * 100).toFixed(2) + '%';
     m.style.setProperty('--dj-c', djShade(i));   // #933: marker 1 is the track color, marker 9 leans toward the secondary color
-    m.title = 'Marker ' + (i + 1) + ' at ' + djFmt(t) + '. Tap to jump';
+    djMsHover(m, track, () => t);
     m.setAttribute('aria-label', 'Jump to marker ' + (i + 1) + ' at ' + djFmt(t));
     m.addEventListener('pointerdown', (e) => e.stopPropagation());
     m.addEventListener('click', (e) => { e.stopPropagation(); djJump(t); });
@@ -42315,8 +42330,8 @@ function djToggle(on){
 }
 // #925: loop between markers. L loops from the marker at or before the playhead to the next one (or the song end); L again stops.
 function djLoopStop(){ djLoop = null; clearInterval(djLoopTimer); djLoopTimer = 0; const lb = $('playerDjLoopBtn'); if (lb){ lb.classList.remove('is-active'); lb.setAttribute('aria-pressed', 'false'); } djBeatSync(); }
-function djLoopRun(key, a, b, beat){
-  djLoop = { key, a, b, beat: beat || 0 };
+function djLoopRun(key, a, b, beat, am, bm){
+  djLoop = { key, a, b, beat: beat || 0, am: !!am, bm: !!bm };   // am/bm: that end is a marker (#947), so removing the marker ends the loop
   const lb = $('playerDjLoopBtn'); if (lb){ lb.classList.add('is-active'); lb.setAttribute('aria-pressed', 'true'); }
   clearInterval(djLoopTimer);
   djLoopTimer = setInterval(() => {   // runs only while a loop is set
@@ -42335,10 +42350,10 @@ function djLoopToggle(){
   const now = ad.player.getCurrentTime() || 0;
   const marks = djList().filter(v => typeof v === 'number' && v >= 0 && v < dur).sort((x, y) => x - y);
   if (!marks.length){ showToast('Set a marker first: press 1 to 9'); return; }
-  let a = 0; marks.forEach(t => { if (t <= now + 0.3) a = t; });
-  let bb = marks.find(t => t > a + 0.5); if (bb == null) bb = dur;
+  let a = 0, am = false; marks.forEach(t => { if (t <= now + 0.3){ a = t; am = true; } });
+  let bb = marks.find(t => t > a + 0.5), bm = bb != null; if (bb == null) bb = dur;
   if (bb - a < 1){ showToast('Markers are too close to loop'); return; }
-  djLoopRun(key, a, bb);
+  djLoopRun(key, a, bb, 0, am, bm);
   if (now < a || now >= bb) djJump(a);
   showToast('Looping ' + djFmt(a) + ' to ' + djFmt(bb) + '. L to stop');
   djRender(true);
@@ -42433,7 +42448,9 @@ function djMarkLabel(n, i){ return (n === 2 ? 'Deck 2 marker ' + DJ2_LETTERS[i] 
 function djMarkPut(n, i, t, refocus, key){
   key = key || (n === 2 ? dj2.videoId : djKey()); if (!key || !(i >= 0 && i < 9)) return;
   const a = djStore[key], list = Array.isArray(a) ? a.slice(0, 9) : []; while (list.length < 9) list.push(null);
+  const old = list[i];
   list[i] = typeof t === 'number' && isFinite(t) ? Math.round(Math.max(0, t) * 1000) / 1000 : null;
+  [djLoop, dj2Loop].forEach(lp => { if (lp && !lp.beat && lp.key === key && list[i] != null && old != null){ if (lp.am && lp.a === old) lp.a = list[i]; if (lp.bm && lp.b === old) lp.b = list[i]; } });   // dragging a loop edge moves the loop edge
   djSave(key, list);
   if (n === 2){ if (dj2.videoId === key) dj2Render(true); } else { djRender(true); dj1Render(true); }
   if (refocus){ const b = $('dj' + n + 'Track').querySelector('.dj-mark[data-i="' + i + '"]'); if (b) b.focus(); }
@@ -42452,7 +42469,24 @@ function djMarkAdd(n){
   djMarkPut(n, i, t, false, key); djBuzz(12);
   showToast(djMarkLabel(n, i) + ' set at ' + djFmtMs(t), { label: 'Undo', run: () => djMarkPut(n, i, null, false, key) });
 }
+// #936: the time label over a marker. While dragging it grows and shows a ruler zoomed around the marker (30 s, 10 s, 1 s, 0.1 s wide as you drag further up)
+function djMsShow(track, cur, left, ratio){
+  let r = track.querySelector('.dj-ms');
+  if (!r){ r = document.createElement('span'); r.className = 'dj-ms'; r.innerHTML = '<span class="dj-ms-t"></span><span class="dj-zm"><span class="dj-zt"></span></span>'; track.appendChild(r); }
+  r.style.left = left;
+  const lvl = ratio === 1 ? 0 : ratio === 0.1 ? 1 : ratio === 0.01 ? 2 : 3, span = [30, 10, 1, 0.1][lvl], step = span / 10;
+  r.firstChild.textContent = djFmtMs(cur) + ['', '  fine', '  finer', '  1 ms steps'][lvl];
+  r.style.fontSize = (11 + lvl * 2) + 'px';
+  const zm = r.lastChild;
+  zm.firstChild.style.transform = 'translateX(' + (-(cur % step) / step * 16).toFixed(2) + 'px)';
+}
+// #938: hover shows the marker's time at once (a title attribute waits about a second)
+function djMsHover(m, track, getT){
+  m.addEventListener('pointerenter', () => { if (m.classList.contains('is-drag')) return; const r0 = track.querySelector('.dj-ms'); if (r0) r0.remove(); const r = document.createElement('span'); r.className = 'dj-ms is-hover'; r.textContent = djFmtMs(getT()); r.style.left = m.style.left; track.appendChild(r); });
+  m.addEventListener('pointerleave', () => { if (m.classList.contains('is-drag')) return; const r = track.querySelector('.dj-ms.is-hover'); if (r) r.remove(); });
+}
 function djMarkBind(m, n, i, t, dur, track, onJump, key){
+  djMsHover(m, track, () => t);
   let st = null;
   const home = () => { m.style.left = Math.min(100, t / dur * 100).toFixed(3) + '%'; m.classList.remove('is-drag'); const r = track.querySelector('.dj-ms'); if (r) r.remove(); };
   const end = () => { if (st) clearTimeout(st.hold); st = null; };
@@ -42467,12 +42501,11 @@ function djMarkBind(m, n, i, t, dur, track, onJump, key){
   m.addEventListener('pointermove', (e) => {
     if (!st || e.pointerId !== st.id || st.held) return;
     const dy = Math.abs(e.clientY - st.y);
-    if (!st.moved){ if (Math.abs(e.clientX - st.x) < 4 && dy < 6) return; st.moved = true; clearTimeout(st.hold); m.classList.add('is-drag'); }
+    if (!st.moved){ if (Math.abs(e.clientX - st.x) < 4 && dy < 6) return; st.moved = true; clearTimeout(st.hold); m.classList.add('is-drag'); const h = track.querySelector('.dj-ms.is-hover'); if (h) h.remove(); }
     const ratio = dy >= 130 ? 0.001 : dy >= 80 ? 0.01 : dy >= 30 ? 0.1 : 1, w = Math.max(1, track.getBoundingClientRect().width);
     st.cur = Math.max(0, Math.min(dur, st.cur + (e.clientX - st.lx) / w * dur * ratio)); st.lx = e.clientX;
     const left = Math.min(100, st.cur / dur * 100).toFixed(3) + '%'; m.style.left = left;
-    let r = track.querySelector('.dj-ms'); if (!r){ r = document.createElement('span'); r.className = 'dj-ms'; track.appendChild(r); }
-    r.style.left = left; r.textContent = djFmtMs(st.cur) + (ratio === 1 ? '' : ratio === 0.1 ? '  fine' : ratio === 0.01 ? '  finer' : '  1 ms steps');
+    djMsShow(track, st.cur, left, ratio);
   });
   m.addEventListener('pointerup', (e) => {
     if (!st || e.pointerId !== st.id) return;
@@ -42503,7 +42536,6 @@ function djMarks(track, list, dur, label, onJump, titlePrefix, deck2){
     m.style.left = Math.min(100, t / dur * 100).toFixed(2) + '%';
     m.style.setProperty('--dj-c', djShade(i, deck2));
     m.dataset.i = String(i);
-    m.title = titlePrefix + ' marker ' + label(i) + ' at ' + djFmtMs(t) + '. Tap to jump, drag to move (drag up for finer), press and hold to remove';
     m.setAttribute('aria-label', titlePrefix + ': jump to marker ' + label(i) + ' at ' + djFmt(t));
     djMarkBind(m, deck2 ? 2 : 1, i, t, dur, track, onJump, deck2 ? dj2.videoId : djKey());
     track.appendChild(m);
@@ -42871,8 +42903,8 @@ function dj2Load(t, plId, idx, o){
 var dj2Loop = null, dj2LoopTimer = 0;
 function dj2Now(){ try { if (dj2.kind === 'yt' && dj2.yt && dj2.yt.getCurrentTime) return dj2.yt.getCurrentTime() || 0; } catch(e){} return dj2.pos; }
 function dj2LoopStop(){ dj2Loop = null; clearInterval(dj2LoopTimer); dj2LoopTimer = 0; djBeatSync(); }
-function dj2LoopRun(a, b, beat){
-  dj2Loop = { key: dj2.videoId, a, b, beat: beat || 0 };
+function dj2LoopRun(a, b, beat, am, bm){
+  dj2Loop = { key: dj2.videoId, a, b, beat: beat || 0, am: !!am, bm: !!bm };
   clearInterval(dj2LoopTimer);
   dj2LoopTimer = setInterval(() => {   // runs only while a loop is set
     if (!dj2Loop || dj2.videoId !== dj2Loop.key){ dj2LoopStop(); return; }
@@ -42887,10 +42919,10 @@ function dj2LoopToggle(){
   if (!dj2.videoId || !dj2.ready || !dj2.dur) return;
   const marks = dj2List().filter(v => typeof v === 'number' && v >= 0 && v < dj2.dur).sort((x, y) => x - y), now = dj2Now();
   if (!marks.length){ showToast('Set a deck 2 marker first (Pro: P O I U Y T R E W)'); return; }
-  let a = 0; marks.forEach(t => { if (t <= now + 0.3) a = t; });
-  let b = marks.find(t => t > a + 0.5); if (b == null) b = dj2.dur;
+  let a = 0, am = false; marks.forEach(t => { if (t <= now + 0.3){ a = t; am = true; } });
+  let b = marks.find(t => t > a + 0.5), bm = b != null; if (b == null) b = dj2.dur;
   if (b - a < 1){ showToast('Markers are too close to loop'); return; }
-  dj2LoopRun(a, b); if (now < a || now >= b) dj2Seek(a);
+  dj2LoopRun(a, b, 0, am, bm); if (now < a || now >= b) dj2Seek(a);
   showToast('Deck 2 looping ' + djFmt(a) + ' to ' + djFmt(b));
 }
 // beat loops: 8, 16, 32 beats from where the song is, length from the song's tempo (shorter loops drift: each pass is a seek with about 0.15 s of timing slack). Same button cycles 8 > 16 > 32 > off.
