@@ -28215,6 +28215,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 604, date: '2026-12-22', items: [
+    'Fixed songs going silent about 20 seconds in: a volume of 0 saved from the footer volume slider or the mute button is no longer restored when the app opens, so you never start in a silent app. Mute lasts until you close it (#946).'
+  ] },
   { version: 603, date: '2026-12-22', items: [
     'Mac app: when a song goes quiet while it should be playing, the app now writes down what silenced it, so the cause can be found and fixed (#946).'
   ] },
@@ -41944,7 +41947,10 @@ function miniVolSync(save){
 (function(){
   const sl = $('miniVolSlider'), btn = $('miniVolBtn'); if (!sl || !btn) return;
   const saved = lsGet(LS_MINI_VOL, 100);
-  if (typeof saved === 'number' && saved >= 0 && saved <= 100) voiceVolPct = Math.round(saved);
+  // #946: a saved 0 is not restored. The app played at full volume for the first
+  // seconds, then the next settings sync applied the saved 0 and every song went
+  // silent with nothing on screen saying why. A mute lasts until the app closes.
+  if (typeof saved === 'number' && saved > 0 && saved <= 100) voiceVolPct = Math.round(saved);
   miniVolSync(false);
   ['click', 'pointerdown', 'touchstart'].forEach(ev => $('miniVol').addEventListener(ev, (e) => e.stopPropagation()));   // the bar itself opens the player
   sl.addEventListener('input', () => voiceSetAppVolume(+sl.value));
