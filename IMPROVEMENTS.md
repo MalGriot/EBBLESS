@@ -13596,3 +13596,11 @@ Add entries in this shape:
 - **Touches:** index.html
 - **Branch:** claude/stoic-sanderson-59972c
 - **Notes:** Synced from Geethub #932 on 2026-12-19. Related to the desktop player fullscreen toggle. Built 2026-12-19 (v602): Shift+F steps out of fLUX full screen, lyrics full screen, flow, desktop fullscreen and browser fullscreen to the main player, toast 'Main player size'; does nothing if already main. Plain F unchanged. Verified flow close with a real Shift+F; browser fullscreen path not testable in the preview pane.
+
+### library-sort-layout-split-939-949: Library controls: centered row, split sort/layout/group, recents hover scroll, single tooltip (Geethub #939, #940, #941, #949)
+- **Status:** built
+- **Priority:** medium
+- **Description:** #939 filter layout (centered), #940 sort-by menu split into Sort / Layout / Group by artist buttons, #941 Recents titles overlapping (truncate, full title scrolls on hover via the shared libMarqueeHover), #949 hover hint redundant with alt text (show once).
+- **Touches:** index.html
+- **Branch:** worktree-agent-ae30ac1247b59aebc
+- **Notes:** Built 2026-12-22 (release 619). Sort row under Recents is centered; Layout is an inline 3-button group (reuses setLibraryView and the list-collapse handler); Group by artist only shows on the Albums pill. Reuses library-sort-below-recents row, marquee-on-hover-920 (home-shelf-item added to MQ_HOVER_ROW and LIB_HOVER_LINES), tooltip-1s-app-style (skips hints that repeat visible text, strips ancestor titles).
