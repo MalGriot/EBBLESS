@@ -13596,3 +13596,107 @@ Add entries in this shape:
 - **Touches:** index.html
 - **Branch:** claude/stoic-sanderson-59972c
 - **Notes:** Synced from Geethub #932 on 2026-12-19. Related to the desktop player fullscreen toggle. Built 2026-12-19 (v602): Shift+F steps out of fLUX full screen, lyrics full screen, flow, desktop fullscreen and browser fullscreen to the main player, toast 'Main player size'; does nothing if already main. Plain F unchanged. Verified flow close with a real Shift+F; browser fullscreen path not testable in the preview pane.
+
+### tooltip-redundant-949: Hover button info repeats the alt text (Geethub #949)
+- **Status:** review
+- **Priority:** medium
+- **Description:** #949: Hover button info repeats the alt text. On hover, a button shows info that duplicates its alt text. Show it once. Overlaps merged tooltip-1s-app-style.
+- **Touches:** index.html
+- **Branch:** worktree-agent-ae30ac1247b59aebc
+- **Notes:** Synced from Geethub #949 on 2026-12-22.
+
+### fix-wont-play-button-948: The fix-songs-that-won't-play button does not work or is very slow (Geethub #948)
+- **Status:** review
+- **Priority:** medium
+- **Description:** #948: The fix-songs-that-won't-play button does not work or is very slow. The button that repairs links for songs that won't play doesn't fix them, or is very slow when it does.
+- **Touches:** index.html
+- **Branch:** worktree-agent-a7aa67a5142951d9d
+- **Notes:** Synced from Geethub #948 on 2026-12-22.
+
+### dj-loop-end-removed-947: DJ mode: removing the loop end marker still loops from that point (Geethub #947)
+- **Status:** review
+- **Priority:** medium
+- **Description:** #947: DJ mode: removing the loop end marker still loops from that point. After deleting the loop end marker the deck still loops. Related to dj-loop-between-markers-925.
+- **Touches:** index.html
+- **Branch:** worktree-agent-af542dde9d0c281fa
+- **Notes:** Synced from Geethub #947 on 2026-12-22.
+
+### dj-mobile-controls-945: DJ mode controls built for mobile (no keyboard) (Geethub #945)
+- **Status:** ready
+- **Priority:** medium
+- **Description:** #945: DJ mode controls built for mobile (no keyboard). Marker keys are keyboard-only; give phones on-screen DJ controls.
+- **Touches:** index.html
+- **Branch:** (filled in by the manager once a lane is claimed)
+- **Notes:** Synced from Geethub #945 on 2026-12-22.
+
+### dj-bpm-granular-944: BPM should be granular (Geethub #944)
+- **Status:** ready
+- **Priority:** medium
+- **Description:** #944: BPM should be granular. Fine-grained BPM adjustment. Fold with #943 as one DJ BPM entry: build both in the dj-bpm-control-943 lane.
+- **Touches:** index.html
+- **Branch:** (filled in by the manager once a lane is claimed)
+- **Notes:** Synced from Geethub #944 on 2026-12-22.
+
+### dj-bpm-control-943: DJ decks need BPM control (Geethub #943)
+- **Status:** ready
+- **Priority:** medium
+- **Description:** #943: DJ decks need BPM control. BPM control per deck. Fold with #944.
+- **Touches:** index.html
+- **Branch:** (filled in by the manager once a lane is claimed)
+- **Notes:** Synced from Geethub #943 on 2026-12-22.
+
+### dj-drag-to-deck2-942: Drag a song from queue or library onto the DJ button to load deck 2 (Geethub #942)
+- **Status:** ready
+- **Priority:** medium
+- **Description:** #942: Drag a song from queue or library onto the DJ button to load deck 2. Likely already shipped in c027158 (drag onto deck 1 or 2, #931). Verify, then close.
+- **Touches:** index.html
+- **Branch:** (filled in by the manager once a lane is claimed)
+- **Notes:** Synced from Geethub #942 on 2026-12-22.
+
+### recently-played-titles-overlap-941: Recently played titles stretch over each other (Geethub #941)
+- **Status:** review
+- **Priority:** medium
+- **Description:** #941: Recently played titles stretch over each other. Titles overlap; maybe show on hover instead. Overlaps marquee-on-hover-920.
+- **Touches:** index.html
+- **Branch:** worktree-agent-ae30ac1247b59aebc
+- **Notes:** Synced from Geethub #941 on 2026-12-22.
+
+### sort-by-split-buttons-940: Sort by menu splits into 2-3 buttons (Geethub #940)
+- **Status:** review
+- **Priority:** medium
+- **Description:** #940: Sort by menu splits into 2-3 buttons. Overlaps library-sort-below-recents and library-sort-glow-over-dropdown.
+- **Touches:** index.html
+- **Branch:** worktree-agent-ae30ac1247b59aebc
+- **Notes:** Synced from Geethub #940 on 2026-12-22.
+
+### library-filter-layout-939: Library filter buttons need a better layout (Geethub #939)
+- **Status:** review
+- **Priority:** medium
+- **Description:** #939: Library filter buttons need a better layout. Overlaps library-fullscreen-polish and library-sort-below-recents.
+- **Touches:** index.html
+- **Branch:** worktree-agent-ae30ac1247b59aebc
+- **Notes:** Synced from Geethub #939 on 2026-12-22.
+
+### dj-marker-hover-time-938: Hovering a DJ marker shows its timestamp immediately (Geethub #938)
+- **Status:** review
+- **Priority:** medium
+- **Description:** #938: Hovering a DJ marker shows its timestamp immediately. Related to dj-markers.
+- **Touches:** index.html
+- **Branch:** worktree-agent-af542dde9d0c281fa
+- **Notes:** Synced from Geethub #938 on 2026-12-22.
+
+### eco-mode-937: Eco mode (Geethub #937)
+- **Status:** ready
+- **Priority:** medium
+- **Description:** #937: Eco mode. Title only, no detail. Overlaps eco-mode-stops-animations-main and eco-mode-in-settings. Needs the owner to say what is wrong.
+- **Touches:** index.html
+- **Branch:** (filled in by the manager once a lane is claimed)
+- **Notes:** Synced from Geethub #937 on 2026-12-22.
+
+### dj-marker-ms-drag-936: Drag DJ markers to the millisecond with a zooming progress bar (Geethub #936)
+- **Status:** review
+- **Priority:** medium
+- **Description:** #936: Drag DJ markers to the millisecond with a zooming progress bar. Bar zooms in while sliding and the timestamp scales with it.
+- **Touches:** index.html
+- **Branch:** worktree-agent-af542dde9d0c281fa
+- **Notes:** Synced from Geethub #936 on 2026-12-22.
