@@ -28300,6 +28300,10 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 615, date: '2026-12-22', items: [
+    'Fixed songs going silent about 20 seconds in: a volume of 0 saved from the footer volume slider or the mute button is no longer restored when the app opens, so you never start in a silent app. Mute lasts until you close it (#946).',
+    'Mac app: when a song goes quiet while it should be playing, the app now writes down what silenced it, so the cause can be found and fixed (#946).',
+  ] },
   { version: 614, date: '2026-12-21', items: [
     'DJ mode, two songs: markers work on a touchscreen. Each deck has a Mark button that drops a marker at the playing spot in the first free slot (Undo in the toast). Tap a marker to jump to it, drag it to move it, press and hold to remove it (Undo again). While you drag, slide your finger up from the bar for finer steps: fine, finer, then 1 millisecond steps, with the exact time shown above the marker. Markers are now kept to the millisecond. On a keyboard, a focused marker moves 1 ms with the arrow keys (Shift 100 ms) and Delete removes it, and keys 1 to 9 act on the deck you touched last, shown with a thin ring. Markers now show in Easy mode too.',
     'DJ mode, two songs: the two decks now mirror each other. Both carry the same buttons (Play or Pause, Mark, and in Pro Loop and Beat loop), and the shared ones (Swap, Mix next, Remove) sit in one row under the crossfader. The main player controls are unchanged.'
@@ -34748,7 +34752,12 @@ function gateDeckSound(deck){
   };
   p._gated = true;
   p.rawMute = silence;
-  if (rawSetVolume) p.setVolume = function(v){ p._wantVol = v; return rawSetVolume(p._quiet ? 0 : v); };
+  if (rawSetVolume) p.setVolume = function(v){
+    if (!v && deck === activeDeck() && deck.confirmed && !deck.adMutedAt && !swapInProgress){
+      try { adLog(deck, 'volume-0', (new Error().stack || '').split('\n').slice(2, 6).map((l) => l.trim().replace(/^at /, '').replace(/\(?https?:\/\/[^)]*\/([^/)]*)\)?$/, '$1')).join(' < ').slice(0, 220)); } catch(e){}
+    }
+    p._wantVol = v; return rawSetVolume(p._quiet ? 0 : v);
+  };
   p.unMute = function(){
     deck.wantSound = true;
     if (deck.player !== p) return rawUnMute();
@@ -34758,7 +34767,13 @@ function gateDeckSound(deck){
     if (!deck.gateHeld){ deck.gateHeld = Date.now(); adLog(deck, 'gate-hold', reason); }
     deck.gateReason = reason;
   };
-  p.mute = function(){ deck.wantSound = false; deck.gateHeld = 0; return silence(); };
+  p.mute = function(){
+    // #946: a clean, confirmed song silenced with no ad signal: record who asked
+    if (deck === activeDeck() && deck.confirmed && !deck.adMutedAt && !swapInProgress){
+      try { adLog(deck, 'mute-call', (new Error().stack || '').split('\n').slice(2, 6).map((l) => l.trim().replace(/^at /, '').replace(/\(?https?:\/\/[^)]*\/([^/)]*)\)?$/, '$1')).join(' < ').slice(0, 220)); } catch(e){}
+    }
+    deck.wantSound = false; deck.gateHeld = 0; return silence();
+  };
 }
 function releaseSoundGates(){
   decks.forEach((d) => {
@@ -34785,6 +34800,8 @@ function deckShowsAd(deck, strict){ return !!deckAdReason(deck, strict); }
 // so an "I still heard an ad" report can say which signal missed.
 const AD_LOG_MAX = 40;
 window.ebblessAdLog = [];
+// #946: console handle for the playing deck, e.g. ebblessDebug.deck().player.isMuted()
+window.ebblessDebug = { deck: () => activeDeck(), decks, reason: (d, strict) => deckAdReason(d || activeDeck(), strict !== false) };
 function adLog(deck, what, reason){
   let dur = 0, cur = 0, vid = '';
   try { const p = deck.player; dur = +p.getDuration() || 0; cur = +p.getCurrentTime() || 0; vid = (p.getVideoData && p.getVideoData().video_id) || ''; } catch(e){}
@@ -42061,7 +42078,10 @@ function miniVolSync(save){
 (function(){
   const sl = $('miniVolSlider'), btn = $('miniVolBtn'); if (!sl || !btn) return;
   const saved = lsGet(LS_MINI_VOL, 100);
-  if (typeof saved === 'number' && saved >= 0 && saved <= 100) voiceVolPct = Math.round(saved);
+  // #946: a saved 0 is not restored. The app played at full volume for the first
+  // seconds, then the next settings sync applied the saved 0 and every song went
+  // silent with nothing on screen saying why. A mute lasts until the app closes.
+  if (typeof saved === 'number' && saved > 0 && saved <= 100) voiceVolPct = Math.round(saved);
   miniVolSync(false);
   ['click', 'pointerdown', 'touchstart'].forEach(ev => $('miniVol').addEventListener(ev, (e) => e.stopPropagation()));   // the bar itself opens the player
   sl.addEventListener('input', () => voiceSetAppVolume(+sl.value));

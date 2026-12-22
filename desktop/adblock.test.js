@@ -148,3 +148,56 @@ test('a failed validation leaves the cache alone', async () => {
   loader.load(); await loader.refresh();
   assert.deepStrictEqual(fs.readdirSync(cache), []);
 });
+
+// ---- in-frame script (adblock/inject.js) in a fake YouTube embed frame ----
+// #946: the app muted the song before an ad and unmuted it during the ad; the
+// script restored the pre-ad "muted", so the song played on silently while the
+// app's player said it was unmuted. It must follow the app's latest mute/unMute.
+function fakeFrame(){
+  const vm = require('node:vm');
+  const classes = new Set(), listeners = {}, ticks = [];
+  const player = { classList: { contains: (c) => classes.has(c) } };
+  const video = { muted: false, playbackRate: 1, readyState: 0, currentTime: 0, buffered: { length: 0 } };
+  const parent = {};
+  const doc = {
+    head: { appendChild(){} }, documentElement: {},
+    createElement: () => ({}), addEventListener(){}, removeEventListener(){}, getElementById: () => player,
+    querySelector: (s) => /html5-video-player/.test(s) ? player : /^video/.test(s) ? video : null
+  };
+  const win = { location: { pathname: '/embed/x' }, parent, document: doc, JSON, Response: { prototype: { json(){} } },
+    setInterval: (f) => { ticks.push(f); return 1; }, clearInterval(){},
+    addEventListener: (t, f) => { (listeners[t] = listeners[t] || []).push(f); },
+    __ebblessAdblockOn: true, __ebblessAdblockCfg: { v: 0, sel: { hide: ['.x'], skip: ['.y'] } } };
+  win.window = win;
+  const ctx = vm.createContext(win);
+  const run = () => vm.runInContext(liveScript().toString(), ctx);
+  run();
+  return {
+    video, run,
+    ad: (on) => { if (on) classes.add('ad-showing'); else classes.delete('ad-showing'); ticks[ticks.length - 1](); },
+    app: (func, source) => (listeners.message || []).forEach(f => f({ source: source || parent, data: JSON.stringify({ event: 'command', func, args: [], id: 1, channel: 'widget' }) }))
+  };
+}
+test('inject.js: after an ad the song is left the way the app last asked (#946)', () => {
+  for (const [before, during, muted] of [['mute', 'unMute', false], ['unMute', 'mute', true], ['unMute', 'unMute', false], ['mute', 'mute', true]]){
+    const f = fakeFrame();
+    f.app(before); f.video.muted = before === 'mute';
+    f.ad(true);
+    assert.strictEqual(f.video.muted, true, 'muted during the ad');
+    assert.strictEqual(f.video.playbackRate, 16);
+    f.app(during); f.video.muted = during === 'mute';   // YouTube applies the command...
+    f.ad(true);                                         // ...and the next tick mutes the ad again
+    f.run();                                            // the app re-injects mid-ad (#946 first fix)
+    f.ad(false);
+    assert.strictEqual(f.video.muted, muted, before + ' then ' + during + ' during the ad');
+    assert.strictEqual(f.video.playbackRate, 1);
+  }
+});
+test('inject.js: ignores mute commands that do not come from the app page', () => {
+  const f = fakeFrame();
+  f.app('unMute');
+  f.ad(true);
+  f.app('mute', {});   // another window (e.g. a frame inside the embed) cannot change what the app wants
+  f.ad(false);
+  assert.strictEqual(f.video.muted, false);
+});
