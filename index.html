@@ -28215,6 +28215,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 603, date: '2026-12-22', items: [
+    'Mac app: when a song goes quiet while it should be playing, the app now writes down what silenced it, so the cause can be found and fixed (#946).'
+  ] },
   { version: 602, date: '2026-12-19', items: [
     'The footer player now has a volume slider and a mute button on a computer. On a phone the volume buttons do the job, so it stays out of the way.',
     'The footer player: the song title and artist reach closer to the edges, and a long one slides across.',
@@ -34620,7 +34623,12 @@ function gateDeckSound(deck){
   };
   p._gated = true;
   p.rawMute = silence;
-  if (rawSetVolume) p.setVolume = function(v){ p._wantVol = v; return rawSetVolume(p._quiet ? 0 : v); };
+  if (rawSetVolume) p.setVolume = function(v){
+    if (!v && deck === activeDeck() && deck.confirmed && !deck.adMutedAt && !swapInProgress){
+      try { adLog(deck, 'volume-0', (new Error().stack || '').split('\n').slice(2, 6).map((l) => l.trim().replace(/^at /, '').replace(/\(?https?:\/\/[^)]*\/([^/)]*)\)?$/, '$1')).join(' < ').slice(0, 220)); } catch(e){}
+    }
+    p._wantVol = v; return rawSetVolume(p._quiet ? 0 : v);
+  };
   p.unMute = function(){
     deck.wantSound = true;
     if (deck.player !== p) return rawUnMute();
@@ -34630,7 +34638,13 @@ function gateDeckSound(deck){
     if (!deck.gateHeld){ deck.gateHeld = Date.now(); adLog(deck, 'gate-hold', reason); }
     deck.gateReason = reason;
   };
-  p.mute = function(){ deck.wantSound = false; deck.gateHeld = 0; return silence(); };
+  p.mute = function(){
+    // #946: a clean, confirmed song silenced with no ad signal: record who asked
+    if (deck === activeDeck() && deck.confirmed && !deck.adMutedAt && !swapInProgress){
+      try { adLog(deck, 'mute-call', (new Error().stack || '').split('\n').slice(2, 6).map((l) => l.trim().replace(/^at /, '').replace(/\(?https?:\/\/[^)]*\/([^/)]*)\)?$/, '$1')).join(' < ').slice(0, 220)); } catch(e){}
+    }
+    deck.wantSound = false; deck.gateHeld = 0; return silence();
+  };
 }
 function releaseSoundGates(){
   decks.forEach((d) => {
@@ -34657,6 +34671,8 @@ function deckShowsAd(deck, strict){ return !!deckAdReason(deck, strict); }
 // so an "I still heard an ad" report can say which signal missed.
 const AD_LOG_MAX = 40;
 window.ebblessAdLog = [];
+// #946: console handle for the playing deck, e.g. ebblessDebug.deck().player.isMuted()
+window.ebblessDebug = { deck: () => activeDeck(), decks, reason: (d, strict) => deckAdReason(d || activeDeck(), strict !== false) };
 function adLog(deck, what, reason){
   let dur = 0, cur = 0, vid = '';
   try { const p = deck.player; dur = +p.getDuration() || 0; cur = +p.getCurrentTime() || 0; vid = (p.getVideoData && p.getVideoData().video_id) || ''; } catch(e){}
