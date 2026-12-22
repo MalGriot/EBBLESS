@@ -2698,20 +2698,29 @@ body:not(.dj-pro) .dj-deck input[type=range],body:not(.dj-pro) .dj-meta,body:not
 .dj-mode{position:absolute;right:36px;top:0;z-index:4;height:28px;padding:0 12px;border:0;border-radius:14px;background:rgba(0,0,0,.55);color:#fff;font:700 12px/28px inherit;font-family:inherit;cursor:pointer}
 .dj-mode.is-pro{background:var(--player-accent,var(--accent));color:var(--on-accent,#151107)}
 .dj-help{position:absolute;right:0;top:0;z-index:4;width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font:700 14px/28px inherit;font-family:inherit;text-align:center;cursor:pointer;padding:0}
-.dj-help-pop{position:absolute;left:0;right:0;top:0;z-index:5;padding:12px 14px;border-radius:12px;background:rgba(18,18,18,.94);color:#fff;font-size:12px;line-height:1.5}
+.dj-help-pop,.dj-tools{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20500;width:min(400px,92vw);max-height:82dvh;overflow:auto;overscroll-behavior:contain;padding:14px 16px;border-radius:14px;background:#181818;color:#fff;font-size:13px;line-height:1.5;box-shadow:0 0 0 1px rgba(255,255,255,.14)}   /* moved to <body> at start, so it sits above the flow layer, lyrics and every panel */
+.dj-help-pop ul{margin:6px 0 0;padding-left:18px}
+.dj-help-pop li{margin:3px 0}
+.dj-tools[hidden]{display:none}
+.dj-tools-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.dj-tools-sec{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.14)}
+.dj-tools-sec h4{margin:0 0 4px;font-size:14px}
+.dj-tools-note{margin:0 0 8px;opacity:.75;font-size:12px}
+.dj-rec-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#djMidiState{margin-bottom:8px;font-size:12px;opacity:.85}
+.dj-midi-learn{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:6px 0;padding:8px 10px;border-radius:10px;background:var(--player-accent,var(--accent));color:var(--on-accent,#151107);font-weight:700;font-size:12px}
+.dj-midi-row{display:flex;align-items:center;gap:6px;padding:3px 0}
+.dj-midi-row .nm{flex:1;min-width:0;font-weight:700}
+.dj-midi-row .ky{flex:none;font-size:11px;opacity:.7;min-width:96px}
+.dj-midi-row .dj2-btn{min-height:26px;padding:2px 10px;font-size:11px}
+.dj-set-row input{flex:1;min-width:0;font:inherit;padding:4px 6px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:#000;color:#fff}
 .dj-help-pop[hidden]{display:none}
 .dj-help-pop b{font-weight:700}
-.dj-sets{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-.dj-set-row{display:flex;align-items:center;gap:6px}
-.dj-set-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dj-help.is-rec{background:#e5484d;color:#fff}
-.dj-sets .dj2-btn{align-self:flex-start}
-.dj-midi{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-.dj-midi .dj2-btn{align-self:flex-start}
-#djMidiMap{display:flex;flex-wrap:wrap;gap:4px}
-#djMidiMap[hidden]{display:none}
-#djMidiMap .dj2-btn{min-height:28px;padding:4px 8px;font-size:11px}
-#djMidiMap .dj2-btn.is-mapped{box-shadow:inset 0 0 0 2px var(--player-accent,var(--accent))}
+.dj-set-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.dj-set-row span{flex:1 1 100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.dj-set-row .dj2-btn{min-height:26px;padding:2px 10px;font-size:12px}
+.dj-toolsbtn{right:100px}
+.dj-toolsbtn.is-rec,.dj-help.is-rec{background:#e5484d;color:#fff}
 .dj-pills{position:absolute;left:0;right:0;bottom:10px;z-index:5;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;pointer-events:none}
 .dj2-add{display:none;pointer-events:auto;align-items:center;max-width:90%;min-height:32px;padding:6px 14px;border:0;border-radius:16px;background:rgba(18,18,18,.82);color:#fff;font:700 12px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
 body.dj-on:not(.dj2-on) .dj2-add{display:flex}
@@ -6028,9 +6037,32 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
             <div class="dj-rec dj-rec1" id="dj1Rec" role="slider" tabindex="0" aria-label="Deck 1 position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" title="Drag to rewind, fast forward or scratch. Hold to stop. Arrow keys move it"><div class="dj-rec-disc" id="dj1Disc"><img id="dj1Art" alt=""><i class="dj-rec-label"></i></div><span class="dj-deck-badge">1</span></div>
             <div class="dj-rec dj-rec2" id="dj2Rec" role="slider" tabindex="0" aria-label="Deck 2 position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" title="Drag to rewind, fast forward or scratch. Hold to stop. Arrow keys move it"><div class="dj-rec-disc" id="dj2Disc"><img id="dj2Art" alt=""><i class="dj-rec-label"></i></div><span class="dj-deck-badge">2</span></div>
             <button type="button" class="dj-mode" id="djModeBtn" aria-pressed="false" title="Easy mode. Tap for Pro: volume trims, markers, tempo and key, deck 2 keys">Easy</button>
+            <button type="button" class="dj-mode dj-toolsbtn dj-pro-only" id="djToolsBtn" aria-expanded="false" aria-controls="djTools" title="Record and replay sets, connect a MIDI controller">Sets and MIDI</button>
             <button type="button" class="dj-help" id="djHelp" aria-expanded="false" aria-controls="djHelpPop" aria-label="Keys and gestures" title="Keys and gestures">?</button>
           </div>
-          <div class="dj-help-pop" id="djHelpPop" hidden><b>Records:</b> drag to rewind, fast forward or scratch. Hold one to stop it. With a record focused, arrow keys move 1 second (Shift 5), Space plays or pauses.<br><b>Crossfader:</b> slide toward 1 or 2 to bring that song in. <b>Mix next</b> fades into the next queued song. <b>Swap</b> brings deck 2's song in as the main one and cues the old main song on deck 2.<span class="dj-pro-only"><br><b>Markers:</b> tap Mark to drop one. Tap a marker to jump, drag it to move it (slide up for finer, down to 1 ms), press and hold to remove. On a keyboard a focused marker moves 1 ms with the arrows (Shift 100 ms).<br><b>Deck 1 markers:</b> keys 1 to 9 act on the deck you touched last (Shift clears), 0 restarts, L loops.<br><b>Deck 2 markers:</b> P O I U Y T R E W (Shift clears), Q restarts, Shift+Q loops it. <b>Beat loop</b> repeats the next 8, 16 or 32 beats when the tempo is known.</span><br><b>Easy / Pro:</b> the chip beside the ? switches. Pro adds volume trims, tempo and key, loops and the deck 2 keys.<div class="dj-sets dj-pro-only"><button type="button" class="dj2-btn" id="djRecBtn" aria-pressed="false" title="Record what you do on the decks, then replay it or share it as a link">Record set</button><div id="djSetList"></div></div><div class="dj-midi dj-pro-only"><button type="button" class="dj2-btn" id="djMidiBtn" title="Use a MIDI controller: faders, jog wheels, pads. Your browser asks permission when you tap">MIDI controller</button><div id="djMidiMap" hidden></div></div></div>
+          <div class="dj-help-pop" id="djHelpPop" role="dialog" aria-label="DJ keys and gestures" hidden><b>Keys and gestures</b>
+            <ul>
+              <li>Drag a record to rewind, fast forward or scratch. Hold it to stop it.</li>
+              <li>Crossfader: left is song 1, right is song 2. Space plays or pauses.</li>
+              <li>Keys 1 to 9 jump to markers on the deck you touched. Shift clears, 0 restarts, L loops.</li>
+              <li>Deck 2 keys: P O I U Y T R E W. Q restarts it.</li>
+              <li>Shift+click a deck to select both. Drag a song onto a deck to load it.</li>
+            </ul></div>
+          <div class="dj-tools" id="djTools" role="dialog" aria-label="DJ sets and MIDI" hidden>
+            <div class="dj-tools-head"><b>Sets and MIDI</b><button type="button" class="dj2-btn" id="djToolsClose" aria-label="Close sets and MIDI">Close</button></div>
+            <section class="dj-tools-sec" aria-label="Sets">
+              <h4>Sets</h4>
+              <p class="dj-tools-note">Record your moves on the decks. Replay them any time, or share one as a link.</p>
+              <div class="dj-rec-row"><button type="button" class="dj2-btn" id="djRecBtn" aria-pressed="false">Record set</button><span id="djRecInfo" role="status"></span></div>
+              <div id="djSetList"></div>
+            </section>
+            <section class="dj-tools-sec" aria-label="MIDI controller">
+              <h4>MIDI controller</h4>
+              <div id="djMidiState" role="status"></div>
+              <button type="button" class="dj2-btn" id="djMidiBtn">Connect controller</button>
+              <div id="djMidiBody"></div>
+            </section>
+          </div>
           <div class="dj-ctls">
             <div class="dj-deck" id="dj1Deck">
               <div class="dj-deck-title" id="dj1Title"></div>
@@ -28305,6 +28337,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 617, date: '2026-12-22', items: [
+    'DJ mode: the ? tip is now a short list of keys and gestures and sits above everything (the full screen player, lyrics, the library). Record set, replay and MIDI left that tip for their own Sets and MIDI sheet (Pro mode, next to the ? button). It shows the recording as it happens (moves and time, also on the button), your saved sets with Play, Rename, Copy link and Delete, and for a MIDI controller its connection, a prompt while you teach it a control, each control\'s mapping with Learn and Clear, and a plain message when MIDI is blocked or missing.'
+  ] },
   { version: 616, date: '2026-12-22', items: [
     'DJ mode, two songs: the main progress bar is now a master bar while deck 2 holds a song. Tap or drag it and both decks go to the same spot (the same percent of each song, so a 1 minute and a 5 minute song both land at 50%). A line under it says "Master: moves both decks". Both decks are selected when deck 2 loads, shown with an outline and a check in front of the title. Shift+click a deck (or tap Both) to select both again; tap a deck\'s title to select just that deck. Play, Space, the master bar and key 0 move the selected decks.'
   ] },
@@ -42641,8 +42676,24 @@ function djApplyPro(on, quiet){
 }
 djApplyPro(lsGet(LS_DJ_PRO, false) === true, true);   // Easy by default
 $('djModeBtn').addEventListener('click', () => { const on = !document.body.classList.contains('dj-pro'); lsSet(LS_DJ_PRO, on); djApplyPro(on); });
-$('djHelp').addEventListener('click', () => { const pop = $('djHelpPop'); pop.hidden = !pop.hidden; if (!pop.hidden) djSetList(); $('djHelp').setAttribute('aria-expanded', String(!pop.hidden)); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('djHelpPop').hidden){ $('djHelpPop').hidden = true; $('djHelp').setAttribute('aria-expanded', 'false'); } });
+/* The ? tip and the Sets and MIDI sheet are moved to <body> so nothing (flow layer, lyrics, library) can sit over them. */
+document.body.appendChild($('djHelpPop')); document.body.appendChild($('djTools'));
+function djHelpOpen(on){ const pop = $('djHelpPop'); if (on) djToolsOpen(false); pop.hidden = !on; $('djHelp').setAttribute('aria-expanded', String(on)); }
+function djToolsOpen(on){
+  const sh = $('djTools'); if (!sh) return;
+  if (on) djHelpOpen(false);
+  sh.hidden = !on; $('djToolsBtn').setAttribute('aria-expanded', String(on));
+  if (on){ djSetList(); djMidiUI(); djRecUI(!!djRec); const c = $('djToolsClose'); if (c) c.focus(); }
+  else if (djMidi.learn){ djMidi.learn = ''; }
+}
+$('djHelp').addEventListener('click', () => djHelpOpen($('djHelpPop').hidden));
+$('djToolsBtn').addEventListener('click', () => djToolsOpen($('djTools').hidden));
+$('djToolsClose').addEventListener('click', () => { djToolsOpen(false); $('djToolsBtn').focus(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ if (!$('djHelpPop').hidden){ djHelpOpen(false); $('djHelp').focus(); } else if (!$('djTools').hidden){ djToolsOpen(false); $('djToolsBtn').focus(); } } });
+document.addEventListener('pointerdown', (e) => {   // a tap anywhere else closes them
+  if (!$('djHelpPop').hidden && !e.target.closest('#djHelpPop,#djHelp')) djHelpOpen(false);
+  if (!$('djTools').hidden && !e.target.closest('#djTools,#djToolsBtn,.toast,#toasts')) djToolsOpen(false);
+}, true);
 // Mix into next song: the engine's own manual-skip crossfade (both songs overlap, ads and queue handled as for Next) over at
 // least 8 s, started now instead of at the end. Not counted as a skip. SoundCloud into SoundCloud cannot overlap, so it cuts.
 function djMixNext(){
@@ -42997,9 +43048,23 @@ function djRecEv(code){
   if (code === 'L'){ a.push(args[0], args[1], args[2]); } else if (code === 'S'){ a.push(args[0], args[1]); } else if (code === 'P'){ a.push(args[0], args[1]); } else if (code === 'X'){ a.push(args[0]); }
   const last = djRec.ev[djRec.ev.length - 1];
   if (last && a[1] === last[1] && (code === 'X' || (code === 'S' && last[2] === args[0])) && a[0] - last[0] < 3) djRec.ev[djRec.ev.length - 1] = a; else djRec.ev.push(a);
+  djRecInfoUpdate();
   if (djRec.ev.length > DJSET_EVENTS || djSetEnc({ v: 1, tr: djRec.tr, p: djRec.p, ev: djRec.ev }).length > DJSET_MAX){ djRec.ev.pop(); djRecStop('That set is full, so it stopped here'); }
 }
-function djRecUI(on){ const b = $('djRecBtn'), h = $('djHelp'); if (b){ b.textContent = on ? 'Stop recording' : 'Record set'; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', String(on)); } if (h) h.classList.toggle('is-rec', on); }
+var djRecTick = 0;
+function djRecInfoUpdate(){
+  const i = $('djRecInfo'), t = $('djToolsBtn'), r = djRec;
+  const txt = r ? r.ev.length + (r.ev.length === 1 ? ' move, ' : ' moves, ') + djFmt(Math.round((Date.now() - r.t0) / 1000)) : '';
+  if (i) i.textContent = txt;
+  if (t) t.textContent = r ? '\u25CF ' + txt : 'Sets and MIDI';
+}
+function djRecUI(on){
+  const b = $('djRecBtn'), t = $('djToolsBtn');
+  if (b){ b.textContent = on ? 'Stop recording' : 'Record set'; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', String(on)); }
+  if (t) t.classList.toggle('is-rec', on);
+  clearInterval(djRecTick); djRecTick = on ? setInterval(djRecInfoUpdate, 1000) : 0;
+  djRecInfoUpdate();
+}
 function djRecStart(){
   const t = currentTrack(), ad = djDeck();
   if (!djOn || !t || !ad || !dj2Can(t)){ showToast('Turn DJ on and play a YouTube or SoundCloud song first'); return; }
@@ -43007,16 +43072,16 @@ function djRecStart(){
   djRec = { t0: Date.now(), tr: [], ev: [], p: Math.round(ad.player.getCurrentTime() || 0) };
   djRecTrack(t);
   if (dj2.videoId && dj2.track) djRecEv('L', djRecTrack(dj2.track), Math.round(dj2.pos), dj2.playing ? 1 : 0);
-  djRecUI(true); showToast('Recording your moves on the decks. Stop it from the ? panel');
+  djRecUI(true); showToast('Recording your moves on the decks. Stop it from the Sets and MIDI button');
 }
 function djRecStop(msg){
   if (!djRec) return;
   const r = djRec; djRec = null; djRecUI(false);
   if (!r.ev.length){ showToast('Nothing recorded: load deck 2 and move a record or the crossfader first'); return; }
-  const secs = Math.round(r.ev[r.ev.length - 1][0] / 10), list = lsGet(LS_DJSETS, []).filter(x => x && typeof x.d === 'string').slice(0, 4);
+  const secs = Math.round(r.ev[r.ev.length - 1][0] / 10), list = lsGet(LS_DJSETS, []).filter(x => x && typeof x.d === 'string').slice(0, 8);
   const item = { id: Date.now().toString(36), name: (r.tr[0].t || 'Set') + ' ' + djFmt(secs), d: djSetEnc({ v: 1, tr: r.tr, p: r.p, ev: r.ev }) };
   list.unshift(item); lsSet(LS_DJSETS, list); djSetList();
-  showToast((msg || 'Set saved') + '. Open the ? panel to replay it', { label: 'Copy link', run: () => djSetCopy(item) });
+  showToast((msg || 'Set saved') + '. Open Sets and MIDI to replay it', { label: 'Copy link', run: () => djSetCopy(item) });
 }
 function djSetLink(item){ return location.origin + location.pathname + '?djset=' + item.d; }
 function djSetCopy(item){
@@ -43026,21 +43091,37 @@ function djSetCopy(item){
 }
 function djSetList(){
   const box = $('djSetList'); if (!box) return; box.textContent = '';
-  lsGet(LS_DJSETS, []).forEach(item => {
-    if (!item || typeof item.d !== 'string') return;
+  if (djPlay){
+    const row = document.createElement('div'); row.className = 'dj-set-row';
+    const t = document.createElement('span'); t.textContent = 'Replaying a set'; row.appendChild(t);
+    const st = document.createElement('button'); st.type = 'button'; st.className = 'dj2-btn is-active'; st.textContent = 'Stop'; st.addEventListener('click', () => djReplayStop()); row.appendChild(st);
+    box.appendChild(row);
+  }
+  const sets = lsGet(LS_DJSETS, []).filter(x => x && typeof x.d === 'string');
+  if (!sets.length){ const e = document.createElement('p'); e.className = 'dj-tools-note'; e.textContent = 'No sets yet. Press Record set, load a song on deck 2 and mix.'; box.appendChild(e); return; }
+  sets.forEach(item => {
     const row = document.createElement('div'); row.className = 'dj-set-row';
     const nm = document.createElement('span'); nm.textContent = String(item.name || 'Set').slice(0, 60); row.appendChild(nm);
-    const mk = (txt, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dj2-btn'; b.textContent = txt; b.setAttribute('aria-label', label + ': ' + nm.textContent); b.addEventListener('click', fn); row.appendChild(b); };
-    mk('Replay', 'Replay set', () => { const set = djSetParse(item.d); if (set) djReplayStart(set); else showToast("That set can't be replayed"); });
-    mk('Link', 'Copy link to set', () => djSetCopy(item));
+    const mk = (txt, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dj2-btn'; b.textContent = txt; b.setAttribute('aria-label', label + ': ' + nm.textContent); b.addEventListener('click', fn); row.appendChild(b); return b; };
+    mk('Play', 'Replay set', () => { const set = djSetParse(item.d); if (set){ djReplayStart(set); djToolsOpen(false); } else showToast("That set can't be replayed"); });
+    mk('Rename', 'Rename set', () => {
+      const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 60; inp.value = nm.textContent; inp.setAttribute('aria-label', 'Set name');
+      row.textContent = ''; row.appendChild(inp); inp.focus(); inp.select();
+      let done = false;
+      const save = (ok) => { if (done) return; done = true; if (ok){ const v = inp.value.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 60); if (v) lsSet(LS_DJSETS, lsGet(LS_DJSETS, []).map(x => x && x.id === item.id ? Object.assign({}, x, { name: v }) : x)); } djSetList(); };
+      inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') save(true); else if (e.key === 'Escape'){ e.preventDefault(); save(false); } });
+      inp.addEventListener('blur', () => save(true));
+    });
+    mk('Copy link', 'Copy link to set', () => djSetCopy(item));
     mk('Delete', 'Delete set', () => { lsSet(LS_DJSETS, lsGet(LS_DJSETS, []).filter(x => x && x.id !== item.id)); djSetList(); });
     box.appendChild(row);
   });
 }
 $('djRecBtn').addEventListener('click', () => { if (djRec) djRecStop(); else djRecStart(); });
+function djSetListIfOpen(){ const sh = $('djTools'); if (sh && !sh.hidden) djSetList(); }
 function djReplayStop(quiet){
   if (!djPlay) return;
-  djPlay.timers.forEach(clearTimeout); clearInterval(djPlay.wait); djPlay = null;
+  djPlay.timers.forEach(clearTimeout); clearInterval(djPlay.wait); djPlay = null; djSetListIfOpen();
   try { toastClose('djset'); } catch(e){}
   if (!quiet) showToast('Replay stopped');
 }
@@ -43049,7 +43130,7 @@ function djReplayStart(set){
   const pl = { id: 'djset-' + Date.now().toString(36), name: 'DJ set', source: 'djset', tracks: set.tr.map(x => ({ videoId: x.v, title: x.t || 'Song', artist: x.a })) };
   if (!djOn) djToggle(true);
   loadPlaylistIntoPlayer(pl); setView('player'); buildQueueFrom(0, pl.id); loadIndex(state.queuePos, true);
-  const run = { timers: [], wait: 0, pl }; djPlay = run;
+  const run = { timers: [], wait: 0, pl }; djPlay = run; djSetListIfOpen();
   toastPush({ key: 'djset', msg: 'Replaying a DJ set. Waiting for the first song', action: { label: 'Stop', run: () => djReplayStop() }, ms: 30000 });
   let tries = 0;
   run.wait = setInterval(() => {   // start the clock once the main song is really playing (an ad can come first)
@@ -43061,7 +43142,7 @@ function djReplayStart(set){
     toastUpdate('djset', 'Replaying a DJ set');
     set.ev.forEach(e => run.timers.push(setTimeout(() => { if (djPlay === run) djReplayDo(e, run); }, e.t * 100)));
     const end = (set.ev.length ? set.ev[set.ev.length - 1].t * 100 : 0) + 1500;
-    run.timers.push(setTimeout(() => { if (djPlay === run){ djPlay = null; showToast('Set finished'); } }, end));
+    run.timers.push(setTimeout(() => { if (djPlay === run){ djPlay = null; djSetListIfOpen(); showToast('Set finished'); } }, end));
   }, 500);
 }
 function djWhenDeck2(run, fn, n){   // deck 2 is still loading when the move comes: try again for up to 10 s
@@ -43103,22 +43184,38 @@ function djMidiLoad(){
   if (raw && typeof raw === 'object') Object.keys(raw).slice(0, 80).forEach(k => { if (/^\d{1,3}:\d{1,2}:\d{1,3}$/.test(k) && names.indexOf(raw[k]) >= 0) ok[k] = raw[k]; });
   djMidi.map = ok;
 }
+function djMidiKeyText(k){ const p = String(k).split(':').map(Number); return (p[0] === 176 ? 'CC ' : 'Note ') + p[2] + ', ch ' + (p[1] + 1); }
 function djMidiUI(){
-  const box = $('djMidiMap'), btn = $('djMidiBtn'); if (!box || !btn) return;
-  const n = djMidi.access ? Array.from(djMidi.access.inputs.values()).length : 0;
-  btn.textContent = djMidi.access ? (n ? 'MIDI: ' + n + ' device' + (n > 1 ? 's' : '') + '. Tap a control, then move yours' : 'MIDI on. Plug in a controller') : 'MIDI controller';
-  box.hidden = !djMidi.access; box.textContent = '';
-  if (!djMidi.access) return;
-  const mapped = {}; Object.keys(djMidi.map).forEach(k => { mapped[djMidi.map[k]] = 1; });
+  const st = $('djMidiState'), btn = $('djMidiBtn'), box = $('djMidiBody'); if (!st || !btn || !box) return;
+  box.textContent = '';
+  if (!navigator.requestMIDIAccess){ st.textContent = 'This browser has no MIDI support. Chrome and Edge have it.'; btn.hidden = true; return; }
+  if (!djMidi.access){
+    st.textContent = djMidi.blocked ? 'MIDI is blocked. Allow it for this site in your browser, then connect again.' : 'Not connected. Your browser asks permission when you connect.';
+    btn.hidden = false; btn.textContent = djMidi.blocked ? 'Try again' : 'Connect controller'; return;
+  }
+  btn.hidden = true;
+  const names = Array.from(djMidi.access.inputs.values()).map(i => String(i.name || 'Controller').slice(0, 40));
+  st.textContent = names.length ? 'Connected: ' + names.join(', ') : 'MIDI is on. Plug in a controller.';
+  const lbl = (id) => (DJMIDI_ACTIONS.find(x => x[0] === id) || [])[1] || 'control';
+  if (djMidi.learn){
+    const p = document.createElement('div'); p.className = 'dj-midi-learn'; p.setAttribute('role', 'status');
+    const t = document.createElement('span'); t.textContent = 'Learning ' + lbl(djMidi.learn) + ': move the fader, wheel or pad you want.'; p.appendChild(t);
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'dj2-btn'; c.textContent = 'Cancel'; c.addEventListener('click', () => { djMidi.learn = ''; djMidiUI(); }); p.appendChild(c);
+    box.appendChild(p);
+  }
+  const rev = {}; Object.keys(djMidi.map).forEach(k => { rev[djMidi.map[k]] = k; });
   DJMIDI_ACTIONS.forEach(([id, label]) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'dj2-btn' + (mapped[id] ? ' is-mapped' : '') + (djMidi.learn === id ? ' is-active' : '');
-    b.textContent = djMidi.learn === id ? 'Move it...' : label; b.setAttribute('aria-label', 'Learn MIDI control for ' + label);
-    b.addEventListener('click', () => { djMidi.learn = djMidi.learn === id ? '' : id; djMidiUI(); });
-    box.appendChild(b);
+    const row = document.createElement('div'); row.className = 'dj-midi-row';
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = label; row.appendChild(nm);
+    const ky = document.createElement('span'); ky.className = 'ky'; ky.textContent = rev[id] ? djMidiKeyText(rev[id]) : 'Not mapped'; row.appendChild(ky);
+    const l = document.createElement('button'); l.type = 'button'; l.className = 'dj2-btn' + (djMidi.learn === id ? ' is-active' : ''); l.textContent = djMidi.learn === id ? 'Waiting' : (rev[id] ? 'Relearn' : 'Learn'); l.setAttribute('aria-label', 'Learn MIDI control for ' + label);
+    l.addEventListener('click', () => { djMidi.learn = djMidi.learn === id ? '' : id; djMidiUI(); }); row.appendChild(l);
+    if (rev[id]){ const x = document.createElement('button'); x.type = 'button'; x.className = 'dj2-btn'; x.textContent = 'Clear'; x.setAttribute('aria-label', 'Clear MIDI control for ' + label);
+      x.addEventListener('click', () => { delete djMidi.map[rev[id]]; lsSet(LS_DJMIDI, djMidi.map); djMidiUI(); }); row.appendChild(x); }
+    box.appendChild(row);
   });
-  const f = document.createElement('button'); f.type = 'button'; f.className = 'dj2-btn'; f.textContent = 'Forget all'; f.setAttribute('aria-label', 'Forget all MIDI mappings');
-  f.addEventListener('click', () => { djMidi.map = {}; lsSet(LS_DJMIDI, {}); djMidi.learn = ''; djMidiUI(); });
-  box.appendChild(f);
+  const f = document.createElement('button'); f.type = 'button'; f.className = 'dj2-btn'; f.textContent = 'Forget all mappings'; f.setAttribute('aria-label', 'Forget all MIDI mappings');
+  f.addEventListener('click', () => { djMidi.map = {}; lsSet(LS_DJMIDI, {}); djMidi.learn = ''; djMidiUI(); }); box.appendChild(f);
 }
 function djMidiMsg(e){
   const d = e && e.data; if (!d || d.length < 2 || d[0] >= 0xF0 || d[0] < 0x80) return;   // clock, sysex and the like are ignored
@@ -43151,15 +43248,15 @@ function djMidiMsg(e){
   else { const m = /^m([12])_(\d)$/.exec(act); if (m){ if (m[1] === '1') djPress(+m[2], false); else dj2Press(+m[2], false); } }
 }
 function djMidiAttach(access){
-  djMidi.access = access; djMidiLoad();
+  djMidi.access = access; djMidi.blocked = false; djMidiLoad();
   const hook = () => { access.inputs.forEach(inp => { inp.onmidimessage = djMidiMsg; }); djMidiUI(); };
   hook(); access.onstatechange = hook;
 }
 function djMidiConnect(){
   if (!navigator.requestMIDIAccess){ showToast('This browser has no MIDI support. Chrome and Edge have it'); return; }
-  navigator.requestMIDIAccess({ sysex: false }).then(a => { lsSet(LS_DJMIDI_ON, true); djMidiAttach(a); }, () => showToast('MIDI was blocked. Allow it in the browser to use a controller'));
+  navigator.requestMIDIAccess({ sysex: false }).then(a => { lsSet(LS_DJMIDI_ON, true); djMidiAttach(a); }, () => { djMidi.blocked = true; djMidiUI(); showToast('MIDI was blocked. Allow it in the browser to use a controller'); });
 }
-$('djMidiBtn').addEventListener('click', () => { if (djMidi.access){ djMidi.learn = ''; djMidiUI(); } else djMidiConnect(); });
+$('djMidiBtn').addEventListener('click', () => { if (!djMidi.access) djMidiConnect(); });
 try {   // reconnect without a prompt when it was already allowed
   if (lsGet(LS_DJMIDI_ON, false) && navigator.requestMIDIAccess && navigator.permissions && navigator.permissions.query)
     navigator.permissions.query({ name: 'midi' }).then(r => { if (r.state === 'granted') djMidiConnect(); }, () => {});
