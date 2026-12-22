@@ -26,6 +26,20 @@
       const json = Response.prototype.json;
       Response.prototype.json = function () { return json.call(this).then(strip); };
     }
+    // The app's last mute / unMute through the YouTube iframe API. It often changes
+    // its mind while an ad is on screen (every song starts muted, then is unmuted);
+    // restoring the pre-ad value then left the song playing silently while the
+    // app's player said it was unmuted (#946). Installed once per frame.
+    if (!window.__ebblessMuteWatch) {
+      window.__ebblessMuteWatch = true;
+      window.addEventListener('message', (e) => {
+        try {
+          if (e.source !== window.parent || typeof e.data !== 'string' || e.data.length > 500 || e.data.indexOf('ute"') < 0) return;
+          const m = JSON.parse(e.data);
+          if (m && m.event === 'command' && (m.func === 'mute' || m.func === 'unMute')) window.__ebblessWantMuted = m.func === 'mute';
+        } catch (err) {}
+      });
+    }
     if (typeof window.__ebblessAdblockStop === 'function') { try { window.__ebblessAdblockStop(); } catch (e) {} }
     const stats = window.__ebblessAdblockStats = window.__ebblessAdblockStats || { skipped: 0, sped: 0 };
     const css = document.createElement('style');
@@ -64,11 +78,12 @@
           } catch (e) {}
           stats.sped++;
         } else if (window.__ebblessAdSped) {
-          // ad over: hand the player back the way the page had it
+          // ad over: hand the player back the way the app wants it now (its last
+          // mute / unMute), else the way it was before the ad
           const sped = window.__ebblessAdSped;
           window.__ebblessAdSped = null;
           video.playbackRate = sped.rate && sped.rate <= 2 ? sped.rate : 1;
-          if (!sped.muted) video.muted = false;
+          video.muted = typeof window.__ebblessWantMuted === 'boolean' ? window.__ebblessWantMuted : sped.muted;
         }
       } catch (e) {}
     };
