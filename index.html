@@ -2686,7 +2686,11 @@ body.dj-pro .dj-track.has-wave{height:28px}
 .dj-mark.is-drag{z-index:6;transform:translateX(-50%) scale(1.2)}
 .dj-mark:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .dj-ms{position:absolute;bottom:calc(100% + 26px);transform:translateX(-50%);padding:2px 7px;border-radius:5px;background:rgba(0,0,0,.82);color:#fff;font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:7;font-variant-numeric:tabular-nums}
-.dj-deck.is-active{outline:1px solid color-mix(in srgb,var(--player-accent,var(--accent)) 55%,transparent);outline-offset:4px;border-radius:6px}   /* the deck the keys 1 to 9 act on */
+.dj-deck.is-selected{outline:2px solid var(--player-accent,var(--accent));outline-offset:4px;border-radius:6px}   /* a selected deck is outlined AND its title starts with a check, so it does not rely on colour */
+.dj-deck.is-selected .dj-deck-title::before{content:'\2713  '}
+.dj-deck-title,.dj-deck-bar{cursor:pointer}
+.dj-master-cap{font-size:11px;font-weight:700;opacity:.75;text-align:center;margin:2px 0 0}
+#seekTrack.is-master .fill{box-shadow:0 0 0 1px var(--player-accent,var(--accent))}
 .dj-track:focus-visible{outline:2px solid var(--player-accent,var(--accent));outline-offset:3px;border-radius:4px}
 .dj-xf{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700}
 .dj-xf input{flex:1;min-width:0;margin:0}
@@ -6044,7 +6048,7 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
             </div>
           </div>
           <div class="dj-xf"><span aria-hidden="true">1</span><input type="range" id="djXf" min="0" max="100" value="50" aria-label="Crossfader: left is deck 1, right is deck 2" title="Crossfader"><span aria-hidden="true">2</span></div>
-          <div class="dj-mix-row"><button type="button" class="dj2-btn" id="dj2Make" title="Fade deck 2's song into the main player, from where it is; the old main song is cued on deck 2" aria-label="Swap decks: deck 2 becomes the main song and the old main song is cued on deck 2">Swap</button><button type="button" class="dj2-btn" id="djMixB" title="Fade into the next song" aria-label="Mix into the next song">Mix next</button><button type="button" class="dj2-btn" id="dj2Eject" title="Take this song off deck 2" aria-label="Remove deck 2">Remove</button></div>
+          <div class="dj-mix-row"><button type="button" class="dj2-btn" id="djSelBoth" aria-pressed="true" title="Select both decks: Play, the main progress bar and key 0 then move both (Shift+click a deck does the same)" aria-label="Select both decks">Both</button><button type="button" class="dj2-btn" id="dj2Make" title="Fade deck 2's song into the main player, from where it is; the old main song is cued on deck 2" aria-label="Swap decks: deck 2 becomes the main song and the old main song is cued on deck 2">Swap</button><button type="button" class="dj2-btn" id="djMixB" title="Fade into the next song" aria-label="Mix into the next song">Mix next</button><button type="button" class="dj2-btn" id="dj2Eject" title="Take this song off deck 2" aria-label="Remove deck 2">Remove</button></div>
         </div>
         <div class="track-meta is-empty" id="trackMeta">
           <div class="title-row">
@@ -6089,6 +6093,7 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
             <div class="seek-track" id="seekTrack"><div class="rail"><div class="fill" id="seekFill"></div></div><div class="knob" id="seekKnob"></div></div>
             <span class="t tnum" id="timeDur">0:00</span>
           </div>
+          <div class="dj-master-cap" id="djMasterCap" hidden></div>
           <div class="controls-row">
             <button class="player-like-btn player-speed-btn" id="playerSpeedBtn" title="Playback speed" aria-label="Playback speed: 1x">1x</button>
             <button class="ctl-btn small" id="shuffleBtn" title="Shuffle" aria-label="Shuffle" aria-pressed="false">
@@ -28300,6 +28305,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 616, date: '2026-12-22', items: [
+    'DJ mode, two songs: the main progress bar is now a master bar while deck 2 holds a song. Tap or drag it and both decks go to the same spot (the same percent of each song, so a 1 minute and a 5 minute song both land at 50%). A line under it says "Master: moves both decks". Both decks are selected when deck 2 loads, shown with an outline and a check in front of the title. Shift+click a deck (or tap Both) to select both again; tap a deck\'s title to select just that deck. Play, Space, the master bar and key 0 move the selected decks.'
+  ] },
   { version: 615, date: '2026-12-22', items: [
     'Fixed songs going silent about 20 seconds in: a volume of 0 saved from the footer volume slider or the mute button is no longer restored when the app opens, so you never start in a silent app. Mute lasts until you close it (#946).',
     'Mac app: when a song goes quiet while it should be playing, the app now writes down what silenced it, so the cause can be found and fixed (#946).',
@@ -42052,6 +42060,7 @@ function playRickrollFallback(){
   loadIndex(0, true);
 }
 playBtn.addEventListener('click', () => {
+  if (djMasterToggle()) return;
   if (liveActive()){ liveToggle(); return; }
   if (state.queuePos >= 0){ userTogglePlayback(); return; }
   // first run (#264): the glowing play button starts the glowing starter
@@ -42312,7 +42321,7 @@ document.addEventListener('keydown', (e) => {
   if (e.repeat) return;
   const n = +m[1];
   const on2 = djActive === 2 && dj2.videoId && dj2.ready;
-  if (n === 0){ if (on2) dj2Seek(0); else if (djKey() && !liveActive()) djJump(0); }
+  if (n === 0){ if (dj2.videoId){ if (djSelHas(2) && dj2.ready) dj2Seek(0); if (djSelHas(1) && djKey() && !liveActive()) djJump(0); } else if (djKey() && !liveActive()) djJump(0); }
   else if (on2) dj2Press(n, e.shiftKey); else djPress(n, e.shiftKey);
 }, true);
 
@@ -42344,13 +42353,36 @@ function dj2List(){ const a = djStore[dj2.videoId]; const out = Array.isArray(a)
 // markers by hand (touch or mouse): Mark drops one at the playing spot, a tap jumps, a drag moves it, press and hold removes it (Undo in the toast).
 // While dragging, moving the finger up from the bar makes the drag finer: x1, then x0.1, x0.01 and x0.001 (a pixel is under a millisecond to a few),
 // with the exact time shown. A focused marker moves 1 ms with the arrow keys (Shift 100 ms), Delete removes it. Times are kept to the millisecond.
-var djActive = 1;   // the deck the digit keys 1 to 9 act on: the last one touched
-function djSetActive(n){
-  djActive = n;
-  const a = $('dj1Deck'), b = $('dj2Panel');
-  if (a) a.classList.toggle('is-active', n === 1 && !!dj2.videoId);
-  if (b) b.classList.toggle('is-active', n === 2 && !!dj2.videoId);
+/* Master controls (#931): while deck 2 holds a song, the footer Play, Space, the main progress bar and key 0 act on the SELECTED decks.
+   Both are selected when deck 2 loads. Shift+click a deck selects both; a plain tap on a deck's title selects just that deck; the Both button
+   in the middle row selects both again. The main progress bar seeks every selected deck to the same FRACTION of its own song (so a 1 minute
+   and a 5 minute song both land at 50%). Without deck 2 nothing changes. */
+var djSel = { 1: true, 2: true };
+function djSelHas(n){ return n === 1 ? (!dj2.videoId || djSel[1]) : (!!dj2.videoId && djSel[2]); }
+function djSelSet(a, b){
+  djSel = { 1: !!a, 2: !!b };
+  if (a && !b) djActive = 1; else if (b && !a) djActive = 2;
+  djSelSync();
 }
+function djSelSync(){
+  const both = djSel[1] && djSel[2], on = !!dj2.videoId;
+  [1, 2].forEach(n => { const el = n === 1 ? $('dj1Deck') : $('dj2Panel'); if (el){ el.classList.toggle('is-selected', on && djSel[n]); el.setAttribute('aria-current', on && djSel[n] ? 'true' : 'false'); } });
+  const b = $('djSelBoth'); if (b){ b.classList.toggle('is-active', on && both); b.setAttribute('aria-pressed', String(on && both)); }
+  const cap = $('djMasterCap');
+  if (cap){ cap.hidden = !on; cap.textContent = both ? 'Master: moves both decks' : (djSel[1] ? 'Master: deck 1 only' : 'Master: deck 2 only'); }
+  const st = $('seekTrack'); if (st) st.classList.toggle('is-master', on && both);
+}
+function djMasterSeek(pct){ if (djSelHas(2) && dj2.ready && dj2.dur) dj2Seek(Math.max(0, Math.min(1, pct)) * dj2.dur); }
+function djMasterToggle(){   // true when the master Play handled it (deck 2 loaded and not "deck 1 only")
+  if (!dj2.videoId || !dj2.ready || !djSel[2]) return false;
+  if (!djSel[1]){ dj2Toggle(); return true; }
+  const p1 = djDeckPlaying(1), p2 = djDeckPlaying(2), any = p1 || p2;
+  if (any){ if (p1) userTogglePlayback(); if (p2) dj2Toggle(); }
+  else { if (state.queuePos >= 0) userTogglePlayback(); dj2Toggle(); }
+  return true;
+}
+var djActive = 1;   // the deck the digit keys 1 to 9 act on: the last one touched
+function djSetActive(n){ djActive = n; }
 function djFmtMs(t){ const ms = Math.round(Math.max(0, t) * 1000); return formatTime(Math.floor(ms / 1000)) + '.' + String(ms % 1000).padStart(3, '0'); }
 function djMarkLabel(n, i){ return (n === 2 ? 'Deck 2 marker ' + DJ2_LETTERS[i] : 'Marker ' + (i + 1)); }
 function djMarkPut(n, i, t, refocus, key){
@@ -42449,7 +42481,7 @@ function dj2Render(force){
   const pb = $('dj2Play'); pb.setAttribute('aria-label', dj2.playing ? 'Pause deck 2' : 'Play deck 2'); pb.title = pb.getAttribute('aria-label'); pb.classList.toggle('is-active', dj2.playing);
   pb.textContent = dj2.playing ? 'Pause' : (dj2.ended ? 'Replay' : 'Play');
   djAria(2, p2, dur); djMetaFor(dj2.track, $('dj2Meta'));
-  djSetActive(dj2.videoId ? djActive : 1);
+  djSelSync();
   dj1Render(force);
   djSpinSync();
 }
@@ -42689,7 +42721,7 @@ function dj2Eject(quiet){
   dj2.videoId = ''; dj2.title = ''; dj2.kind = ''; dj2.player = null; dj2.widget = null; dj2.track = null; dj2.art = ''; dj2.pos = 0; dj2.dur = 0; dj2.playing = false; dj2.wantPlay = false; dj2.ready = false; dj2.ended = false; dj2._ad = false; djWave(2, ''); dj2.g = 1; djXfG1 = 1;
   [1, 2].forEach(n => { const el = $('dj' + n + 'Disc'); if (el){ el.style.rotate = ''; el.classList.remove('is-spin'); } DJ_REC[n].a = 0; });
   $('djXf').value = 50; try { reapplyLevel(); } catch(e){}
-  document.body.classList.remove('dj2-on'); djSetActive(1);
+  document.body.classList.remove('dj2-on'); djSel = { 1: true, 2: true }; djSetActive(1); djSelSync();
   dj2Render(true);
   if (!quiet) showToast('Deck 2 off');
 }
@@ -42698,6 +42730,7 @@ function dj2Load(t, plId, idx, o){
   if (!dj2Can(t)){ showToast('Deck 2 plays SoundCloud and YouTube songs'); return; }
   if (dj2.videoId) dj2Eject(true);
   const myGen = ++dj2.gen, vid = t.videoId, isSC = isSoundCloudVideoId(vid);
+  djSel = { 1: true, 2: true };
   dj2.track = t; dj2.plId = plId == null ? null : plId; dj2.idx = idx == null ? -1 : idx; dj2.art = ''; dj2.videoId = vid; dj2.title = [t.title, t.artist].filter(Boolean).join(' - '); dj2.kind = isSC ? 'sc' : 'yt'; dj2.wantPlay = !o.paused; dj2.hold = !!o.paused; dj2.pos = o.at > 1 ? o.at : 0;
   let host = $('dj2Host');
   if (!host){ host = document.createElement('div'); host.id = 'dj2Host'; document.body.appendChild(host); }
@@ -42886,8 +42919,18 @@ $('dj1Mark').addEventListener('click', () => djMarkAdd(1));
 $('dj1Play').addEventListener('click', () => { if (state.queuePos >= 0) userTogglePlayback(); });
 $('dj1Loop').addEventListener('click', () => djLoopToggle());
 $('dj2Mark').addEventListener('click', () => djMarkAdd(2));
-$('dj1Deck').addEventListener('pointerdown', () => djSetActive(1), true);
-$('dj2Panel').addEventListener('pointerdown', () => djSetActive(2), true);
+[1, 2].forEach(n => {
+  const el = n === 1 ? $('dj1Deck') : $('dj2Panel');
+  el.addEventListener('pointerdown', (e) => {
+    djSetActive(n);
+    if (!dj2.videoId) return;
+    if (e.shiftKey){ e.preventDefault(); e.stopPropagation(); djSelSet(true, true); return; }   // Shift+click: both decks
+    if (e.target.closest('.dj-deck-title,.dj-deck-bar') && !e.target.closest('.dj-mark')) djSelSet(n === 1, n === 2);   // tap a deck's title: just that deck
+  }, true);
+  el.addEventListener('click', (e) => { if (e.shiftKey && dj2.videoId){ e.preventDefault(); e.stopPropagation(); } }, true);
+});
+$('djSelBoth').addEventListener('click', () => djSelSet(true, true));
+[1, 2].forEach(n => { const r = $('dj' + n + 'Rec'); if (r) r.addEventListener('pointerdown', (e) => { if (e.shiftKey && dj2.videoId){ e.preventDefault(); e.stopPropagation(); djSelSet(true, true); } else if (dj2.videoId) djSetActive(n); }, true); });
 $('dj2Eject').addEventListener('click', () => { djRecEv('E'); dj2Forget(); dj2Eject(); });
 $('dj2Vol').addEventListener('input', (e) => { dj2.vol = +e.target.value; if (dj2.player) dj2.player.vol(dj2VolNow()); });
 $('dj1Vol').addEventListener('input', (e) => { voiceSetAppVolume(+e.target.value); });
@@ -43159,6 +43202,7 @@ document.addEventListener('keydown', (e) => {
       e.preventDefault();
       // LP game (#652): from the first tap of a run until its score leaves the screen, Space is a tap on the record, not pause
       if (recordGameInFlow() && (recGame.on || recGameHud.dataset.phase === 'over')){ if (!e.repeat) recordGameTap(); break; }
+      if (djMasterToggle()) break;
       if (state.queuePos >= 0 || liveActive()) userTogglePlayback();
       break;
     // Podcasts swap the two (Geethub #234): plain arrows skip -/+15s,
@@ -47039,8 +47083,8 @@ function seekFromClientX(trackEl, clientX){
   const ad = activeDeck();
   if (!ad.player || !ad.player.getDuration || seekTrack.classList.contains('is-loading')) return;
   const t = seekDeckDuration() * seekPctAt(trackEl, clientX);
-  ad.player.seekTo(t, true);
-  seekHold = {t, until: performance.now() + 2000};
+  if (djSelHas(1)){ ad.player.seekTo(t, true); seekHold = {t, until: performance.now() + 2000}; }
+  djMasterSeek(seekPctAt(trackEl, clientX));
   cassetteSeekPulse();
   updateSeekUI();
 }
@@ -47056,8 +47100,8 @@ function endSeekDrag(e, commit){
   const ad = activeDeck();
   if (commit && ad.player && ad.player.seekTo){
     const t = seekDeckDuration() * pct;
-    ad.player.seekTo(t, true);
-    seekHold = {t, until: performance.now() + 2000};
+    if (djSelHas(1)){ ad.player.seekTo(t, true); seekHold = {t, until: performance.now() + 2000}; }
+    djMasterSeek(pct);
     cassetteSeekPulse();
   }
   updateSeekUI();
