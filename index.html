@@ -13837,7 +13837,7 @@ function rmInit(gen){
 var liveAudio = null, liveSt = null, liveMode = 'idle', liveTry = 0, liveUiSync = false, liveRetryT = 0;   // liveMode: idle | loading | playing | paused | error
 function liveActive(){ return !!liveSt; }
 function liveIsPlaying(){ return !!liveSt && (liveMode === 'playing' || liveMode === 'loading'); }
-var liveArtId = '', liveArtHttps = '';
+var liveArtId = '', liveArtHttps = '', liveTinted = false;   // liveTinted: the art and UI color on screen are the station's
 // the station's logo (or a drawn tile) takes the cover's place in the player, the footer player and on the lock screen
 function liveArt(){
   const st = liveSt; if (!st) return;
@@ -13848,6 +13848,8 @@ function liveArt(){
     liveArtHttps = /^https:/.test(u) ? u : new URL('brand/assets/mark-white.png', location.href).href;
     const t = { art: u };
     try { swapPlayerArt(t); swapFlowArt(t); attachArtworkFallback(miniArt, t, 'icon'); } catch(e){}
+    // #823: the UI color follows the station's logo; a drawn tile is not art, so then it follows the time of day
+    try { const own = u === st.favicon ? t : {}; setAmbient(own); updatePlayerAccentColor(own); liveTinted = true; } catch(e){}
     liveMeta();
   });
 }
@@ -13965,8 +13967,10 @@ function liveStop(quiet){
   document.body.classList.remove('is-live-radio');
   try { updateMiniBarVisibility(); } catch(e){}
   const t = currentTrack();
-  if (t) updateTrackMetaUI(t);
+  const tinted = liveTinted; liveTinted = false;
+  if (t){ updateTrackMetaUI(t); if (tinted) repaintNowPlayingArt(t); }   // #823: the song's art and color come back (a song that just started has painted its own)
   else {
+    if (tinted){ setAmbient({}); updatePlayerAccentColor({}); }
     $('trackMeta').classList.add('is-empty');
     setMarqueeText(trackTitle, uiT('Nothing playing yet')); setMarqueeText(trackArtist, '');
     setMarqueeText(flowTitle, ''); setMarqueeText(flowArtist, ''); setMarqueeText(miniTitle, ''); setMarqueeText(miniArtist, '');
@@ -16296,8 +16300,9 @@ function neutralAccentFor(img){
 }
 function updatePlayerAccentColor(track){
   const reqId = ++playerAccentReqId;
+  liveTinted = false;
   const url = artworkUrls(track)[0];
-  if (!url){ setPlayerAccent(null); setSongAccent(null); return; }
+  if (!url){ artPalette = null; setPlayerAccent(null); setSongAccent(null); return; }
   const probe = new Image();
   probe.crossOrigin = 'anonymous';
   probe.onload = () => {
@@ -21806,6 +21811,7 @@ function refreshRelinkedTrackArt(plId, trackIdx, t){
 // Same art surfaces reflectCurrentTrackUI paints, without its play-count
 // bump / resume write - for when the playing track's art changes in place.
 function repaintNowPlayingArt(cur){
+  if (liveActive()) return;   // a station's art is showing; liveStop paints the song's again
   swapPlayerArt(cur);
   swapFlowArt(cur);
   swapAltArt(cur);
