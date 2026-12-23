@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   titleOverlapRatio, titleTokens, titleTokensRaw, matchKey, foldMatchText,
-  crossScriptIncomparable, nonAsciiCacheTag, looseTranslitKey, TRAILER_EXCLUDE_HINTS,
+  crossScriptIncomparable, nonAsciiCacheTag, looseTranslitKey, TRAILER_EXCLUDE_HINTS, isFilmPromo,
 } from '../src/match-text.js';
 
 // ---- the pre-change tokeniser, verbatim, as a regression reference ----
@@ -274,4 +274,23 @@ test('#836: trailer titles are excluded, song titles are not', () => {
   assert.ok(hit('Doomsday [Trailer]'));
   assert.ok(!hit('Doomsday (Official Audio)'));
   assert.ok(!hit('MF DOOM - Doomsday'));
+});
+
+test('#836: a film promo without the word trailer is excluded', () => {
+  const promo = (title, channel, src = 'Doomsday', artist = 'Avengers') => isFilmPromo({ title, channel }, src, artistKeys(artist));
+  assert.ok(promo('Avengers: Doomsday | In Theaters December 18', 'Marvel Entertainment'));
+  assert.ok(promo('Avengers: Doomsday | Only in Theatres Dec 18', 'Marvel UK'));
+  assert.ok(promo('Avengers: Doomsday - In Cinemas Now', 'Marvel India'));
+});
+
+test('#836: real songs are never taken for a film promo', () => {
+  const promo = (title, channel, src, artist) => isFilmPromo({ title, channel }, src, artistKeys(artist));
+  assert.ok(!promo('MF DOOM - Doomsday', 'MF DOOM', 'Doomsday', 'MF DOOM'));
+  assert.ok(!promo('Rihanna - Lift Me Up (In Theaters November 11)', 'Some Label', 'Lift Me Up', 'Rihanna'));
+  assert.ok(!promo('Lift Me Up | In Theaters November 11', 'RihannaVEVO', 'Lift Me Up', 'Rihanna'));
+  assert.ok(!promo('Lift Me Up (From Black Panther: Wakanda Forever) In Theaters November 11', 'Marvel Music', 'Lift Me Up', 'Rihanna'));
+  assert.ok(!promo('Lift Me Up | Official Lyric Video | In Theaters Now', 'Marvel', 'Lift Me Up', 'Rihanna'));
+  assert.ok(!promo('In Theaters Now', 'Uploader', 'In Theaters Now', 'Some Band'));
+  assert.ok(!promo('Alone in Theaters', 'Uploader', 'Alone', 'Some Band'));
+  assert.ok(!promo('Doomsday | In Theaters December 18', 'Marvel', 'Doomsday', ''));
 });

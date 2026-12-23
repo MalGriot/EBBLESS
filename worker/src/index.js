@@ -12,7 +12,7 @@
 
 import { paywallOn } from './paywall.js';
 import {
-  titleOverlapRatio, TRAILER_EXCLUDE_HINTS, nameSimilarity, versionPenalty, songMatchScore, foldMatchText, matchKey, popularityBonus, artistKeys, candidateNamesArtist, channelNamesArtist, isCleanArtistTitle, genreConflict,
+  titleOverlapRatio, TRAILER_EXCLUDE_HINTS, isFilmPromo, nameSimilarity, versionPenalty, songMatchScore, foldMatchText, matchKey, popularityBonus, artistKeys, candidateNamesArtist, channelNamesArtist, isCleanArtistTitle, genreConflict,
   crossScriptIncomparable, nonAsciiCacheTag, hasTranslitScript, looseTranslitKey,
 } from './match-text.js';
 import { handleBeta, betaInAppReport } from './beta.js';
@@ -824,7 +824,9 @@ async function handleSearch(url, ctx, env) {
   const albumExcludeRes = album
     ? ALBUM_EXCLUDE_WORDS.filter(w => !wordRegex(w).test(lowerSourceTitle)).map(wordRegex)
     : [];
+  const nameKeys = artistKeys(artist);
   const clean = candidates.filter(c => !activeExcludeHints.some(h => c.title.toLowerCase().includes(h)) &&
+    !isFilmPromo(c, title, nameKeys) &&   // #836
     !albumExcludeRes.some(re => re.test(c.title)));
   let pool = clean.length ? clean : candidates;
 
@@ -834,7 +836,6 @@ async function handleSearch(url, ctx, env) {
   // outright rather than let scoreCandidate's other signals outvote a
   // mismatch. Fall back to the unfiltered pool only if every candidate
   // fails (e.g. a title made entirely of stopwords/numbers).
-  const nameKeys = artistKeys(artist);
   pool.forEach(c => {
     c.titleOverlap = titleOverlapRatio(searchTitle, c.title);
     c.nameSim = nameSimilarity(searchTitle, c.title, nameKeys);
@@ -1904,7 +1905,8 @@ async function handleArtistSearch(url, ctx) {
   // suggestion - same hard-exclude list /search uses, but unconditional here
   // since there's no source title whose own wording could waive a group.
   const activeExcludeHints = EXCLUDE_GROUPS.flatMap(g => g.hints);
-  candidates = candidates.filter(c => !activeExcludeHints.some(h => c.title.toLowerCase().includes(h)));
+  const promoKeys = artistKeys(artist);
+  candidates = candidates.filter(c => !activeExcludeHints.some(h => c.title.toLowerCase().includes(h)) && !isFilmPromo(c, '', promoKeys));   // #836
 
   // A bare artist-name search still pulls in unrelated videos that merely
   // rank for the query - keep only results that actually mention the artist

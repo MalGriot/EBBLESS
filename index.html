@@ -2774,7 +2774,7 @@ body.dj-on:not(.dj2-on) .dj2-add{display:flex}
 #dj2Host{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 .dj-tick{position:absolute;top:-3px;width:2px;height:4px;margin:0 0 0 -1px;background:var(--faint);opacity:.45;border-radius:1px;pointer-events:none}
 .dj-loop-region{position:absolute;top:50%;height:5px;margin-top:-2px;background:var(--player-accent);opacity:.35;border-radius:2px;pointer-events:none}
-.controls-row .ctl-btn.main{width:60px;height:60px}
+.controls-row .ctl-btn.main{width:60px;height:60px;flex-shrink:0}
 .controls-row .ctl-btn.main svg{width:24px;height:24px}
 .ctl-btn{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text);
   transition:background var(--dur-ui) var(--ease-out),color var(--dur-ui) var(--ease-out),transform var(--dur-ui) var(--ease-out)}
@@ -4105,6 +4105,8 @@ body.split-desktop .install-banner{padding-left:24px;padding-right:12px}
   body.split-desktop.lib-wide:not(.desktop-fs) .lib-filter-btn{flex:0 1 auto;padding:0 16px}
   body.split-desktop.lib-wide:not(.desktop-fs) .lib-grid.is-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px}
   body.split-desktop.lib-wide:not(.desktop-fs) .track-meta .title{font-size:20px}
+  body.split-desktop.lib-wide:not(.desktop-fs) .transport-full .controls-row{gap:0;padding:5px 4px}   /* the 292px column: Play stays round, the rest share what is left */
+  body.split-desktop.lib-wide:not(.desktop-fs) .transport-full .controls-row .ctl-btn.main{width:52px;height:52px}
   /* #872: with the library expanded the player pane (Home included) is as narrow as the queue: one-line type chips, smaller tiles, three across */
   body.split-desktop.lib-wide:not(.desktop-fs) #view-home .view-scroll{--vs-pad:16px;padding-left:16px;padding-right:16px}
   body.split-desktop.lib-wide:not(.desktop-fs) #view-home .st-types{flex-wrap:nowrap;gap:6px}
@@ -13837,7 +13839,7 @@ function rmInit(gen){
 var liveAudio = null, liveSt = null, liveMode = 'idle', liveTry = 0, liveUiSync = false, liveRetryT = 0;   // liveMode: idle | loading | playing | paused | error
 function liveActive(){ return !!liveSt; }
 function liveIsPlaying(){ return !!liveSt && (liveMode === 'playing' || liveMode === 'loading'); }
-var liveArtId = '', liveArtHttps = '';
+var liveArtId = '', liveArtHttps = '', liveTinted = false;   // liveTinted: the art and UI color on screen are the station's
 // the station's logo (or a drawn tile) takes the cover's place in the player, the footer player and on the lock screen
 function liveArt(){
   const st = liveSt; if (!st) return;
@@ -13848,6 +13850,8 @@ function liveArt(){
     liveArtHttps = /^https:/.test(u) ? u : new URL('brand/assets/mark-white.png', location.href).href;
     const t = { art: u };
     try { swapPlayerArt(t); swapFlowArt(t); attachArtworkFallback(miniArt, t, 'icon'); } catch(e){}
+    // #823: the UI color follows the station's logo; a drawn tile is not art, so then it follows the time of day
+    try { const own = u === st.favicon ? t : {}; setAmbient(own); updatePlayerAccentColor(own); liveTinted = true; } catch(e){}
     liveMeta();
   });
 }
@@ -13947,6 +13951,7 @@ function liveStart(st){
 function liveStartNow(st, fromStation){
   if (!fromStation){ liveStaticBurst(); try { pausePlayback(); } catch(e){} }
   liveSt = st; liveTry = 0; liveArtId = '';
+  try { stallReset(); } catch(e){}   // #849: a skip countdown already running for the song must not end the station
   rsDetail(st).then(() => { if (liveSt === st) liveArt(); });
   rmGet('/json/url/' + encodeURIComponent(st.id)).catch(() => {});   // the directory asks apps to count a listen
   showToast('Live radio can include ads and talk.', null, 'live-note');
@@ -13964,8 +13969,10 @@ function liveStop(quiet){
   document.body.classList.remove('is-live-radio');
   try { updateMiniBarVisibility(); } catch(e){}
   const t = currentTrack();
-  if (t) updateTrackMetaUI(t);
+  const tinted = liveTinted; liveTinted = false;
+  if (t){ updateTrackMetaUI(t); if (tinted) repaintNowPlayingArt(t); }   // #823: the song's art and color come back (a song that just started has painted its own)
   else {
+    if (tinted){ setAmbient({}); updatePlayerAccentColor({}); }
     $('trackMeta').classList.add('is-empty');
     setMarqueeText(trackTitle, uiT('Nothing playing yet')); setMarqueeText(trackArtist, '');
     setMarqueeText(flowTitle, ''); setMarqueeText(flowArtist, ''); setMarqueeText(miniTitle, ''); setMarqueeText(miniArtist, '');
@@ -15157,7 +15164,7 @@ function makeSwipeAway(el, isShown, dismiss){
 // (ad status) over everything else. Nothing here animates beyond opacity/transform.
 let toastLive = null;            // {key, prio, close()} of what is showing now
 const toastQ = [];               // waiting entries {key, prio, msg, action, ms, show}
-const TOAST_PRIO = { stall: 2, ad: 1 };
+const TOAST_PRIO = { stall: 2, playnext: 1.5, ad: 1 };   // playnext: a question the listener just asked for (#826)
 function toastEnd(){
   clearTimeout(toastTimer);
   const cur = toastLive; toastLive = null;
@@ -16295,8 +16302,9 @@ function neutralAccentFor(img){
 }
 function updatePlayerAccentColor(track){
   const reqId = ++playerAccentReqId;
+  liveTinted = false;
   const url = artworkUrls(track)[0];
-  if (!url){ setPlayerAccent(null); setSongAccent(null); return; }
+  if (!url){ artPalette = null; setPlayerAccent(null); setSongAccent(null); return; }
   const probe = new Image();
   probe.crossOrigin = 'anonymous';
   probe.onload = () => {
@@ -21805,6 +21813,7 @@ function refreshRelinkedTrackArt(plId, trackIdx, t){
 // Same art surfaces reflectCurrentTrackUI paints, without its play-count
 // bump / resume write - for when the playing track's art changes in place.
 function repaintNowPlayingArt(cur){
+  if (liveActive()) return;   // a station's art is showing; liveStop paints the song's again
   swapPlayerArt(cur);
   swapFlowArt(cur);
   swapAltArt(cur);
@@ -30687,15 +30696,29 @@ document.addEventListener('click', (e) => {
   if (row){
     const idx = +row.dataset.idx, t = pl.tracks[idx];
     if (!t || !t.videoId){ showToast('That song isn\u2019t matched yet, so it can\u2019t play next'); return; }
-    queuePlayNext(idx, plId);
-    showToast('Plays next');
+    const vid = t.videoId;
+    askPlayNext('Play \u201C' + t.title + '\u201D next?', () => {
+      const now = playlistById(plId), at = now && now.tracks[idx] && now.tracks[idx].videoId === vid ? idx : now ? now.tracks.findIndex(x => x.videoId === vid) : -1;
+      if (at < 0){ showToast('That song isn\u2019t in the list any more'); return; }
+      queuePlayNext(at, plId);
+      showToast('Plays next', null, 'playnext');
+    });
     return;
   }
   if (isArtistEntry(pl)){ showToast('An artist is too much to queue at once. Open it and Cmd/Ctrl-click a song or album.'); return; }
   if (isPodcastEntry(pl)){ showToast('A whole podcast is too much to queue at once. Open it and Cmd/Ctrl-click an episode.'); return; }
-  const n = queuePlayNextCollection(plId);
-  showToast(n ? (n === 1 ? '1 song plays next' : n + ' songs play next') : 'Nothing to play next in there');
+  const count = validIndices(pl).length;
+  if (!count){ showToast('Nothing to play next in there'); return; }
+  askPlayNext('Play \u201C' + pl.name + '\u201D next? (' + (count === 1 ? '1 song' : count + ' songs') + ')', () => {
+    const n = queuePlayNextCollection(plId);
+    showToast(n ? (n === 1 ? '1 song plays next' : n + ' songs play next') : 'Nothing to play next in there', null, 'playnext');
+  });
 }, true);
+// #826: it asks first. One tap on "Play next" says yes; leaving the question alone (or its x) says no.
+function askPlayNext(msg, yes){
+  toastClose('playnext');   // a second Cmd/Ctrl-click asks about the new pick, with its full time to answer
+  showToast(msg, { label: 'Play next', run: yes }, 'playnext');
+}
 // #827: double-clicking a library thumb (playlist, album, artist, podcast) plays it at once. The first click of the pair
 // already opened its page, which slides over the thumb, so the second click lands on the page: it is caught here, the
 // page is closed again, and the thumb plays. Mouse only (touch keeps its single tap); modifier clicks are play next, above.
@@ -34910,6 +34933,7 @@ function resetDeck(deck){
   deck.adClock = null;
   deck.adDodge = null;
   deck.adSeen = '';
+  deck.revivedFor = null;
   deck.songTime = 0;
   deck.resumeSeeked = false;
   deck.pos = -1;
@@ -41507,7 +41531,10 @@ let skipFadeOverrideMs = 0;   // #931: Mix into next song asks for a longer fade
 const SKIP_FADE_MS = 1000;
 // longest the old song covers for a new one that never starts sounding
 // #846: was UNMUTE_MAX_WAIT_MS + UNMUTE_DELAY_MS (25s), which left the old song playing for up to 25s after a "previous"
-const SKIP_WAIT_MAX_MS = 8000;
+// (that wait was a clean song left marked as an ad hold, see skipIncomingClear; 8s then cut to silence, so the full ad wait is covered again)
+const SKIP_WAIT_MAX_MS = UNMUTE_MAX_WAIT_MS + UNMUTE_DELAY_MS;
+// a player still not started this long after play was asked for: warm (it has played before) or loading from cold
+const SKIP_STUCK_WARM_MS = 2500, SKIP_STUCK_COLD_MS = 8000;
 // Is a skip still holding the old song while the new one loads?
 function skipWaiting(){ return !!(skipFade && swapInProgress && !skipFade.fadeStart && activeDeck() === skipFade.nd); }
 // The new song is really playing with sound: past its ad check, not held
@@ -41515,6 +41542,26 @@ function skipWaiting(){ return !!(skipFade && swapInProgress && !skipFade.fadeSt
 function skipIncomingSounds(nd){
   if (!nd.player || !nd.confirmed || nd.adMutedAt || nd.gateHeld) return false;
   return !nd.player.getPlayerState || nd.player.getPlayerState() === 1;
+}
+// #846: onDeckConfirmed marks a deck held (adMutedAt) when its clock hasn't moved yet right after the snap to 0:00, and
+// guardActiveDeckAd, which lifts that, stands down during a swap. So a clean song stayed "held" until the wait cap.
+// Lift it here on the same strict proof of real content that every unmute needs.
+function skipIncomingClear(nd){
+  if (!nd.confirmed || !(nd.adMutedAt > 0) || deckAdReason(nd, true)) return;
+  nd.adMutedAt = 0;
+  adLog(nd, 'unmute', 'skip');
+  nd.player.unMute();
+}
+// A YouTube player that ignored play and never started (state -1 or 5) isn't showing an ad: load its video again, once.
+function reviveStuckDeck(deck){
+  if (deck.kind !== 'yt' || !deck.ready || !deck.player || !deck.player.getPlayerState || deck.revivedFor === deck.videoId) return false;
+  const s = deck.player.getPlayerState();
+  if (s !== -1 && s !== 5) return false;
+  deck.revivedFor = deck.videoId;
+  adLog(deck, 'revive', 'state ' + s);
+  deck.gateHeld = 0;
+  loadIntoDeck(deck, deck.videoId, true);
+  return true;
 }
 function skipSwapArt(t, ms){
   swapPlayerArt(t, ms);
@@ -41588,7 +41635,6 @@ function startSkipCrossfade(pos, t){
   // label the outgoing deck with what it's actually playing (an active deck's
   // pos isn't kept current), so a "previous" mid-fade can pick it back up
   old.pos = state.queuePos;
-  const goingBack = pos < old.pos;   // #846: Previous
   activeIdx = 1 - activeIdx;
   state.queuePos = pos;
   lastTrackStartTs = Date.now();
@@ -41606,7 +41652,7 @@ function startSkipCrossfade(pos, t){
   setPlayingUI(true);
 
   const now = Date.now();
-  const f = skipFade = { old, nd, fadeMs, style: blendStyle(), oldTs, waitStart: now, rampStart: now, fromGain, outGain: fromGain, outFrom: 0, inGain: 0, fadeStart: 0, timer: null, back: goingBack, swap: djSwap };
+  const f = skipFade = { old, nd, fadeMs, style: blendStyle(), oldTs, waitStart: now, rampStart: now, fromGain, outGain: fromGain, outFrom: 0, inGain: 0, fadeStart: 0, timer: null, swap: djSwap };
   if (djSwap) djSwap.engaged = true;
   const vol = (d, g) => { if (d.player && d.player.setVolume) d.player.setVolume(Math.round(effectiveVolume(d) * g)); };
   f.timer = nd.fadeTimer = setInterval(() => {
@@ -41616,10 +41662,10 @@ function startSkipCrossfade(pos, t){
       // hold the old song (back up to full if a skip caught it mid-fade)
       // until the new one is really playing
       f.outGain = f.swap ? f.fromGain : Math.min(1, f.fromGain + (t1 - f.rampStart) / f.fadeMs);   // a swap holds the old song where the crossfader had it
-      // #846: Previous with a cold song: don't hold the old one at full volume for the whole load, ease it out from 0.8 s on
-      if (f.back) f.outGain = Math.min(f.outGain, Math.max(0, 1 - (t1 - f.waitStart - 800) / 2500));
       vol(old, f.outGain);
       vol(nd, 0);
+      skipIncomingClear(nd);
+      if (t1 - f.waitStart >= (nd.confirmed ? SKIP_STUCK_WARM_MS : SKIP_STUCK_COLD_MS)) reviveStuckDeck(nd);
       if (!skipIncomingSounds(nd) && t1 - f.waitStart < SKIP_WAIT_MAX_MS) return;
       f.fadeStart = t1;
       // #846: the incoming song ran muted while it waited out its ad check, so it can be far past 0:00 - start it from the top
@@ -46442,6 +46488,7 @@ function maybeDodgeAd(){
 const AD_SKIP_AFTER_MS = 2500;
 const adSkippedVids = new Set();
 function skipHeldAd(ad, reason){
+  if (reviveStuckDeck(ad)) return;   // #846: a player that never started is a stall, so the song keeps its place in the queue
   if (ad.kind === 'yt' && adAltReady(reason, ad.adMutedAt || ad.gateHeld)) adTryAlternate(state.queue[state.queuePos], ad);   // #624
   const nd = standbyDeck(), n = adDodgeTarget(ad, nd);
   if (ad.kind !== 'yt' || n < 0 || adSkippedVids.has(ad.videoId)) return;
@@ -47474,6 +47521,11 @@ const STALL_SKIP_MS = 10000, STALL_SKIP_GRACE_MS = 5000;
 let stallKey = '', stallPos = -1, stallSince = 0, stallTimer = null, stallCancelled = '', stallDue = 0;
 const stallMsg = (n) => 'Song not playing. Skipping to the next in ' + n + 's';
 function stallClear(){ clearTimeout(stallTimer); stallTimer = null; }
+// drop a running countdown and its prompt, and count from zero next time
+function stallReset(){
+  stallKey = '';
+  if (stallTimer){ stallClear(); toastClose('stall'); }
+}
 function stallWatch(ad){
   const key = state.queuePos + ':' + (ad.videoId || '');
   const cur = ad.player.getCurrentTime ? (+ad.player.getCurrentTime() || 0) : 0;
@@ -47505,6 +47557,9 @@ function stallWatch(ad){
 function updateSeekUI(){
   releaseSoundGates();
   updateAdLoadingIcon();
+  // #849: live radio holds the playing state while the song deck sits paused under it, so none of the
+  // song watchers below (stall skip, ad dodge, track-end crossfade) may act on that still clock
+  if (liveActive()){ stallReset(); return; }
   maybeDodgeAd();
   iosLockedStallCheck();
   const ad = activeDeck();
