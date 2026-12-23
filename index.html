@@ -3786,6 +3786,7 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .sw-update-toast.is-swiped{visibility:hidden;pointer-events:none}
 .toast-action{background:var(--accent);color:var(--on-accent,#151107);border:0;border-radius:14px;padding:6px 14px;
   font-size:12px;font-weight:600;cursor:pointer}
+.toast[data-k="upgrade"] .toast-action{flex:none;white-space:nowrap}
 /* tap-to-skip prompt (#575): sits above the toast; hidden = out of rendering */
 .skip-prompt{position:fixed;left:50%;bottom:calc(var(--nav-h) + 72px);transform:translate(-50%,10px);z-index:81;
   display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border:0;border-radius:22px;
@@ -5268,6 +5269,7 @@ body.desktop-fs #milkLayer.milk-inline .milk-bar{bottom:calc(236px + var(--safe-
 .milk-chip.is-auto{background:transparent;color:var(--accent);border-color:var(--accent)}
 .milk-chip.is-auto small{color:var(--accent)}
 .milk-chip:disabled{opacity:.5;cursor:default}
+.milk-chip.is-locked{background:transparent;border-style:dashed;color:var(--faint)}
 .milk-panel-foot{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
 .milk-link{background:none;border:0;padding:0;color:var(--accent);font:500 12.5px/1.4 inherit;font-family:inherit;cursor:pointer}
 .milk-res{margin-top:10px;font-size:11px;color:var(--faint)}
@@ -5277,6 +5279,8 @@ body.desktop-fs #milkLayer.milk-inline .milk-bar{bottom:calc(236px + var(--safe-
 }
 /* #487: covered means stopped. While the light show is up nothing under it animates. */
 body.milk-open > :not(#milkLayer),body.milk-open > :not(#milkLayer) *,body.milk-open > :not(#milkLayer)::before,body.milk-open > :not(#milkLayer)::after{animation-play-state:paused!important}
+/* the toast sits above fLUX, so a long one still scrolls while it is open */
+body.milk-open #toast.toast.is-open .toast-txt{animation-play-state:running!important}
 
 /* ===== player looks (prototype): body[data-look=a|b|c], from the Dribbble music-player shots =====
    Static gradients only (GPU budget). Waveform = the existing seek rail, masked. */
@@ -6498,7 +6502,7 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
           <div>
             <div class="label">Voice</div>
             <div class="desc" id="voiceDesc" role="status" aria-live="polite"></div>
-            <div class="desc">Ask for a set, like "ecstatic dance for 90 minutes, start gentle, build to a peak, end calm", by voice or by typing "set: ..." in the search box. Sets are part of FLOW and HORIZON, and they are saved in your Library under Sets.</div>
+            <div class="desc">Ask for a set, like "ecstatic dance for 90 minutes, start gentle, build to a peak, end calm", by voice or by typing "set: ..." in the search box. Sets come with flowwww and up, and they are saved in your Library under Sets.</div>
           </div>
           <button class="btn-ghost" id="voiceBtn" type="button">Review</button>
         </div>
@@ -9319,12 +9323,38 @@ const PLAN_FOR = {
   voicePlus: 'flow',        // 100 smart voice requests a day (the worker enforces it)
   flux: 'flow',             // fLUX all day; below flowwww it is a 7-minute taste a day
   fluxLook: 'flow',         // cover-color tint, title cards, curated moods
+  voiceSets: 'flow',        // timed sets: only the worker gates this (voice.js BETA_OPEN_SETS, open for now), used here to name the plan
   offline: 'deep',          // offline queue (docs/DOWNLOADS-PLAN.md)
   keep: 'horizon',          // keep any song on this device, storage slider
   videoLayer: 'horizon',    // video layer and song info kept with each song
   fluxInteractive: 'horizon',
 };
 function can(key){ return hasTier(PLAN_FOR[key]); }
+/* UPGRADE_PROMPT:START */
+/* The one upgrade prompt: call upgradePrompt(key) when someone reaches for a feature their plan does not have.
+   It decides nothing about access, the gate (can() or the worker) already did. It is a toast: x, a swipe or a few
+   seconds clears it. The offer shows once per feature per session (a tab, reloads included); after that `later`
+   just says what happened, with no button. Only shipped features get a row here.
+   No button in the Android app (R8: no purchase UI there until the Play Billing vs Patreon decision). */
+const UPGRADE_COPY = {
+  flux:      { offer: p => "That's today's 7 minutes of fLUX. " + p + ' keeps it on all day.', later: () => "That's today's 7 minutes of fLUX. It's back tomorrow." },
+  fluxLook:  { offer: p => 'fLUX moods come with ' + p + '.', later: p => 'fLUX moods come with ' + p + '.' },
+  voicePlus: { offer: p => "That's today's 7 voice requests. " + p + ' gives you 100 a day.', later: () => "That's today's 7 voice requests. Normal search still works." },
+  voiceSets: { offer: p => 'Timed sets come with ' + p + ". Here's a mood mix for now.", later: () => "Here's a mood mix instead of a timed set." },
+};
+const UPGRADE_SEEN_KEY = 'ebbless:upgradeSeen';
+let upgradeSeen = [];
+try { const a = JSON.parse(sessionStorage.getItem(UPGRADE_SEEN_KEY) || '[]'); if (Array.isArray(a)) upgradeSeen = a; } catch(e){}
+function upgradePrompt(key){
+  const c = UPGRADE_COPY[key], plan = PLAN_NAMES[PLAN_FOR[key]];
+  if (!c || !plan) return;
+  if (upgradeSeen.includes(key)){ showToast(c.later(plan), null, 'upgrade'); return; }
+  upgradeSeen.push(key);
+  try { sessionStorage.setItem(UPGRADE_SEEN_KEY, JSON.stringify(upgradeSeen)); } catch(e){}
+  const msg = c.offer(plan) + (profileIdToken ? '' : ' Already on it? Sign in.');   // signed out, the app can't see a plan they already have
+  showToast(msg, IS_ANDROID_APP ? null : { label: 'Get ' + plan, run: () => { window.open(SUPPORT_LINKS.find(l => l.id === 'patreon').url, '_blank', 'noopener'); } }, 'upgrade');
+}
+/* UPGRADE_PROMPT:END */
 /* ---------- PLAN TESTER (owner only, Settings > Plan tester) ----------
    One list of what each plan gets. A row's plan comes from PLAN_FOR via its key (`min` only for rows that
    apply to one plan); `live` means the app or worker already gates it, so switching changes it at once.
@@ -27044,7 +27074,7 @@ function openVoiceConsent(onDone){
       '<p style="margin:0 0 10px">Simple commands like skip, pause or louder run on your device and send nothing.</p>' +
       '<p style="margin:0 0 10px">For anything else, EBBLESS sends <b>the words you spoke</b>, the <b>song playing now</b> and the <b>last 5 songs you played</b> (titles and artists) to our server and an AI model, to work out what you meant. Nothing else is sent: no name, no email, no library.</p>' +
       '<p style="margin:0 0 10px">No audio is stored. Your browser or phone turns speech into text, and EBBLESS never receives the audio. We do not keep what you said.</p>' +
-      '<p style="margin:0">You need to be signed in. Free accounts get 7 voice requests a day. Timed sets ("ecstatic dance for 90 minutes") are part of FLOW and HORIZON. You can withdraw any time in Settings under Voice.</p>' +
+      '<p style="margin:0">You need to be signed in. Free accounts get 7 voice requests a day. Timed sets ("ecstatic dance for 90 minutes") come with flowwww and up. You can withdraw any time in Settings under Voice.</p>' +
     '</div>' +
     (on
       ? '<button class="btn-ghost" id="voiceConsentNo" style="width:100%;margin-bottom:8px">Withdraw consent</button><button class="btn-ghost" id="voiceConsentClose" style="width:100%">Close</button>'
@@ -27113,11 +27143,12 @@ async function voiceLlm(said, want){
   catch(e){ showToast("Couldn't reach voice requests - trying a normal search"); beginConversationalVibe(said); return; }
   if (data.signedOut){ showToast('Sign in to use voice requests'); beginConversationalVibe(said); return; }
   if (data.capped){
-    showToast(data.reason === 'global' ? 'Voice requests are resting for today, normal search still works' : "You've used your " + (data.limit || 7) + ' voice requests today');
+    if (data.reason === 'user' && data.tier === 'free') upgradePrompt('voicePlus');   // the worker's tier, not ours: flowwww and up hitting their own cap are not sold anything
+    else showToast(data.reason === 'global' ? 'Voice requests are resting for today, normal search still works' : "You've used your " + (data.limit || 7) + ' voice requests today');
     beginConversationalVibe(said); return;
   }
   if (!voiceRunPlan(data.plan, said, data.interp)) beginConversationalVibe(said);
-  if (data.upsell === 'sets') setTimeout(() => showToast('Sets are part of FLOW and HORIZON'), 2500);   // after the single-mood plan's own toast
+  if (data.upsell === 'sets') setTimeout(() => upgradePrompt('voiceSets'), 2500);   // after the single-mood plan's own toast
 }
 /* ---- Voice DJ (#553) phase 2: mood and arc sets (the driver for SET-ARC above) ----
    The worker plan only names an arc, seeds and tags. Every song here comes from the
@@ -37838,7 +37869,6 @@ function fluxTasteUsed(){
   catch(e){ return 0; }
 }
 function fluxTasteLeft(){ return can('flux') ? Infinity : Math.max(0, FLUX_TASTE_MS - fluxTasteUsed()); }
-function fluxTasteOutToast(){ showToast("That's today's 7 minutes of fLUX. " + PLAN_NAMES.flow + ' keeps it on all day.'); }
 function fluxTasteRender(){
   const el = $('milkTaste');
   if (!el) return;
@@ -37856,7 +37886,7 @@ function fluxTasteTick(){
     try { localStorage.setItem(LS_FLUX_TASTE, JSON.stringify({ d: fluxTasteDay(), ms: fluxTasteUsed() + dt })); } catch(e){}
   }
   fluxTasteRender();
-  if (fluxTasteLeft() <= 0){ fluxTasteStop(); closeMilkNow(); fluxTasteOutToast(); }
+  if (fluxTasteLeft() <= 0){ fluxTasteStop(); closeMilkNow(); upgradePrompt('flux'); }
 }
 function fluxTasteStart(){
   fluxTasteStop();
@@ -37870,6 +37900,7 @@ function fluxTasteStop(){ clearInterval(fluxTasteTimer); fluxTasteTimer = 0; flu
 function milkPlanChanged(){
   if (!milk.open) return;
   milkLayer.classList.toggle('milk-flow', milkFlowOn());
+  milkRenderPanel();   // the mood chips lock or open with the plan
   fluxTasteStart();
 }
 // Curated for Flow: mid brightness and calm motion, so nothing is washed out, muddy or frantic.
@@ -38282,6 +38313,10 @@ function milkRenderPanel(){
       html += '<button type="button" class="milk-chip' + (on ? ' is-on' : '') + '" data-mood="' + id + '"' + (n >= 4 ? '' : ' disabled') + ' aria-pressed="' + on + '">' + name + '</button>';
     });
     html += '</div></div>';
+  } else {   // below flowwww the moods show as locked; "Follow the song" is left out, it is the free Match the song switch
+    const plan = PLAN_NAMES[PLAN_FOR.fluxLook];
+    html += '<div class="milk-group"><div class="milk-group-label">Moods, with ' + plan + '</div><div class="milk-chips">' +
+      MILK_MOODS.filter(m => m[2]).map(([id, name]) => '<button type="button" class="milk-chip is-locked" data-mood="' + id + '" aria-label="' + name + ', comes with ' + plan + '">' + name + '</button>').join('') + '</div></div>';
   }
   MILK_GROUPS.forEach(([g, label, opts]) => {
     html += '<div class="milk-group"><div class="milk-group-label">' + label + '</div><div class="milk-chips">';
@@ -38326,6 +38361,10 @@ $('milkPanel').addEventListener('click', (e) => {
   else if (b.dataset.mood){
     const m = MILK_MOODS.find(x => x[0] === b.dataset.mood);
     if (!m) return;
+    if (!milkFlowOn()){
+      if (document.fullscreenElement === milkLayer){ milkFsIntent = true; document.exitFullscreen().catch(() => {}); }   // the toast lives outside this layer, so browser fullscreen would hide it
+      upgradePrompt('fluxLook'); return;
+    }
     milkPrefs.sel = { e: m[2] ? m[2].e.slice() : [], b: [], c: m[2] ? m[2].c.slice() : [], k: [] };
     milkPrefs.match = !m[2]; milkPrefs.favOnly = false;
   }
@@ -38485,7 +38524,7 @@ if (window.ResizeObserver) new ResizeObserver(() => { if (milk.open) milkApplySi
 // #910: while the immersive fullscreen (#flow-layer, z 50) is up, the player's art box is covered, so fLUX opens as the full layer (z 60) instead of inline under it
 async function openMilk(inline = !state.flowOpen){
   if (milk.open) return;
-  if (fluxTasteLeft() <= 0){ fluxTasteOutToast(); return; }
+  if (fluxTasteLeft() <= 0){ upgradePrompt('flux'); return; }
   // #838/#809: fLUX takes over from whatever mode is up (video card, cymatics, lyrics), so it always appears on the first press
   try { if (ytPanelOpen()) closeYtPanel(); closeArtStyleMenu(); if (visualMode !== 'art') setVisualMode('art'); } catch(e){}
   milk.open = true;
