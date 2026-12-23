@@ -9003,8 +9003,9 @@ function carryManualTracks(e, cur, localTr){
 // follows along; applyingRemoteProfile keeps their own lsSet calls from
 // being stamped as new local changes.
 function applyMergedProfile(M){
-  const keepAt = getLibrary().indexOf(UPLOADS_ID);
+  const keepAt = getLibrary().indexOf(UPLOADS_ID), pinAt = getPinnedLibrary().indexOf(UPLOADS_ID);
   profileWithoutUploads(M);
+  if (pinAt !== -1){ M.pin.order = M.pin.order.slice(); M.pin.order.splice(Math.min(pinAt, M.pin.order.length), 0, UPLOADS_ID); }
   if (keepAt !== -1){ M.lib.order = M.lib.order.slice(); M.lib.order.splice(Math.min(keepAt, M.lib.order.length), 0, UPLOADS_ID); }
   const meta = profileMeta();
   const changedPl = [];
@@ -20594,11 +20595,12 @@ function openTrackCtxMenuFor(plId, trackIdx, anchorEl, opts){
   // the playing song only: report a wrong match (was the flag icon beside
   // the player title); once flagged, the same item opens the version picker
   const nowQ = state.queue[state.queuePos];
-  if (t && nowQ && nowQ.plId === plId && nowQ.idx === trackIdx && !isPodcastTrack(t)){
+  const ownFile = !!t && isLocalVideoId(t.videoId);   // #621: the listener's own file, nothing to match
+  if (t && nowQ && nowQ.plId === plId && nowQ.idx === trackIdx && !isPodcastTrack(t) && !ownFile){
     const flagged = flaggedTrackKeys.has(wrongTrackKey(t));
     items.push({ action: 'wrongsong', label: flagged ? 'Pick the right version' : 'This isn\'t the right song', icon: CTX_ICON_FLAG });
   }
-  items.push({ action: 'refresh', label: 'Fix this song', icon: CTX_ICON_REFRESH });
+  if (!ownFile) items.push({ action: 'refresh', label: 'Fix this song', icon: CTX_ICON_REFRESH });
   if (t && plId !== NP_ID) items.push({ action: 'art', label: 'Change art', icon: CTX_ICON_ART });
   if (t && plId !== NP_ID && !(opts && opts.inQueue)){
     items.push({ sep: true });
@@ -20762,6 +20764,7 @@ function handleLibCtxAction(action, id){
     // Geethub #600: the list scrolls in .lib-body, which the re-render empties; put it back
     const lb = document.querySelector('#libraryListWrap .lib-body'), keepTop = lb ? lb.scrollTop : 0;
     removeFromLibrary(id); renderLibrary();
+    dropLocalFilesSoon((pl.tracks || []).map(t => t && t.videoId));
     if (lb && keepTop) lb.scrollTop = keepTop;
     showToast('Deleted "' + pl.name + '"', { label: 'Undo', run: () => restoreToLibrary(id, data, libBefore, pinnedBefore) });
   }
@@ -21317,6 +21320,7 @@ function openRefreshLinkPicker(plId, trackIdx){
   const t = pl && pl.tracks[trackIdx];
   if (!t) return;
   if (isAudioVideoId(t.videoId) || t.podcast){ showToast('Podcast episodes can\'t be fixed from here.'); return; }
+  if (isLocalVideoId(t.videoId)){ showToast('This is your own song, so there is no link to fix.'); return; }   // #621
   const token = String(++relinkPickerToken);
   openImportOverlay();
   const label = t.title + (t.artist ? ' - ' + t.artist : '');
@@ -22105,7 +22109,7 @@ function removeTrackFromPlaylistAt(playlistId, idx){
   const gone = pl.tracks.splice(idx, 1)[0];
   lsSet(LS_PL(playlistId), pl);
   recordLastEdited(playlistId);
-  if (playlistId === UPLOADS_ID && gone) dropLocalFileSoon(gone.videoId);
+  if (gone) dropLocalFilesSoon([gone.videoId]);
   if (state.playlist && state.playlist.id === playlistId){
     state.queue = state.queue
       .filter(e => !(e.plId === playlistId && e.idx === idx))
@@ -35893,6 +35897,7 @@ function createSCDeckPlayer(deck, videoId, opts){
 // to hide), so the deck confirms as soon as the file has enough loaded to
 // start. Like SoundCloud, a brand-new element can be refused unmuted
 // autoplay without a fresh tap; the play icon reflects that honestly.
+let audioSkipRun = 0;   // audio-deck songs skipped in a row because they couldn't play
 function createAudioDeckPlayer(deck, videoId){
   deck.kind = 'au';
   deck.ready = true;
@@ -35914,7 +35919,7 @@ function createAudioDeckPlayer(deck, videoId){
   let auState = -1, loadSeq = 0, ownPause = false;
   const emit = (s) => { auState = s; if (deck.gen === myGen) onDeckStateChange(deck, { data: s }); };
   const bindEl = (e) => {
-    e.onplaying = () => { ownPause = false; emit(YT.PlayerState.PLAYING); };
+    e.onplaying = () => { ownPause = false; if (deck === activeDeck()) audioSkipRun = 0; emit(YT.PlayerState.PLAYING); };
     e.onpause = () => {
       const own = ownPause; ownPause = false;
       if (e.ended) return;
@@ -35925,11 +35930,18 @@ function createAudioDeckPlayer(deck, videoId){
     };
     e.onended = () => emit(YT.PlayerState.ENDED);
     e.onerror = () => {
-      if (deck.gen !== myGen || deck !== activeDeck() || deck.kind !== 'au') return;
-      statsPlayError();
-      showToast(isLocalVideoId(deck.videoId) || isAudiusVideoId(deck.videoId) ? "Couldn't play this song - skipping." : "Couldn't play this episode - skipping.");
-      playNext(true);
+      if (deck.gen !== myGen || deck.kind !== 'au') return;
+      if (deck === activeDeck()) statsPlayError();
+      giveUp(isLocalVideoId(deck.videoId) || isAudiusVideoId(deck.videoId) ? "Couldn't play this song - skipping." : "Couldn't play this episode - skipping.");
     };
+  };
+  // #621: a song that can't play is skipped. If it was only preloading, the deck forgets it, so its turn loads it
+  // again and skips it then (a dead preload used to be promoted and the queue sat on it for good).
+  const giveUp = (msg) => {
+    if (deck !== activeDeck()){ resetDeck(deck); return; }
+    if (++audioSkipRun > state.queue.length){ audioSkipRun = 0; setPlayingUI(false); return; }   // nothing in the queue plays: stop, don't spin
+    showToast(msg);
+    playNext(true);
   };
   bindEl(el);
   deck.player = {
@@ -35969,10 +35981,7 @@ function createAudioDeckPlayer(deck, videoId){
         // the file is in this browser's storage, not at a URL
         localFileUrl(v).then(url => {
           if (deck.gen !== myGen || mySeq !== loadSeq) return;
-          if (!url){
-            if (deck === activeDeck()){ showToast('That song is on your other device - skipping.'); playNext(true); }
-            return;
-          }
+          if (!url){ giveUp("That song's file isn't on this device - skipping."); return; }
           fx8dTap(el).then(() => {
             if (deck.gen !== myGen || mySeq !== loadSeq) return;
             el.src = url;
@@ -35999,6 +36008,9 @@ function createAudioDeckPlayer(deck, videoId){
    through the <audio> deck (createAudioDeckPlayer), are never matched to
    YouTube or SoundCloud, and their names never reach the shared taste pool.
    ========================================================================= */
+const UPLOAD_MAX_BYTES = 1024 * 1024 * 1024;     // one song: 1 GB, room for a long WAV mix
+const UPLOAD_MAX_SONGS = 3000;                  // the whole Uploads playlist: its list lives in localStorage (about 5 MB for the entire app)
+const UPLOAD_MAX_ART = 1000000;                 // characters of cover thumbs in that list; songs past it show the EBBLESS mark
 const UPLOAD_EXT = /\.(mp3|m4a|aac|wav|flac|ogg|oga|opus|weba|webm|mp4)$/i;
 let uploadsDbP = null;
 const localUrls = new Map();        // 'lf:..' -> blob: URL for the playing session
@@ -36038,39 +36050,74 @@ uploadsDb().then(db => {
   if (!db) return;
   try { db.transaction('files').objectStore('files').getAllKeys().onsuccess = (e) => (e.target.result || []).forEach(k => localFileKeys.add(k)); } catch(e){}
 });
-// Removing a song from Uploads deletes its file too, after a grace period so
-// Undo (which puts the track back) still finds it.
-function dropLocalFileSoon(id){
-  if (!isLocalVideoId(id)) return;
-  setTimeout(() => {
-    const pl = getCachedPlaylist(UPLOADS_ID);
-    if (pl && pl.tracks.some(t => t && t.videoId === id)) return;
+// Removing a song deletes its file too, once no playlist holds it any more and
+// after a grace period so Undo still finds it. What was removed is remembered
+// on this device, so closing the app inside the grace period doesn't leave the
+// file behind. Only songs on that list are ever deleted.
+const LS_UPLOADS_GONE = 'ebbless:uploadsGone';   // { 'lf:..': ms removed }, raw localStorage: never synced
+const UPLOAD_UNDO_MS = 30000;
+function uploadsGone(){ try { return JSON.parse(localStorage.getItem(LS_UPLOADS_GONE)) || {}; } catch(e){ return {}; } }
+function setUploadsGone(m){ try { Object.keys(m).length ? localStorage.setItem(LS_UPLOADS_GONE, JSON.stringify(m)) : localStorage.removeItem(LS_UPLOADS_GONE); } catch(e){} }
+function dropLocalFilesSoon(ids){
+  const mine = ids.filter(isLocalVideoId);
+  if (!mine.length) return;
+  const gone = uploadsGone();
+  mine.forEach(id => { gone[id] = Date.now(); });
+  setUploadsGone(gone);
+  setTimeout(sweepRemovedUploads, UPLOAD_UNDO_MS + 500);
+}
+function sweepRemovedUploads(){
+  const gone = uploadsGone(), ids = Object.keys(gone).filter(id => isLocalVideoId(id) && Date.now() - gone[id] >= UPLOAD_UNDO_MS);
+  if (!ids.length) return;
+  const held = new Set();
+  // every saved playlist, in the library or not
+  try { Object.keys(localStorage).filter(k => k.indexOf(LS_PL('')) === 0).forEach(k => ((lsGet(k, null) || {}).tracks || []).forEach(t => { if (t && isLocalVideoId(t.videoId)) held.add(t.videoId); })); } catch(e){ return; }
+  ids.forEach(id => {
+    if (!held.has(id) && decks.some(d => d.videoId === id)) return;   // still loaded in the player: next time
+    delete gone[id];
+    if (held.has(id)) return;
     uploadsTx('readwrite', st => st.delete(id));
     localFileKeys.delete(id);
     const u = localUrls.get(id);
     if (u){ try { URL.revokeObjectURL(u); } catch(e){} localUrls.delete(id); }
-  }, 30000);
+  });
+  setUploadsGone(gone);
 }
+setTimeout(sweepRemovedUploads, 20000);
 function ensureUploadsPlaylist(){
   if (getCachedPlaylist(UPLOADS_ID)) return;
   lsSet(LS_PL(UPLOADS_ID), { id: UPLOADS_ID, type: 'custom', name: 'Uploads', image: null, tracks: [], ts: Date.now() });
   saveToLibrary(UPLOADS_ID);
 }
 
-// ---- reading the song's own tags (ID3 for MP3, MP4 atoms for M4A/AAC) ----
+// ---- reading the song's own tags: ID3 (MP3), MP4 atoms (M4A), Vorbis comments (FLAC, OGG, Opus) ----
+// Tags are untrusted: every length is checked against the bytes in hand, reads are capped, and text is cleaned and cut.
+/* UPLOAD_TAGS:START */
+const UPLOAD_MAX_TAG = 8 * 1024 * 1024;         // most of a file read into memory to find its tags
+function uploadClean(s){
+  return Array.from(String(s || '').replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]+/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 200).join('');
+}
+async function uploadBytes(file, from, len){ return new Uint8Array(await file.slice(from, from + Math.min(len, UPLOAD_MAX_TAG)).arrayBuffer()); }
 function uploadText(bytes, enc){
   try {
-    const label = enc === 1 ? 'utf-16' : enc === 2 ? 'utf-16be' : enc === 3 ? 'utf-8' : 'iso-8859-1';
+    const be = enc === 1 && bytes[0] === 0xFE && bytes[1] === 0xFF;
+    const label = be ? 'utf-16be' : enc === 1 ? 'utf-16' : enc === 2 ? 'utf-16be' : enc === 3 ? 'utf-8' : 'iso-8859-1';
     return new TextDecoder(label).decode(bytes).replace(/\0+$/, '').replace(/^﻿/, '').trim();
   } catch(e){ return ''; }
 }
-function readId3(buf){
-  const b = new Uint8Array(buf);
+function readId3(b){
   if (b.length < 10 || b[0] !== 0x49 || b[1] !== 0x44 || b[2] !== 0x33) return null;
   const ver = b[3], syncsafe = (o) => (b[o] << 21) | (b[o + 1] << 14) | (b[o + 2] << 7) | b[o + 3];
   const end = Math.min(b.length, 10 + syncsafe(6));
   const out = {};
+  if (ver === 3 && (b[5] & 0x80)){   // "unsynchronised" tag: a 0 was slipped in after every FF
+    const t = new Uint8Array(end);
+    let n = 0;
+    for (let i = 0; i < end; i++){ t[n++] = b[i]; if (i >= 10 && b[i] === 0xFF && b[i + 1] === 0) i++; }
+    b = t.subarray(0, n);
+  }
   let o = 10;
+  if (b[5] & 0x40) o += ver === 4 ? syncsafe(10) : 4 + (((b[10] << 24) | (b[11] << 16) | (b[12] << 8) | b[13]) >>> 0);   // extended header
   while (ver >= 3 && o + 10 <= end){
     const id = String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);
     const size = ver === 4 ? syncsafe(o + 4) : ((b[o + 4] << 24) | (b[o + 5] << 16) | (b[o + 6] << 8) | b[o + 7]) >>> 0;
@@ -36091,12 +36138,12 @@ function readId3(buf){
   }
   return out;
 }
-function readMp4(buf){
-  const b = new Uint8Array(buf), dv = new DataView(buf), out = {};
+function readMp4(b){
+  const dv = new DataView(b.buffer, b.byteOffset, b.length), out = {};
   const kind = (o) => String.fromCharCode(b[o + 4], b[o + 5], b[o + 6], b[o + 7]);
   function walk(start, end, depth){
     let o = start;
-    while (o + 8 <= end){
+    while (depth < 8 && o + 8 <= end){
       let size = dv.getUint32(o);
       if (size < 8) break;
       if (o + size > end) size = end - o;
@@ -36117,6 +36164,98 @@ function readMp4(buf){
   walk(0, b.length, 0);
   return out;
 }
+// Steps over the top-level atoms (the sound itself can be hundreds of MB) and reads only 'moov', where the tags are.
+async function readMp4File(file){
+  let o = 0;
+  for (let i = 0; i < 64 && o + 8 <= file.size; i++){
+    const h = await uploadBytes(file, o, 16), dv = new DataView(h.buffer);
+    let size = dv.getUint32(0);
+    if (size === 1 && h.length === 16) size = dv.getUint32(8) * 4294967296 + dv.getUint32(12);
+    else if (size === 0) size = file.size - o;
+    if (size < 8) return null;
+    if (String.fromCharCode(h[4], h[5], h[6], h[7]) === 'moov') return size > UPLOAD_MAX_TAG ? null : readMp4(await uploadBytes(file, o, size));
+    o += size;
+  }
+  return null;
+}
+function readFlacPicture(b){
+  const dv = new DataView(b.buffer, b.byteOffset, b.length);
+  const mimeLen = dv.getUint32(4), descAt = 8 + mimeLen, dataAt = descAt + 4 + dv.getUint32(descAt) + 16;
+  const len = dv.getUint32(dataAt);
+  if (dataAt + 4 + len > b.length) return null;
+  return new Blob([b.subarray(dataAt + 4, dataAt + 4 + len)], { type: uploadText(b.subarray(8, descAt), 0) });
+}
+function readVorbisComment(b, out){
+  const dv = new DataView(b.buffer, b.byteOffset, b.length);
+  let o = 4 + dv.getUint32(0, true), n = dv.getUint32(o, true);
+  for (o += 4; n > 0 && o + 4 <= b.length; n--){
+    const len = dv.getUint32(o, true); o += 4;
+    if (len > b.length - o) break;
+    const c = b.subarray(o, o + len), eq = c.indexOf(61), key = eq > 0 ? uploadText(c.subarray(0, eq), 0).toUpperCase() : '';
+    if (key === 'TITLE' && !out.title) out.title = uploadText(c.subarray(eq + 1), 3);
+    else if (key === 'ARTIST' && !out.artist) out.artist = uploadText(c.subarray(eq + 1), 3);
+    else if (key === 'METADATA_BLOCK_PICTURE' && !out.cover){
+      try { out.cover = readFlacPicture(Uint8Array.from(atob(uploadText(c.subarray(eq + 1), 0)), x => x.charCodeAt(0))); } catch(e){}
+    }
+    o += len;
+  }
+}
+async function readFlacFile(file){
+  const out = {};
+  for (let i = 0, o = 4; i < 64; i++){
+    const h = await uploadBytes(file, o, 4);
+    if (h.length < 4) break;
+    const type = h[0] & 127, size = (h[1] << 16) | (h[2] << 8) | h[3];
+    try {
+      if (type === 4) readVorbisComment(await uploadBytes(file, o + 4, size), out);
+      else if (type === 6 && !out.cover) out.cover = readFlacPicture(await uploadBytes(file, o + 4, size));
+    } catch(e){}
+    if (h[0] & 128) break;
+    o += 4 + size;
+  }
+  return out;
+}
+// The comments are the second packet of an Ogg stream, cut into pages.
+function readOgg(b){
+  const parts = [], out = {};
+  let packet = 0;
+  for (let o = 0; packet < 2 && o + 27 <= b.length && b[o] === 0x4F && b[o + 1] === 0x67;){
+    const n = b[o + 26];
+    let p = o + 27 + n;
+    for (let i = 0; i < n && packet < 2; i++){
+      const s = b[o + 27 + i];
+      if (packet === 1) parts.push(b.subarray(p, p + s));
+      p += s;
+      if (s < 255) packet++;
+    }
+    o = p;
+  }
+  const c = new Uint8Array(parts.reduce((n, x) => n + x.length, 0));
+  let at = 0;
+  parts.forEach(x => { c.set(x, at); at += x.length; });
+  const head = uploadText(c.subarray(0, 8), 0);
+  if (head === 'OpusTags') readVorbisComment(c.subarray(8), out);
+  else if (c[0] === 3 && head.slice(1, 7) === 'vorbis') readVorbisComment(c.subarray(7), out);
+  return out;
+}
+async function uploadTags(file){
+  let tags = null;
+  try {
+    const h = await uploadBytes(file, 0, 10), is = (at, s) => uploadText(h.subarray(at, at + s.length), 0) === s;
+    if (is(0, 'ID3')) tags = readId3(await uploadBytes(file, 0, 10 + ((h[6] << 21) | (h[7] << 14) | (h[8] << 7) | h[9])));
+    else if (is(4, 'ftyp')) tags = await readMp4File(file);
+    else if (is(0, 'fLaC')) tags = await readFlacFile(file);
+    else if (is(0, 'OggS')) tags = readOgg(await uploadBytes(file, 0, UPLOAD_MAX_TAG));
+  } catch(e){}
+  tags = tags || {};
+  return { title: uploadClean(tags.title), artist: uploadClean(tags.artist), cover: tags.cover || null };
+}
+function uploadNameParts(name){
+  const base = uploadClean(name.replace(UPLOAD_EXT, '').replace(/[_]+/g, ' ').replace(/^\s*\d{1,3}\s*[-.)]\s*/, ''));
+  const m = base.match(/^(.+?)\s+-\s+(.+)$/);
+  return m ? { artist: m[1].trim(), title: m[2].trim() } : { artist: '', title: base || uploadClean(name) };
+}
+/* UPLOAD_TAGS:END */
 async function uploadCoverThumb(blob){
   try {
     const bmp = await createImageBitmap(blob);
@@ -36124,21 +36263,9 @@ async function uploadCoverThumb(blob){
     c.width = c.height = s;
     const m = Math.min(bmp.width, bmp.height);
     c.getContext('2d').drawImage(bmp, (bmp.width - m) / 2, (bmp.height - m) / 2, m, m, 0, 0, s, s);
+    bmp.close();
     return c.toDataURL('image/jpeg', 0.7);
   } catch(e){ return null; }
-}
-async function uploadTags(file){
-  let tags = null;
-  try {
-    if (/\.mp3$/i.test(file.name) || file.type === 'audio/mpeg') tags = readId3(await file.slice(0, 3 * 1024 * 1024).arrayBuffer());
-    else if (/\.(m4a|aac|mp4)$/i.test(file.name) && file.size < 120 * 1024 * 1024) tags = readMp4(await file.arrayBuffer());
-  } catch(e){}
-  return tags || {};
-}
-function uploadNameParts(name){
-  const base = name.replace(UPLOAD_EXT, '').replace(/[_]+/g, ' ').replace(/^\s*\d{1,3}\s*[-.)]\s*/, '').trim();
-  const m = base.match(/^(.+?)\s+-\s+(.+)$/);
-  return m ? { artist: m[1].trim(), title: m[2].trim() } : { artist: '', title: base || name };
 }
 async function uploadFileId(file){
   const raw = file.name + '|' + file.size + '|' + file.lastModified;
@@ -36150,28 +36277,96 @@ async function uploadFileId(file){
     return 'lf:' + n.toString(16);
   }
 }
-function isUploadAudio(f){ return !!f && ((f.type && f.type.indexOf('audio/') === 0) || UPLOAD_EXT.test(f.name || '')); }
+function isUploadAudio(f){ return !!f && !/^\./.test(f.name || '') && ((f.type && f.type.indexOf('audio/') === 0) || UPLOAD_EXT.test(f.name || '')); }
+// Can this browser play the file at all? (WMA, Apple Lossless and damaged files can't.) Only its header is read.
+function uploadPlays(file){
+  return new Promise((resolve) => {
+    const a = new Audio(), u = URL.createObjectURL(file);
+    let timer = 0;
+    const done = (ok) => {
+      clearTimeout(timer);
+      a.onloadedmetadata = a.onerror = null;
+      a.removeAttribute('src'); a.load();
+      URL.revokeObjectURL(u);
+      resolve(ok);
+    };
+    timer = setTimeout(() => done(true), 8000);   // slow to answer is not the same as unplayable
+    a.onloadedmetadata = () => done(true);
+    a.onerror = () => done(false);
+    a.preload = 'metadata';
+    a.src = u;
+  });
+}
+// 'ok', 'full' (the device or the browser's share of it is out of space) or 'fail'
+function uploadPut(rec){
+  return uploadsDb().then(db => !db ? 'fail' : new Promise((resolve) => {
+    try {
+      const tx = db.transaction('files', 'readwrite');
+      tx.objectStore('files').put(rec);
+      tx.oncomplete = () => resolve('ok');
+      tx.onabort = () => resolve(tx.error && tx.error.name === 'QuotaExceededError' ? 'full' : 'fail');
+    } catch(e){ resolve('fail'); }
+  }));
+}
+function uploadIdSet(){ const pl = getCachedPlaylist(UPLOADS_ID); return new Set(((pl && pl.tracks) || []).map(t => t && t.videoId)); }
+// Lists stored songs in Uploads. The list is in localStorage, where a full store drops a write silently, so it is read
+// back: if it didn't take, try without covers, and if that fails too, delete the files rather than strand them.
+// Returns how many were added, or -1 when there was no room for them.
+function listUploads(tracks){
+  if (!tracks.length) return 0;
+  ensureUploadsPlaylist();
+  const took = () => { const have = uploadIdSet(); return tracks.every(t => have.has(t.videoId)); };
+  const cur = getCachedPlaylist(UPLOADS_ID);
+  let art = ((cur && cur.tracks) || []).reduce((n, t) => n + ((t && t.art) || '').length, 0);
+  tracks.forEach(t => { art += (t.art || '').length; if (art > UPLOAD_MAX_ART){ art -= (t.art || '').length; t.art = null; } });
+  const added = addTracksToPlaylist(UPLOADS_ID, tracks);
+  if (took()) return added;
+  tracks.forEach(t => { t.art = null; });
+  const bare = addTracksToPlaylist(UPLOADS_ID, tracks);
+  if (took()) return bare;
+  const have = uploadIdSet();
+  tracks.forEach(t => { if (!have.has(t.videoId)){ uploadsTx('readwrite', st => st.delete(t.videoId)); localFileKeys.delete(t.videoId); } });
+  return -1;
+}
+const songCount = (n) => n + (n === 1 ? ' song' : ' songs');
 
 async function addLocalFiles(files){
   const list = Array.from(files || []).filter(isUploadAudio);
   if (!list.length){ if (files && files.length) showToast('Those aren\'t song files.'); return; }
-  ensureUploadsPlaylist();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e){}
-  const tracks = [];
-  let failed = 0;
-  for (const f of list){
+  const known = uploadIdSet(), skip = { bad: 0, big: 0, full: 0, max: 0, fail: 0 };
+  let tracks = [], added = 0;
+  // listed every 20 songs, so closing the app halfway through a big folder keeps what was done
+  const flush = () => { const n = listUploads(tracks); if (n < 0) skip.full += tracks.length; else added += n; tracks = []; return n >= 0; };
+  const progress = list.length > 5;
+  if (progress) toastPush({ key: 'uploads', msg: 'Adding your songs...', ms: 3600000 });
+  for (let i = 0; i < list.length; i++){
+    const f = list[i];
+    if (progress) toastUpdate('uploads', 'Adding song ' + (i + 1) + ' of ' + list.length);
+    if (f.size > UPLOAD_MAX_BYTES){ skip.big++; continue; }
     const id = await uploadFileId(f);
-    const tags = await uploadTags(f);
-    const guess = uploadNameParts(f.name);
+    if (known.has(id) && localFileKeys.has(id)) continue;   // already in Uploads
+    if (known.size >= UPLOAD_MAX_SONGS && !known.has(id)){ skip.max++; continue; }
+    if (!(await uploadPlays(f))){ skip.bad++; continue; }
+    const tags = await uploadTags(f), guess = uploadNameParts(f.name);
     const art = tags.cover ? await uploadCoverThumb(tags.cover) : null;
-    const ok = await uploadsTx('readwrite', st => st.put({ id: id, blob: f, name: f.name, size: f.size, type: f.type, ts: Date.now() }));
-    if (!ok){ failed++; continue; }
-    localFileKeys.add(id);
+    const put = await uploadPut({ id: id, blob: f, name: f.name.slice(0, 255), size: f.size, type: f.type, ts: Date.now() });
+    if (put === 'full'){ skip.full += list.length - i; break; }
+    if (put !== 'ok'){ skip.fail++; continue; }
+    localFileKeys.add(id); known.add(id);
     tracks.push({ title: tags.title || guess.title, artist: tags.artist || guess.artist, videoId: id, art: art });
+    if (tracks.length >= 20 && !flush()){ skip.full += list.length - i - 1; break; }
   }
-  const added = tracks.length ? addTracksToPlaylist(UPLOADS_ID, tracks) : 0;
-  if (failed && !added) showToast("Couldn't save those songs on this device (storage is full or blocked).");
-  else showToast(added ? (added === 1 ? 'Added 1 song to Uploads' : 'Added ' + added + ' songs to Uploads') + (failed ? ' (' + failed + ' couldn\'t be saved)' : '') : 'Already in Uploads',
+  flush();
+  if (progress) toastClose('uploads');
+  const why = [];
+  if (skip.full) why.push('no space left for ' + songCount(skip.full));
+  if (skip.max) why.push(songCount(skip.max) + ' over the ' + UPLOAD_MAX_SONGS + ' limit');
+  if (skip.big) why.push(songCount(skip.big) + ' over 1 GB');
+  if (skip.bad) why.push(songCount(skip.bad) + ' can\'t play in this browser');
+  if (skip.fail) why.push(songCount(skip.fail) + ' couldn\'t be saved');
+  const left = why.join(', ');
+  showToast(added ? 'Added ' + songCount(added) + ' to Uploads' + (left ? '. Skipped: ' + left + '.' : '') : left ? 'Nothing added: ' + left + '.' : 'Already in Uploads',
     added && !driveLinked() ? { label: 'Back up', run: () => backUpUploadsToDrive() } : null);
   // once Drive has been allowed on this device, new songs back up on their own
   if (added && driveLinked()) backUpUploadsToDrive({ auto: true });
@@ -36186,7 +36381,7 @@ async function filesFromDrop(dt){
     if (!entry.isDirectory) return resolve();
     const reader = entry.createReader(), all = [];
     const next = () => reader.readEntries(async (batch) => {
-      if (!batch.length){ for (const e of all) await walk(e); return resolve(); }
+      if (!batch.length){ all.sort((x, y) => x.name.localeCompare(y.name, undefined, { numeric: true })); for (const e of all) await walk(e); return resolve(); }   // an album folder keeps its track order
       all.push(...batch); next();
     }, () => resolve());
     next();
@@ -36204,7 +36399,7 @@ async function filesFromDrop(dt){
   const hasFiles = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') !== -1;
   document.addEventListener('dragover', (e) => { if (hasFiles(e)){ e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
   document.addEventListener('drop', (e) => {
-    if (!hasFiles(e)) return;
+    if (!hasFiles(e) || e.defaultPrevented) return;   // a picture dropped on the vibe box is already handled there
     e.preventDefault();
     filesFromDrop(e.dataTransfer).then(addLocalFiles);
   });
@@ -36316,7 +36511,6 @@ async function getUploadsFromDrive(){
     const folder = await driveFolderId(token, false);
     const files = folder ? (await driveList(token, folder)).filter(f => isLocalVideoId(f.name) && !localFileKeys.has(f.name)) : [];
     if (!files.length){ showToast(folder ? 'Nothing new in your Google Drive.' : 'Nothing backed up yet. On the device with your songs, open Uploads and tap Back up to Google Drive.'); return; }
-    ensureUploadsPlaylist();
     const tracks = [];
     for (const f of files){
       showToast('Downloading ' + (tracks.length + 1) + ' of ' + files.length + '...');
@@ -36327,8 +36521,8 @@ async function getUploadsFromDrive(){
       const tags = await uploadTags(file), guess = uploadNameParts(file.name);
       tracks.push({ title: tags.title || guess.title, artist: tags.artist || guess.artist, videoId: f.name, art: tags.cover ? await uploadCoverThumb(tags.cover) : null });
     }
-    const added = tracks.length ? addTracksToPlaylist(UPLOADS_ID, tracks) : 0;
-    showToast(added ? 'Added ' + added + (added === 1 ? ' song' : ' songs') + ' from your Google Drive.' : 'Nothing new in your Google Drive.');
+    const added = listUploads(tracks);
+    showToast(added < 0 ? 'No space left on this device for those songs.' : added ? 'Added ' + added + (added === 1 ? ' song' : ' songs') + ' from your Google Drive.' : 'Nothing new in your Google Drive.');
   } catch(e){ driveFail(e); } finally { xferBusy = false; refreshUploadsPanel(); }
 }
 (function wireDriveSongs(){
@@ -48861,6 +49055,7 @@ function handleWrongTrackFlagClick(e){
   e.stopPropagation();
   const t = currentTrack();
   if (!t) return;
+  if (isLocalVideoId(t.videoId)){ showToast('This is your own song, so there is no link to fix.'); return; }   // #621
   if (!flaggedTrackKeys.has(wrongTrackKey(t))){ flagWrongTrack(); return; }
   // Already flagged: second tap = pick the right version (YouTube-matched
   // tracks only - a SoundCloud-native one has nothing to re-pick from).
