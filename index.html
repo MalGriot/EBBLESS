@@ -3180,6 +3180,12 @@ body:has(#artworkWrap.is-playing) #libpl-panel.is-open .np-bars i{animation-play
 .q-played .title{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .q-played .artist{font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .q-row.is-dragging{opacity:.85;box-shadow:0 6px 18px rgba(0,0,0,.4);z-index:2}
+/* #635: on phones, rows out of view are not styled or laid out (a 300-song queue is about 6,000 elements, restyled on every skip and color change even while the
+   queue is closed). The size is the row's real content height, so the scrollbar and the slide to Now land in the same place. */
+@media (max-width:859.98px){
+  .q-row,.q-played{content-visibility:auto;contain-intrinsic-block-size:auto 38px}
+  html.adv-no-thumbs :is(.q-row,.q-played){contain-intrinsic-block-size:auto 34px}
+}
 .q-row .handle{flex:none;width:18px;height:28px;display:flex;align-items:center;justify-content:center;color:var(--faint-2);cursor:grab;touch-action:none}
 .q-row .handle svg{width:12px;height:16px}
 .q-row img{width:38px;height:38px;border-radius:5px;object-fit:cover;background:var(--panel-3);flex:none;cursor:pointer}
