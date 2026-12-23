@@ -16588,11 +16588,19 @@ function albumVersionInfo(name){
 // #635: the library's looping thumbnail clips (Swell, On/Off Air) played on and
 // on while the library was hidden or the app backgrounded, decoding video on a
 // phone for nobody to see. Play them only while the grid is actually on screen.
+// #937: eco mode shows Currents as the fully bloomed picture, not its black first frame. The clip (50 s ping-pong) opens black and has filled
+// the tile by about 9 s, so it is parked paused at 10 s. Other clips keep their poster / first frame.
+const BLOOM_AT = 10;
+function ecoBloomFrame(v){
+  if (!v.closest || !v.closest('.lib-card[data-pl-id="swell"]')) return;
+  const go = () => { try{ if (v.duration > BLOOM_AT && Math.abs(v.currentTime - BLOOM_AT) > 0.5) v.currentTime = BLOOM_AT; }catch(e){} };
+  if (v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true });
+}
 function syncLibraryVideos(){
   if (!libraryGrid) return;
   const show = !document.hidden && !ebbEcoOn() && libraryGrid.getClientRects().length > 0;   // eco mode: thumbnail clips stay stopped
   libraryGrid.querySelectorAll('.lib-card .video-face video, .lib-card .pl-art-video video').forEach(v => {
-    if (!show){ if (!v.paused) v.pause(); return; }
+    if (!show){ if (!v.paused) v.pause(); if (ebbEcoOn()) ecoBloomFrame(v); return; }
     if (!v.paused || v.style.opacity === '0') return;   // the standby copy of a cross-fading pair stays parked
     v.muted = true;
     const pp = v.play();
@@ -16767,7 +16775,7 @@ function renderLibrary(){
         if (!ebbEcoOn()){
           const playPromise = swellVideo.play();
           if (playPromise && playPromise.catch) playPromise.catch(() => {});
-        } else swellVideo.autoplay = false;
+        } else { swellVideo.autoplay = false; swellVideo.pause(); ecoBloomFrame(swellVideo); }
       }
     } else if (withArt.length === 0 && (!pl.image || (!isSystemPl && !isAlbum && !isPodcast && !isArtist))){
       // No playable tracks (an empty playlist, even one with a cover) - the
@@ -20797,11 +20805,12 @@ function openRenamePlaylistFlow(id, pl){
 // ends on its own when the card is re-rendered away.
 const NP_ART_CYCLE_MS = 21000;
 function startNpArtCycle(face){
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if ((window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || ebbEcoOn()) return;   // #937: eco keeps On Air still
   face.classList.add('np-cycle');
   const vids = () => Array.from(face.querySelectorAll('video'));
   const flip = () => {
     if (!face.isConnected) return;
+    if (ebbEcoOn()){ face.classList.remove('is-alt'); setTimeout(flip, NP_ART_CYCLE_MS); return; }   // eco turned on later: stay on the still frame
     const alt = face.classList.toggle('is-alt');
     if (alt){
       setTimeout(() => { if (face.classList.contains('is-alt')) vids().forEach(v => v.pause()); }, 900);
@@ -28424,6 +28433,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 620, date: '2026-12-23', items: [
+    'Eco mode: CuRRentSSsss now shows its fully bloomed picture instead of a black tile, and ON AIR stays still (it no longer fades between its picture and the song art). Everything else Eco turns off stays off. (#937)'
+  ] },
   { version: 619, date: '2026-12-22', items: [
     'Fix songs that won\'t play now actually fixes them, and fast. It checks which songs have a dead or missing link, finds a new version for just those (several at a time) and leaves the working songs alone. Before, it re-searched the whole playlist one song at a time and kept handing back the same broken link.',
     'DJ mode: removing the end marker of a loop now stops the loop (removing the start marker does too). Hover a marker and its time shows at once. While you drag a marker, its time grows and a ruler zooms in around it as you slide up for finer steps, down to a tenth of a second across the ruler and 1 ms steps.',
