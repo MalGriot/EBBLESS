@@ -11516,7 +11516,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #620. Most literal reading, built in part. DONE: sliding a queue row or a library row in the list layout (touch/pen) animates it over by 28% of its width and it stays until cancelled (tap elsewhere, tap the row, Escape, scroll, or a swipe back). Left uncovers red with a trash can; tapping it turns the strip into 'Delete this song/playlist/album/artist/podcast? Yes | No' (No puts the row back, Yes deletes: queueRemoveAt for the queue, the library's existing delete with its Undo toast for library rows). Right uncovers green with a share icon; tapping it opens the share sheet (navigator.share, copy-link fallback) with the existing EBBLESS ?import= link, per song for the queue and per playlist for the library. The old queue swipe-to-remove (fling past 90px, no prompt) was replaced. Helper: attachSwipeReveal; strip is a sibling behind the row only while open, row moves by transform only. ASSUMPTIONS: library list items = rows of the library's List layout (not the grid cards, not the song rows inside an opened playlist); touch/pen only, mouse keeps the 3-dot menu; system playlists (Liked, CuRRentSSsss, SwiiiRrrLL, On/Off Air) don't swipe; playlists with no source link (custom ones) can't swipe right. NOT BUILT: the share landing page (opening an EBBLESS link shows a preview of the album/song/artist/playlist/podcast with a try-it/join-the-beta button), the 'opens EBBLESS automatically if installed' app link, and a custom share window with social targets (the phone's own share sheet is used); these belong with the song-page-share work. Verified in the 375px browser preview with synthetic touch pointer events: left and right swipe snap to 28%, short swipe snaps back, outside tap closes, No restores, Yes removes, share calls navigator.share with the song link, library list row swipe and grid mode disabled. Not tried on a real phone (real touch scrolling vs horizontal swipe, long-press menu interplay). Cache v334.
 
 ### you-should-be-able-to-upload-music-from-yo: you should be able to upload music from your local device or google cloud to your library (Geethub #621)
-- **Status:** in-progress
+- **Status:** merged
 - **Priority:** medium
 - **Description:** Idea Geethub #621. 
 - **Touches:** tbd.
@@ -11631,7 +11631,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #634. Likely duplicate of #581 (lock screen controls); fold together when queued. Folded into #581 (same ask: lock screen and notification player, here with play, rewind, heart). Built there, see bug-mobile-lock-screen-controls-and-notifications.
 
 ### mobile-moves-really-slow-and-slows-down-th: mobile moves really slow and slows down the phone (Geethub #635)
-- **Status:** in-progress
+- **Status:** review
 - **Priority:** medium
 - **Description:** Bug Geethub #635. when you close it it doesnt stop. it's still visible in the top bar. it says its playing in the bg. there needs to be an audit on how to make it move faster, smoother and play well with other apps
 - **Touches:** GPU budget items: help-icon blink, search-bar pulse ring, library thumbnail videos, library card buttons.
@@ -13035,7 +13035,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #871 on 2026-11-16. Review 2026-12-11: music languages already defaulted to English; now the UI language also stays English instead of following the phone (uiLangFromDevice removed). India keeps the one-tap Hindi button. Verified on localhost with a Hindi-IN device: English UI, no language keys written.
 
 ### link-menu-paste: Link menu: let people paste a link (note: conflicts with the no-paste-fields rule, decide) (Geethub #864)
-- **Status:** ready
+- **Status:** merged
 - **Priority:** low
 - **Description:** #864: fix this link menu: you should be able to paste a link
 - **Touches:** index.html
@@ -13084,7 +13084,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #848 on 2026-11-16. Already on main (release 568); verified present 2026-12-17.
 
 ### prev-song-delay: Previous song takes 30s and starts mid-song; current song should fade out sooner (Geethub #846)
-- **Status:** review
+- **Status:** merged
 - **Priority:** medium
 - **Description:** #846: switching to the previous song takes 30 seconds and starts the previous song suddenly 30 seconds in. the current song fades out after a while but not soon enough.
 - **Touches:** index.html
@@ -13526,7 +13526,7 @@ Add entries in this shape:
 - **Notes:** Synced from Geethub #928 on 2026-12-18. Owner detail: also add timestamps conveniently so they can sync at least a little in the lyrics view. Built 2026-12-19 (release 602). Stored on this device only (ebbless:userLyrics, not profile synced, 100 songs x 10000 chars), so no cloud route; privacy.html section 2 lists it. Song page > Lyrics tab has Add lyrics / Edit my lyrics (shown at once, not after the online lookup), a text box, Stamp line (puts the playhead time on the cursor line and moves to the next), Save. Own lyrics win over online ones in fetchLyrics, so the player Lyrics view syncs from the stamps (unstamped rows follow the row above). Fixed a loop in lyricsBtnSync found while testing. Verified in headless Chrome (open song page, add, save, reopen) and by real clicks for stamping; scripts/test-user-lyrics.js. Not done: an Add lyrics shortcut inside the player Lyrics view, and mobile touch typing.
 
 ### shazam-from-links-929: Identify the song in a video or reel from a link (Geethub #929)
-- **Status:** draft
+- **Status:** parked
 - **Priority:** medium
 - **Description:** #929: Shazam-style: find the song playing in a video from a link, and the audio of reels (the use audio button on IG and YT).
 - **Touches:** index.html
@@ -13596,3 +13596,93 @@ Add entries in this shape:
 - **Touches:** index.html
 - **Branch:** claude/stoic-sanderson-59972c
 - **Notes:** Synced from Geethub #932 on 2026-12-19. Related to the desktop player fullscreen toggle. Built 2026-12-19 (v602): Shift+F steps out of fLUX full screen, lyrics full screen, flow, desktop fullscreen and browser fullscreen to the main player, toast 'Main player size'; does nothing if already main. Plain F unchanged. Verified flow close with a real Shift+F; browser fullscreen path not testable in the preview pane.
+
+### dj-marker-drag-to-millisecond-936: DJ markers drag to the millisecond, with a zooming progress bar (Geethub #936)
+- **Status:** merged
+- **Priority:** medium
+- **Description:** #936: Dragging a marker in DJ mode should be granular to the millisecond. The progress bar zooms in and the timestamp number scales as you slide.
+- **Touches:** index.html
+- **Branch:** worktree-agent-a2f9b6792a48c718e
+- **Notes:** Synced from Geethub on 2026-12-22. Owner idea. Builds on DJ markers. Overlaps #938 (marker label), do together.
+
+### eco-mode-currents-and-on-air-937: Eco mode: Currents show the full bloomed art, On Air does not animate (Geethub #937)
+- **Status:** merged
+- **Priority:** medium
+- **Description:** #937: In Eco mode, Currents should show the fully bloomed image, not just black. On Air should not animate.
+- **Touches:** index.html
+- **Branch:** worktree-agent-abd7720a60d48247a
+- **Notes:** Synced from Geethub on 2026-12-22. Synced 2026-12-22. Bug from owner. Needs a look at what Eco turns off in Currents.
+
+### dj-marker-hover-timestamp-938: DJ marker grows on hover to show timestamp and number (Geethub #938)
+- **Status:** merged
+- **Priority:** medium
+- **Description:** #938: Hovering a marker in DJ mode shows the timestamp immediately. The marker grows to show the timestamp (like 0:38) with the marker number below it (like -2-), center aligned.
+- **Touches:** index.html
+- **Branch:** worktree-agent-a2f9b6792a48c718e
+- **Notes:** Synced from Geethub on 2026-12-22. Overlaps #936, do together.
+
+### library-filter-buttons-layout-939: Library filter buttons: better layout (Geethub #939)
+- **Status:** merged
+- **Priority:** medium
+- **Description:** #939: Library filter buttons are left justified right now. Maybe center justify them.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub on 2026-12-22. Synced 2026-12-22. Library UI.
+
+### library-sort-menu-split-940: Library sort menu splits into 2-3 buttons (Geethub #940)
+- **Status:** merged
+- **Priority:** medium
+- **Description:** #940: The sort by menu should split into 2-3 buttons: a sort by icon, a layout button, and (albums only) group by artist.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub on 2026-12-22. Same area as #939, do together.
+
+### recently-played-titles-overlap-941: Recently played titles stretch over each other (Geethub #941)
+- **Status:** merged
+- **Priority:** medium
+- **Description:** #941: Recently played titles stretch out over each other. Perhaps show the full title on hover instead.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub on 2026-12-22. Synced 2026-12-22.
+
+### drag-song-to-dj-button-942: Drag a song from the queue or library onto the DJ button to add it to deck 2 (Geethub #942)
+- **Status:** merged
+- **Priority:** medium
+- **Description:** #942: Drag a song from the queue or library to the DJ button and it goes to deck 2.
+- **Touches:** index.html
+- **Branch:** worktree-agent-a2f9b6792a48c718e
+- **Notes:** Synced from Geethub on 2026-12-22. Release 618 already lets you drag a song onto the deck 1 and deck 2 drop zones while DJ is on. This one is dropping onto the DJ button itself (when DJ is off, it would turn DJ on). Check with owner whether 618 covers it.
+
+### dj-bpm-control-943: DJ decks get BPM control (Geethub #943, #944)
+- **Status:** merged
+- **Priority:** medium
+- **Description:** #943: DJ decks need BPM control. #944: BPM should be granular. It should detect the BPM and display it, and you can lower or raise it in small steps.
+- **Touches:** index.html
+- **Branch:** worktree-agent-a949479c2bd958b66
+- **Notes:** Synced from Geethub on 2026-12-22. Merges #943 and #944. Needs design: detection from streamed audio is limited (YouTube and SoundCloud embeds give no audio data), so likely tap-tempo plus playback rate.
+
+### dj-mobile-controls-945: DJ mode controls made for mobile (Geethub #945)
+- **Status:** merged
+- **Priority:** medium
+- **Description:** #945: DJ mode controls should be specific for mobile, since there is no keyboard.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub on 2026-12-22. Release 614 added a Mark button on each deck for touch. This asks for a fuller phone control set.
+
+### dj-remove-loop-end-still-loops-947: DJ: removing the loop end marker still loops from that point (Geethub #947)
+- **Status:** merged
+- **Priority:** medium
+- **Description:** #947: In DJ mode, when I remove the loop end marker, it still loops from that point.
+- **Touches:** index.html
+- **Branch:** (none yet)
+- **Notes:** Synced from Geethub on 2026-12-22. Synced 2026-12-22. Bug in the loop logic.
+
+## QA 2026-12-24 on ebbless.space (release 627)
+
+Closed on GitHub as verified: #244 #629 #640 #652 #654 #655 #657 #669 #670 #698 #700 #702 #704 #705 #711 #768 #825 #846 #868 #890 #900.
+
+Open, something missing: #497 (no bio for some artists), #653 (single tap no longer toggles the cymatics loop), #656 (dragged CuRRentSSsss tile has no art), #699 (resume toast is text, not the draggable pill), #703 (no Search button in footer, maybe superseded), #708 (clicking the first E does not reverse the trail), #814 (Vimeo link refused), #817 (titles only where stations publish them, no recognition), #836 (film promo still first for "Doomsday"), #873 (8D only on uploaded songs), #888 (no video in mini player), #889 (no Live Performance dropdown), #901 (drawers stay open after 35 s idle), #226 (build work open), #893 (personal-profile posting not built).
+
+Needs the owner's devices or judgment: #515 #565 #553 #571 #578 #581 #584 #605 #622 #635 #701 #706 #707 #710 #717 #805 #855 #878.
+
+Seen in passing: fLUX goes dark while a song stalls (check against #855, #879, #902). Key 1 in fLUX changes the hidden art style instead of leaving fLUX.
