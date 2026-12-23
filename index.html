@@ -3348,6 +3348,7 @@ body:has(#artworkWrap.is-playing) #libpl-panel.is-open .np-bars i{animation-play
   /* #885: the queue comes in from the right like the other windows (same size, still above the bottom nav), not up from the bottom */
   #queue-panel{transform:translateX(100%)}
   #queue-panel.is-open{transform:translateX(0)}
+  #queue-panel:not(.is-open) .discover-toggle svg,#queue-panel:not(.is-open) .ms-ring{animation-play-state:paused!important}   /* closed = off screen: nothing in it animates (GPU budget, #635) */
   #queue-scrim,#libpl-scrim{bottom:calc(var(--nav-h) + var(--safe-b))}
   .queue-drag-handle{display:block;width:36px;height:4px;border-radius:3px;background:var(--border-2);margin:10px auto 0;position:relative}
   /* the visible bar is 4px tall - give the finger a real target to grab */
@@ -39379,9 +39380,8 @@ applyArtStyle();
    One rAF loop owns the disc's rotation angle instead of a CSS keyframe
    animation, so recordSetPlaying() (called from setPlayingUI) can ease the
    platter up to speed on play and coast it down to a full stop on pause,
-   rather than snapping animation-play-state. Runs whenever audio is
-   playing, independent of which art style is currently shown, mirroring
-   how the cassette reels below keep turning off-screen too.
+   rather than snapping animation-play-state. Runs only while the record is
+   on screen (recOnScreen), like the cassette reels below (#635).
    ========================================================================= */
 const recordDisc = recordLabelImg.parentElement;
 const REC_DEG_PER_S = 80; /* #738: calmer spin, 4.5s per rotation (was 120) */
@@ -39418,7 +39418,8 @@ function recordTick(ts){
     // let the required 0deg pass go by untapped and the run is over
     else if (recAngle - recGame.line > (recGame.rev + (recGame.grace ? 2 : 1)) * 360 + REC_GAME_HIT_DEG) recordGameEnd();
   }
-  if (recSpeedMul <= 0 && recTargetMul === 0){ recRafId = null; recLastTs = 0; return; }
+  // at rest, or steady but not on screen (#635: this loop alone kept the whole page drawing 60 frames a second in every other view)
+  if ((recSpeedMul <= 0 && recTargetMul === 0) || (!recOnScreen && recSpeedMul === recTargetMul && !recGame.on)){ recRafId = null; recLastTs = 0; return; }
   recRafId = requestAnimationFrame(recordTick);
 }
 function recordSetPlaying(isPlaying){
@@ -39428,6 +39429,11 @@ function recordSetPlaying(isPlaying){
   if (!recRafId){ recLastTs = 0; recRafId = requestAnimationFrame(recordTick); }
 }
 recordApplyRotation();
+let recOnScreen = true;
+if ('IntersectionObserver' in window) new IntersectionObserver(es => {
+  recOnScreen = es[es.length - 1].isIntersecting;
+  if (recOnScreen && recTargetMul > 0 && !recRafId){ recLastTs = 0; recRafId = requestAnimationFrame(recordTick); }
+}).observe(recordDisc.parentElement);
 
 /* RECORD TAP GAME (issue #116): lives only in the fullscreen flow view
    with the record showing. A double-tap on the spinning record arms a run
@@ -39780,8 +39786,15 @@ function cassetteTick(ts){
   csTapeOffset -= dtS * CS_TAPE_SPEED * (csSpeedL + csSpeedR) / 2;
   cassetteApplyRotation(0);
   if (csTargetMul === 0 && csSpeedL <= 0 && csSpeedR <= 0) csSettleT = 0;
+  // turning steadily but not on screen: stop, csOnScreen starts it again (#635)
+  if (!csOnScreen && csTargetMul > 0 && csSpeedL === csTargetMul && csSpeedR === csTargetMul){ csRafId = null; csLastTs = 0; return; }
   csRafId = requestAnimationFrame(cassetteTick);
 }
+let csOnScreen = true;
+if ('IntersectionObserver' in window) new IntersectionObserver(es => {
+  csOnScreen = es[es.length - 1].isIntersecting;
+  if (csOnScreen && csTargetMul > 0) cassetteStart();
+}).observe(cassetteEl);
 
 function cassetteStart(){
   if (csRafId) return;
