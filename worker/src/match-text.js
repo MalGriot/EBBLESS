@@ -422,3 +422,18 @@ export function songMatchScore({ sourceTitle, artist, duration }, { title, chann
 // #836: film/game trailers are never a song's match (an "Avengers: Doomsday" trailer got queued as a track). Used as an
 // exclude group in index.js, waived when the source song's own title says "trailer".
 export const TRAILER_EXCLUDE_HINTS = ['official trailer', 'teaser trailer', 'movie trailer', 'final trailer', 'launch trailer', 'gameplay trailer', '(trailer', '[trailer', '- trailer', 'official teaser', 'trailer #', 'trailer 1', 'trailer 2'];
+
+// #836: a film promo that never says "trailer" ("Avengers: Doomsday | In Theaters December 18"). It needs the cinema
+// release wording, and it stands down on any sign of a real song: the source title talks about theaters itself, the title
+// has a music word or a "from <film>" credit, it reads "Artist - Song", the artist's own channel posted it, or the
+// artist is unknown.
+const FILM_RELEASE_RE = /\bin\s+(?:select\s+|movie\s+)?(?:theat(?:er|re)s|cinemas)\s+(?:only\s+|nationwide\s+|on\s+)?(?:now|soon|everywhere|this|next|\d|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b)/i;
+const SONG_WORD_RE = /\b(?:from|songs?|soundtrack|ost|score|theme|audio|lyrics?|music|mv|feat|ft|featuring|remix|single|album|visuali[sz]er|perform\w*|sings?|version|live|cover)\b/i;
+export function isFilmPromo({ title, channel }, sourceTitle, keys) {
+  const t = String(title || '');
+  if (!keys.length || !FILM_RELEASE_RE.test(t) || SONG_WORD_RE.test(t)) return false;
+  if (/theat(?:er|re)|cinema/i.test(String(sourceTitle || ''))) return false;
+  if (/-\s*topic$/i.test(String(channel || '')) || channelNamesArtist(channel, keys)) return false;
+  const lead = t.split(/\s+[-\u2013\u2014]\s+/);
+  return !(lead.length > 1 && keys.includes(matchKey(lead[0])));
+}
