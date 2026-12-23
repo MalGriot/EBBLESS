@@ -780,10 +780,10 @@ body.onb-active .paste-guide{display:none}
   border:1px solid var(--border-2);border-radius:5px;font-size:11px;font-weight:600;line-height:1;letter-spacing:.04em}
 .import-row .paste-hint-try[hidden]{display:none}
 .import-row .paste-hint-try:hover{color:var(--text);border-color:var(--faint)}
-.import-field.hint-live input::placeholder{color:transparent}
+.import-field.hint-live input::placeholder{color:var(--ph-live,transparent)}
 .import-field.hint-live input:not(:placeholder-shown) ~ .paste-hint,
 .import-field:has(.mic-btn.is-listening) .paste-hint{display:none}
-.import-field:has(.mic-btn.is-listening) input::placeholder{color:var(--faint-2)}
+.import-field:has(.mic-btn.is-listening){--ph-live:var(--faint-2)}   /* a variable, not :has(...) input::placeholder: that restyled the whole page on every DOM change (#635) */
 @media (prefers-reduced-motion:reduce){.paste-hint{transition:none}}
 
 .section-label{font-size:11px;font-weight:600;letter-spacing:.6px;color:var(--faint-2);text-transform:uppercase;margin:28px 0 12px}
@@ -1351,7 +1351,7 @@ html.reduce-motion .lib-grid:not(.is-list) .lib-card .info .name{display:block;w
 .fm-skel .fm-artist-name{height:10px;width:70%;margin:10px auto 0;border-radius:5px;background:var(--panel-2)}
 .fm-retry{display:block;margin:14px auto 0;padding:10px 22px;border-radius:999px;border:1px solid var(--border-2);background:var(--panel-2);color:var(--text);font:inherit;font-weight:600;font-size:14px}
 @media (min-width:860px){.fm-scroll{max-width:760px;width:100%;margin:0 auto}.fm-artist-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-/* Browse pages (genre, region, vibe): their own full-screen page under Find music's results. Same gradient cards as the Search page (#722).
+/* Browse pages (genre, region, vibe): their own page (full screen on phones, the middle pane on desktop) under Find music's results. Same gradient cards as the Search page (#722).
    Static fills only: nothing here animates, and the page is display:none when closed (GPU budget). */
 #browsePage{position:fixed;inset:0;z-index:54;background:var(--bg);display:flex;flex-direction:column}
 #browsePage[hidden]{display:none}
@@ -1826,8 +1826,9 @@ body:has(#musicMap:not([hidden])):has(#mini-bar:not([hidden])) .mm-foot{padding-
 .import-stage:empty{display:none}
 /* result pickers (search, vibe): fit the window, the list scrolls, Cancel stays in reach, the X sits inside the window */
 .import-stage{position:relative}
-.import-stage:has(.search-results){max-height:100%;overflow:hidden}
-.import-stage:has(.search-results)>:not(.search-results){flex:none}
+/* --stage-flex, not :has(...)>:not(...): a :has() rule with no class, id or tag at its end makes every DOM change restyle the whole page (#635) */
+.import-stage:has(.search-results){max-height:100%;overflow:hidden;--stage-flex:none}
+:where(.import-stage>:not(.search-results)){flex:var(--stage-flex,0 1 auto)}
 .import-stage:has(.search-results) .search-results{flex:1 1 auto;min-height:0;max-height:none}
 .import-stage:has(.search-results) .step{padding:0 30px}
 #import-overlay:has(.pick-x) .close{display:none}
@@ -2059,7 +2060,7 @@ body:has(#import-overlay.is-open) #fsBtn{display:none}
 #cinemaBtn{display:none}
 /* #776: with the video showing, the Video tab becomes the Cinema button (#cinemaBtn stays for the T key only) */
 .yt-cin-ico,.yt-cin-label{display:none}
-.player-stage:has(> #artworkWrap.yt-video) #ytPanelBtn.is-active :is(svg:not(.yt-cin-ico),.v-tab-label:not(.yt-cin-label)){display:none}
+.player-stage:has(> #artworkWrap.yt-video) #ytPanelBtn.is-active :is(.yt-tab-ico,.v-tab-label:not(.yt-cin-label)){display:none}
 .player-stage:has(> #artworkWrap.yt-video) #ytPanelBtn.is-active .yt-cin-ico{display:block}
 .player-stage:has(> #artworkWrap.yt-video) #ytPanelBtn.is-active .yt-cin-label{display:inline}
 #ytPanelBtn[data-ov="none"]:not(:disabled):not(.is-active),#ytPanelBtn[data-ov="pending"]:not(:disabled):not(.is-active){opacity:.45}
@@ -2213,6 +2214,9 @@ body:not(.desktop-fs):not([data-disc="cd"]) .player-stage:has(> .artwork-wrap[da
 /* 3-pane desktop: the big vinyl is not clipped by the middle pane; it sits over the library and queue panels' translucent backgrounds, while everything inside
    those panels (and the top bar) stays in front of it and clickable. The panels stop being their own stacking layer for this (isolation, size containment),
    their content is lifted above the disc, and the disc ignores the pointer except over its center label. */
+/* #635: the media query is the same one that sets split-desktop. It keeps these rules off phones, where a :has() rule that ends in "> *" or "> :not()"
+   made every DOM change on the page (even the clock text) restyle the whole document. */
+@media (min-width:1150px){
 body.split-desktop:not(.desktop-fs):not(.view-settings-active):not(.view-home-active):not([data-disc="cd"]):has(#artworkWrap[data-mode="art"][data-art-style="record"]) #view-player{overflow:visible}
 body.split-desktop:not(.desktop-fs):not(.view-settings-active):not(.view-home-active):not([data-disc="cd"]):has(#artworkWrap[data-mode="art"][data-art-style="record"]) #artworkWrap > #artRecord{z-index:1;pointer-events:none}
 body.split-desktop:not(.desktop-fs):not(.view-settings-active):not(.view-home-active):not([data-disc="cd"]):has(#artworkWrap[data-mode="art"][data-art-style="record"]) #artworkWrap > #artRecord .record-label{pointer-events:auto}
@@ -2225,6 +2229,7 @@ body.split-desktop:not(.desktop-fs):not(.view-settings-active):not(.view-home-ac
 body.split-desktop:not(.desktop-fs):not(.view-settings-active):not(.view-home-active):not([data-disc="cd"]):has(#artworkWrap[data-mode="art"][data-art-style="record"]) #topbar > :not(#installBanner):not(#importForm):not(#supportPop):not(#testerBanner){position:relative;z-index:2}
 body.split-desktop:not(.desktop-fs):not(.view-settings-active):not(.view-home-active):not([data-disc="cd"]):has(#artworkWrap[data-mode="art"][data-art-style="record"]) #topbar #importForm{z-index:2}
 body.split-desktop:not(.desktop-fs):not(.view-settings-active):not(.view-home-active):not([data-disc="cd"]):has(#artworkWrap[data-mode="art"][data-art-style="record"]) #installBanner > *{position:relative;z-index:2}
+}
 /* #719 CD, to Red Book proportions (120 mm disc = 100%): 15 mm hole = 12.5%, clear hub out to 33 mm = 27.5%, printed/data area
    up to 117 mm = 97.5%, clear 1.5 mm rim after that. Hole, hub and rim are clear glass; the art only covers the band between.
    Same element and spin/needle JS as the record; translucent fills only (no blur, GPU budget). */
@@ -2774,7 +2779,7 @@ body.dj-on:not(.dj2-on) .dj2-add{display:flex}
 #dj2Host{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 .dj-tick{position:absolute;top:-3px;width:2px;height:4px;margin:0 0 0 -1px;background:var(--faint);opacity:.45;border-radius:1px;pointer-events:none}
 .dj-loop-region{position:absolute;top:50%;height:5px;margin-top:-2px;background:var(--player-accent);opacity:.35;border-radius:2px;pointer-events:none}
-.controls-row .ctl-btn.main{width:60px;height:60px}
+.controls-row .ctl-btn.main{width:60px;height:60px;flex-shrink:0}
 .controls-row .ctl-btn.main svg{width:24px;height:24px}
 .ctl-btn{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text);
   transition:background var(--dur-ui) var(--ease-out),color var(--dur-ui) var(--ease-out),transform var(--dur-ui) var(--ease-out)}
@@ -3175,6 +3180,12 @@ body:has(#artworkWrap.is-playing) #libpl-panel.is-open .np-bars i{animation-play
 .q-played .title{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .q-played .artist{font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .q-row.is-dragging{opacity:.85;box-shadow:0 6px 18px rgba(0,0,0,.4);z-index:2}
+/* #635: on phones, rows out of view are not styled or laid out (a 300-song queue is about 6,000 elements, restyled on every skip and color change even while the
+   queue is closed). The size is the row's real content height, so the scrollbar and the slide to Now land in the same place. */
+@media (max-width:859.98px){
+  .q-row,.q-played{content-visibility:auto;contain-intrinsic-block-size:auto 38px}
+  html.adv-no-thumbs :is(.q-row,.q-played){contain-intrinsic-block-size:auto 34px}
+}
 .q-row .handle{flex:none;width:18px;height:28px;display:flex;align-items:center;justify-content:center;color:var(--faint-2);cursor:grab;touch-action:none}
 .q-row .handle svg{width:12px;height:16px}
 .q-row img{width:38px;height:38px;border-radius:5px;object-fit:cover;background:var(--panel-3);flex:none;cursor:pointer}
@@ -3343,6 +3354,7 @@ body:has(#artworkWrap.is-playing) #libpl-panel.is-open .np-bars i{animation-play
   /* #885: the queue comes in from the right like the other windows (same size, still above the bottom nav), not up from the bottom */
   #queue-panel{transform:translateX(100%)}
   #queue-panel.is-open{transform:translateX(0)}
+  #queue-panel:not(.is-open) .discover-toggle svg,#queue-panel:not(.is-open) .ms-ring{animation-play-state:paused!important}   /* closed = off screen: nothing in it animates (GPU budget, #635) */
   #queue-scrim,#libpl-scrim{bottom:calc(var(--nav-h) + var(--safe-b))}
   .queue-drag-handle{display:block;width:36px;height:4px;border-radius:3px;background:var(--border-2);margin:10px auto 0;position:relative}
   /* the visible bar is 4px tall - give the finger a real target to grab */
@@ -4105,6 +4117,8 @@ body.split-desktop .install-banner{padding-left:24px;padding-right:12px}
   body.split-desktop.lib-wide:not(.desktop-fs) .lib-filter-btn{flex:0 1 auto;padding:0 16px}
   body.split-desktop.lib-wide:not(.desktop-fs) .lib-grid.is-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px}
   body.split-desktop.lib-wide:not(.desktop-fs) .track-meta .title{font-size:20px}
+  body.split-desktop.lib-wide:not(.desktop-fs) .transport-full .controls-row{gap:0;padding:5px 4px}   /* the 292px column: Play stays round, the rest share what is left */
+  body.split-desktop.lib-wide:not(.desktop-fs) .transport-full .controls-row .ctl-btn.main{width:52px;height:52px}
   /* #872: with the library expanded the player pane (Home included) is as narrow as the queue: one-line type chips, smaller tiles, three across */
   body.split-desktop.lib-wide:not(.desktop-fs) #view-home .view-scroll{--vs-pad:16px;padding-left:16px;padding-right:16px}
   body.split-desktop.lib-wide:not(.desktop-fs) #view-home .st-types{flex-wrap:nowrap;gap:6px}
@@ -4230,9 +4244,45 @@ body.split-desktop .install-banner{padding-left:24px;padding-right:12px}
      bottom padding (38px art + 8px*2 padding + 1px border) only while it's
      actually shown, so the 1fr pane row shrinks to sit above it instead of
      being overlapped - and normal (non-Settings) desktop view is untouched. */
-  body.split-desktop:not(.view-settings-active):not(.view-home-active):not(:has(#import-overlay.is-open)):not(:has(#browsePage:not([hidden]))):not(:has(#addSongsPage:not([hidden]))):not(:has(#rsPage:not([hidden]))):not(:has(#findMusic:not([hidden]))) #mini-bar{display:none!important}
+  body.split-desktop:not(.view-settings-active):not(.view-home-active):not(:has(#import-overlay.is-open)):not(:has(#app>.hub-page:not([hidden]))) #mini-bar{display:none!important}
   body.split-desktop:is(.view-settings-active,.view-home-active,:has(#import-overlay.is-open)):has(#mini-bar:not([hidden])) #app{padding-bottom:55px}
-  body.split-desktop:is(:has(#import-overlay.is-open),:has(#browsePage:not([hidden])),:has(#addSongsPage:not([hidden])),:has(#rsPage:not([hidden])),:has(#findMusic:not([hidden]))) #mini-bar:not([hidden]){display:flex}   /* #665: the search window keeps the footer player, like Settings */
+  body.split-desktop:is(:has(#import-overlay.is-open),:has(#app>.hub-page:not([hidden]))) #mini-bar:not([hidden]){display:flex}   /* #665: the search window keeps the footer player, like Settings */
+  /* #825: Add songs, the browse pages, Radio, a station, Import, Music map and the artists window open in the middle pane, like Settings and
+     the search window: the top bar, library and queue stay in place and in use. Fullscreen (and Settings opened from it) has no panes, so
+     there they keep covering the screen, as they do below 1150px. A page opened from another one sits above it (z-index 1 to 4, under the
+     search window's 5). What they cover is hidden and paused, not just painted over (GPU budget). */
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) #app>.hub-page{
+    position:relative;inset:auto!important;grid-column:2;grid-row:2;min-width:0;min-height:0;z-index:4;overflow:hidden;border-radius:var(--r-lg);container:hub/inline-size}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) #app>#addSongsPage{z-index:1}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) #app>#browsePage{z-index:2}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) #app>#rsPage{z-index:3}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) .hub-page :is(.vc-heart,.vc-back,.vc-sheet){position:absolute}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) .hub-page .hub-nav{flex-wrap:wrap;gap:6px}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) .hub-page .hub-chip{padding:6px 11px;min-height:34px;font-size:13px}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) #findMusic .fm-artist-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+  /* the music map's zoom buttons sit under the chips' second row otherwise; its foot needs no room for the footer player, the pane already stops above it */
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) #musicMap .mm-zoomctl{top:auto;bottom:52px}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) #musicMap .mm-foot{padding-bottom:12px!important}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) .hub-page .gm-wrap{height:clamp(340px,calc(100dvh - var(--topbar-h) - 380px),860px)}   /* fits the pane, so a picked genre's panel is on screen */
+  /* a pane too narrow for a side panel uses the phone arrangement of the vibe chart (heart and sheet) and the genre map (panel at the bottom) */
+  @container hub (max-width:679.98px){
+    body.split-desktop .hub-page .vc-layout{display:block}
+    body.split-desktop .hub-page .vc-panel{display:none}
+    body.split-desktop .hub-page .vc-heart:not([hidden]){display:flex!important}
+    body.split-desktop .hub-page .vc-back{display:block!important}
+    body.split-desktop .hub-page .vc-sheet{display:flex!important}
+    body.split-desktop .hub-page .gm-panel{left:8px;top:auto;right:8px;bottom:8px;width:auto;max-height:58%}
+    body.split-desktop .hub-page .gm-panel:not(.is-open){transform:translateY(24px)}
+    body.split-desktop .hub-page .gm-pbody{max-height:min(30vh,200px)}
+    body.split-desktop .hub-page .gm-panel.is-min .gm-pbody{display:none}
+    body.split-desktop .hub-page .gm-ptog{display:flex}
+    body.split-desktop .hub-page .gm-zoomctl{left:auto;right:10px;top:34px;bottom:auto}
+    body.split-desktop .hub-page .gm-wrap.is-web .gm-zoomctl{top:10px}
+  }
+  body.split-desktop:not(.desktop-fs):not(.settings-solo):has(#app>.hub-page:not([hidden])) :is(#view-player,#view-home,#view-settings){visibility:hidden}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo):has(#app>.hub-page:not([hidden])) :is(#view-player,#view-home,#view-settings) *{animation-play-state:paused!important}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo):has(#app>.hub-page:not([hidden])) #topbar{z-index:42!important}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo):has(#app>.hub-page:not([hidden])):has(#mini-bar:not([hidden])) #app{padding-bottom:55px}
   /* :not(.desktop-fs) on .view-scroll only: without it, this override
      survives into the desktop-fs full-width #view-player and cancels the
      margin:0 auto centering .view-scroll gets from its base rule (line
@@ -5699,7 +5749,7 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
             <span class="v-tab-label">Lyrics</span>
           </button>
           <button class="v-tab" id="ytPanelBtn" title="Watch the video" aria-label="Watch the video for this song in the player" aria-pressed="false" disabled aria-disabled="true">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M3 7.5A2.5 2.5 0 015.5 5h13A2.5 2.5 0 0121 7.5v9a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 16.5zm7.2 1.3v6.4l5.3-3.2z"/></svg>
+            <svg class="yt-tab-ico" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M3 7.5A2.5 2.5 0 015.5 5h13A2.5 2.5 0 0121 7.5v9a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 16.5zm7.2 1.3v6.4l5.3-3.2z"/></svg>
             <svg class="yt-cin-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.5 8.5 0 019.4 3.5a8.5 8.5 0 1011.1 11.1z"/></svg>
             <span class="v-tab-label">Video</span><span class="v-tab-label yt-cin-label">Cinema</span>
           </button>
@@ -11356,7 +11406,7 @@ function fmBuild(){
   fmEl.innerHTML =
     '<div class="fm-head"><button type="button" class="fm-back" id="fmBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><div class="fm-title" id="fmTitle">Find music</div></div>' +
     '<div class="fm-scroll" id="fmScroll"></div>';
-  document.body.appendChild(fmEl);
+  hubPageAdd(fmEl);
   $('fmBack').addEventListener('click', () => { if (fmPicker && !fmPicker.busy){ fmPicker = null; if (fmFromBring){ closeFindMusic(); openBring(); } else fmRender(); } else if (fmArtists || !fmPicker) closeFindMusic(); });
   fmEl.addEventListener('click', (e) => {
     const t = e.target.closest('[data-fm]');
@@ -11593,7 +11643,7 @@ function closeFindMusic(){
   if (bpEl && !bpEl.hidden && bpLastEl && bpLastEl.isConnected) try { bpLastEl.focus({ preventScroll: true }); } catch(e){}
 }
 /* =========================================================================
-   BROWSE PAGES: Browse by genre / region / vibe, each its own full-screen page
+   BROWSE PAGES: Browse by genre / region / vibe, each its own page (middle pane on desktop, full screen below 1150px)
    One page element (#browsePage) is built once and reused, so scroll and the
    typed filter are still there when the results window above it closes.
    A card does what it did in the old Find music tabs: genre cards open their
@@ -11636,7 +11686,7 @@ function bpBuild(){
   bpEl.innerHTML =
     '<div class="bp-head"><button type="button" class="fm-back" id="bpBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><h1 class="bp-title" id="bpTitle" tabindex="-1"></h1></div>' + hubNav('') +
     '<div class="bp-scroll" id="bpScroll"><div class="bp-inner"><p class="bp-lead" id="bpLead"></p><div id="bpTop"></div><div id="bpList"></div></div></div>';
-  document.body.appendChild(bpEl);
+  hubPageAdd(bpEl);
   $('bpBack').addEventListener('click', closeBrowsePage);
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || bpEl.hidden || (fmEl && !fmEl.hidden) || rsOpenNow() || musicMapOpen() || importOverlay.classList.contains('is-open')) return;
@@ -11790,6 +11840,7 @@ function bpRender(){
 }
 function openBrowsePage(kind, genre){
   if (!BP_KINDS[kind]) kind = 'genre';
+  hubClearAbove(2);
   if (!bpEl) bpBuild();
   if (!bpEl.hidden && bpKind) bpScroll[bpKind] = $('bpScroll').scrollTop;
   else bpOpener = document.activeElement;
@@ -12390,7 +12441,7 @@ function gmInit(){
     view: { s: 1, tx: 0, ty: 0 }, sMin: 0.1, shown: new Set(), raf: 0, glide: 0, sel: -1, touched: false, ro: null, kbd: false, floor: -1, mk: 0, decs: [], mode: 'years', smax: GM_SMAX };
   gmBuildSvg(g);
   // web view starts as the ring of family names; remember it, then start in the timeline layout the data came with
-  const tall = (window.innerWidth || 1024) < 640;   // a portrait ring on phones, a wide one elsewhere
+  const tall = hubWidth() < 640;   // a portrait ring on phones, a wide one elsewhere
   gmRing(nodes, tall ? 480 : 1000, tall ? 900 : 560); nodes.forEach(n => { n.wx = n.x; n.wy = n.y; n.wplaced = !!n.root; n.x = n.tx; n.y = n.ty; n.placed = true; });
   gmLayoutSvg(g);
   g.stage.addEventListener('click', (e) => { const b = e.target.closest('[data-gm]'); if (b) gmSelect(+b.dataset.gm, { kbd: e.detail === 0 }); });
@@ -13545,7 +13596,7 @@ function rsBuild(){
   rsEl.setAttribute('role', 'dialog'); rsEl.setAttribute('aria-modal', 'true'); rsEl.setAttribute('aria-label', 'Radio station');
   rsEl.innerHTML = '<button type="button" class="rs-back" id="rsBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button>' +
     '<div class="rs-scroll" id="rsScroll"><div class="rs-inner" id="rsBody"></div></div>';
-  document.body.appendChild(rsEl);
+  hubPageAdd(rsEl);
   $('rsBack').addEventListener('click', () => rsClose());
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && rsOpenNow() && !(fmEl && !fmEl.hidden)){ e.preventDefault(); e.stopImmediatePropagation(); rsClose(); } }, true);
 }
@@ -13649,6 +13700,7 @@ function rsRender(st){
 }
 function rsOpen(st, from, keepFrom){
   if (!st) return;
+  hubClearAbove(3);
   if (!rsEl) rsBuild();
   if (!keepFrom || !rsOpenNow()) rsFrom = from || document.activeElement;
   rmSel = st;
@@ -13670,7 +13722,7 @@ function rmSheetSync(){
   const mine = !!liveSt && liveSt.id === rmSel.id, mode = mine ? liveMode : 'idle', on = mode === 'playing' || mode === 'loading';
   b.innerHTML = on ? rsStopIcon() : rsPlayIcon();
   b.setAttribute('aria-label', (on ? 'Stop ' : 'Tune in to ') + rmSel.name + (on ? ' live' : ' live'));
-  n.textContent = mode === 'playing' ? 'Live now.' : mode === 'loading' ? 'Connecting to the station\u2026' : mode === 'error' ? 'Could not reach this station. Tap to tune in again, or open songs from here.' : 'Tap to tune in live.';
+  n.textContent = mode === 'playing' ? (liveNow ? 'Live now: ' + liveNow : 'Live now.') : mode === 'loading' ? 'Connecting to the station\u2026' : mode === 'error' ? 'Could not reach this station. Tap to tune in again, or open songs from here.' : 'Tap to tune in live.';
 }
 function rmTeardownMap(){
   clearTimeout(rmMoveT); clearTimeout(rmPushT);
@@ -13838,7 +13890,7 @@ function rmInit(gen){
 var liveAudio = null, liveSt = null, liveMode = 'idle', liveTry = 0, liveUiSync = false, liveRetryT = 0;   // liveMode: idle | loading | playing | paused | error
 function liveActive(){ return !!liveSt; }
 function liveIsPlaying(){ return !!liveSt && (liveMode === 'playing' || liveMode === 'loading'); }
-var liveArtId = '', liveArtHttps = '';
+var liveArtId = '', liveArtHttps = '', liveTinted = false;   // liveTinted: the art and UI color on screen are the station's
 // the station's logo (or a drawn tile) takes the cover's place in the player, the footer player and on the lock screen
 function liveArt(){
   const st = liveSt; if (!st) return;
@@ -13849,6 +13901,8 @@ function liveArt(){
     liveArtHttps = /^https:/.test(u) ? u : new URL('brand/assets/mark-white.png', location.href).href;
     const t = { art: u };
     try { swapPlayerArt(t); swapFlowArt(t); attachArtworkFallback(miniArt, t, 'icon'); } catch(e){}
+    // #823: the UI color follows the station's logo; a drawn tile is not art, so then it follows the time of day
+    try { const own = u === st.favicon ? t : {}; setAmbient(own); updatePlayerAccentColor(own); liveTinted = true; } catch(e){}
     liveMeta();
   });
 }
@@ -13860,22 +13914,56 @@ document.addEventListener('click', (e) => {
   e.preventDefault(); e.stopImmediatePropagation();
   rsOpen(liveSt, t || pa);
 }, true);
+/* LIVE-NOW:BEGIN (#817) the song or show a station says it is playing, tested by scripts/test-radio-now.js.
+   It is the title the station puts in its own stream; a browser can't read that, so the worker's /radionow does (no song recognition).
+   Asked for only while the station sounds and the app is on screen: every 45 s, less often while the station leaves it blank, never again
+   for a station that sends no titles. Until there is one, everything keeps saying Live radio / Live now. */
+var liveNow = '', liveNowId = '', liveNowT = 0, liveNowSeq = 0, liveNowOff = '';   // liveNowOff: the station known to send no titles
+const LIVE_NOW_MS = 45000, LIVE_NOW_QUIET_MS = 120000;
+function liveNowSet(t){
+  if (t === liveNow) return;
+  liveNow = t;
+  liveMeta(); try { rmSheetSync(); } catch(e){}
+}
+// starts, keeps or stops the asking, whatever just changed (called on every live state change)
+function liveNowSync(){
+  const id = liveSt ? liveSt.id : '';
+  const asking = !!id && liveNowId === id;
+  const on = !!id && !document.hidden && liveNowOff !== id && (liveMode === 'playing' || (asking && liveMode === 'loading'));   // a short rebuffer is not a reason to ask again
+  if (on && asking) return;
+  clearTimeout(liveNowT); liveNowSeq++; liveNowId = '';
+  liveNow = '';   // an old title is worse than none
+  if (on){ liveNowId = id; liveNowAsk(id, liveNowSeq); }
+}
+async function liveNowAsk(id, seq){
+  let d = null;
+  try { const r = await fetch(BACKEND + '/radionow?id=' + encodeURIComponent(id), { credentials: 'omit' }); if (r.ok) d = await r.json(); } catch(e){}
+  if (seq !== liveNowSeq) return;
+  const t = d && typeof d.now === 'string' ? d.now.slice(0, 160) : '';
+  if (d && d.meta === false){ liveNowOff = id; liveNowId = ''; liveNowSet(''); return; }
+  liveNowT = setTimeout(() => liveNowAsk(id, seq), t ? LIVE_NOW_MS : LIVE_NOW_QUIET_MS);
+  liveNowSet(t);
+}
+/* LIVE-NOW:END */
+// off screen nobody asks, so the lock screen goes back to Live radio instead of holding an old title
+document.addEventListener('visibilitychange', () => { if (liveSt){ liveNowSync(); liveMeta(); try { rmSheetSync(); } catch(e){} } });
 function liveMeta(){
   const st = liveSt; if (!st) return;
   liveArt();
   const place = [st.state, st.country].filter(Boolean).join(', ');
-  const artist = 'Live radio' + (place ? ' · ' + place : '');
+  const artist = liveNow ? liveNow + ' · Live radio' : 'Live radio' + (place ? ' · ' + place : '');
   $('trackMeta').classList.remove('is-empty');
   setMarqueeText(trackTitle, st.name); setMarqueeText(trackArtist, artist);
   setMarqueeText(flowTitle, st.name); setMarqueeText(flowArtist, artist);
   setMarqueeText(miniTitle, st.name); setMarqueeText(miniArtist, artist);
   if ('mediaSession' in navigator){
-    try { navigator.mediaSession.metadata = new MediaMetadata({ title: st.name, artist: 'Live radio', album: place || 'EBBLESS', artwork: liveArtHttps ? [{ src: liveArtHttps, sizes: '300x300' }] : [] }); } catch(e){}
+    try { navigator.mediaSession.metadata = new MediaMetadata({ title: st.name, artist: (!document.hidden && liveNow) || 'Live radio', album: place || 'EBBLESS', artwork: liveArtHttps ? [{ src: liveArtHttps, sizes: '300x300' }] : [] }); } catch(e){}
     try { if (navigator.mediaSession.setPositionState) navigator.mediaSession.setPositionState(); } catch(e){}
   }
 }
 function liveSync(){
   document.body.classList.toggle('is-live-radio', !!liveSt);
+  liveNowSync();
   try { updateMiniBarVisibility(); } catch(e){}
   if (liveSt){ liveMeta(); liveUiSync = true; try { setPlayingUI(liveIsPlaying()); } finally { liveUiSync = false; } }
   if ('mediaSession' in navigator){ try { navigator.mediaSession.playbackState = liveSt ? (liveIsPlaying() ? 'playing' : 'paused') : 'none'; } catch(e){} }
@@ -13942,12 +14030,13 @@ function liveStart(st){
   if (!st || !rmHttps(st.url)){ showToast('This station has no safe stream to play.'); return; }
   if (liveSt && liveSt.id === st.id && liveMode === 'paused'){ liveToggle(); return; }
   const prev = liveSt && liveSt.id !== st.id && liveAudio && !liveAudio.paused ? liveAudio : null;
-  if (prev){ liveStaticBurst(); liveRamp(prev, prev.volume, 0, 300, () => liveStartNow(st, true)); liveSt = st; liveArtId = ''; liveMeta(); return; }
+  if (prev){ liveStaticBurst(); liveRamp(prev, prev.volume, 0, 300, () => liveStartNow(st, true)); liveSt = st; liveArtId = ''; liveNowSync(); liveMeta(); return; }
   liveStartNow(st, false);
 }
 function liveStartNow(st, fromStation){
   if (!fromStation){ liveStaticBurst(); try { pausePlayback(); } catch(e){} }
   liveSt = st; liveTry = 0; liveArtId = '';
+  try { stallReset(); } catch(e){}   // #849: a skip countdown already running for the song must not end the station
   rsDetail(st).then(() => { if (liveSt === st) liveArt(); });
   rmGet('/json/url/' + encodeURIComponent(st.id)).catch(() => {});   // the directory asks apps to count a listen
   showToast('Live radio can include ads and talk.', null, 'live-note');
@@ -13962,11 +14051,14 @@ function liveStop(quiet){
   if (!liveSt) return;
   liveRelease();
   liveSt = null; liveMode = 'idle'; liveTry = 0; liveArtId = ''; liveArtHttps = '';
+  liveNowSync();
   document.body.classList.remove('is-live-radio');
   try { updateMiniBarVisibility(); } catch(e){}
   const t = currentTrack();
-  if (t) updateTrackMetaUI(t);
+  const tinted = liveTinted; liveTinted = false;
+  if (t){ updateTrackMetaUI(t); if (tinted) repaintNowPlayingArt(t); }   // #823: the song's art and color come back (a song that just started has painted its own)
   else {
+    if (tinted){ setAmbient({}); updatePlayerAccentColor({}); }
     $('trackMeta').classList.add('is-empty');
     setMarqueeText(trackTitle, uiT('Nothing playing yet')); setMarqueeText(trackArtist, '');
     setMarqueeText(flowTitle, ''); setMarqueeText(flowArtist, ''); setMarqueeText(miniTitle, ''); setMarqueeText(miniArtist, '');
@@ -14056,6 +14148,36 @@ const HUB_IC = Object.assign({
   radio: '<rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M7 8l10-5"/><circle cx="16" cy="14" r="2.6"/><path d="M6.5 12.5h4M6.5 15.5h4"/>'
 }, AS_IC);
 let hubOpener = null, hubSwapping = false;
+/* #825: on desktop a page sits in the middle pane (see .hub-page in the CSS), everywhere else it covers the screen */
+function hubPageAdd(el){ el.classList.add('hub-page'); $('app').appendChild(el); hubModalSync(); }
+function hubPanes(){ const c = document.body.classList; return c.contains('split-desktop') && !c.contains('desktop-fs') && !c.contains('settings-solo'); }
+// how wide a page is (or would be: a page is still hidden while it is built)
+function hubWidth(){ return hubPanes() ? $('queue-panel').getBoundingClientRect().left - $('view-library').getBoundingClientRect().right : (window.innerWidth || 1024); }
+// beside a live library and queue a page is not modal, so screen readers can still reach them
+function hubModalSync(){ const m = String(!hubPanes()); document.querySelectorAll('#app>.hub-page[aria-modal]').forEach(p => { if (p.getAttribute('aria-modal') !== m) p.setAttribute('aria-modal', m); }); }
+let hubFromSide = false;   // the last press was in the top bar, library, queue or footer player, not in a page
+['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, (e) => {
+  const t = e.target; if (!t || !t.closest) return;
+  if (t.closest('.hub-page')) hubFromSide = false;
+  else if (t.closest('#topbar,#view-library,#libpl-panel,#queue-panel,#hist-panel,#mini-bar')) hubFromSide = true;   // a menu opened from either one changes nothing
+}, true));
+// Esc closes a menu left open in the library or queue first, not the page beside it
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !hubPanes() || !hubPageOpen() || !document.querySelector('.lib-ctx-menu.is-open:not(.mm-menu)')) return;
+  if (closeTopOverlay()){ e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
+// a page opened from beside the middle pane closes what would sit on top of it. level: 1 Add songs, 2 browse, 3 a station, 4 the rest
+function hubClearAbove(level){
+  if (hubSwapping || !hubFromSide || !hubPanes()) return;
+  hubSwapping = true;
+  try {
+    if (fmEl && !fmEl.hidden) closeFindMusic();
+    if (bringEl && !bringEl.hidden) closeBring();
+    if (musicMapOpen()) closeMusicMap();
+    if (level < 3 && rsOpenNow()) rsClose();
+    if (level < 2 && bpEl && !bpEl.hidden) closeBrowsePage(true);
+  } finally { hubSwapping = false; }
+}
 function hubNav(cur){
   return '<nav class="hub-nav" aria-label="Pages">' + HUB_ITEMS.map(([k, t]) =>
     '<button type="button" class="hub-chip" data-hub="' + k + '"' + (k === cur ? ' aria-current="page"' : '') + '>' +
@@ -14137,7 +14259,7 @@ function asBuild(){
   asEl.innerHTML =
     '<div class="bp-head"><button type="button" class="fm-back" id="asBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><h1 class="bp-title" id="asTitle" tabindex="-1">Add songs</h1></div>' + hubNav('add') +
     '<div class="bp-scroll" id="asScroll"><div class="bp-inner"><p class="bp-lead">Every way to get songs into EBBLESS, in one place.</p><div id="asList"></div></div></div>';
-  document.body.appendChild(asEl);
+  hubPageAdd(asEl);
   $('asBack').addEventListener('click', closeAddSongsPage);
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || asEl.hidden || (fmEl && !fmEl.hidden) || (bpEl && !bpEl.hidden) || (bringEl && !bringEl.hidden) || importOverlay.classList.contains('is-open')) return;
@@ -14155,6 +14277,7 @@ function asBuild(){
   group('Quick start', 'Tap a genre to see artists you can add.', null, asPills());
 }
 function openAddSongsPage(){
+  hubClearAbove(1);
   if (!asEl) asBuild();
   if (asEl.hidden) asOpener = document.activeElement;
   asEl.hidden = false;
@@ -14201,7 +14324,7 @@ function bringBuild(){
   bringEl.setAttribute('role', 'dialog');
   bringEl.setAttribute('aria-label', 'Import your music');
   bringEl.innerHTML = '<div class="fm-head"><button type="button" class="fm-back" id="bmBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><div class="fm-title" id="bmTitle">Import your music</div></div>' + hubNav('import') + '<div class="bm-scroll" id="bmScroll"></div>';
-  document.body.appendChild(bringEl);
+  hubPageAdd(bringEl);
   $('bmBack').addEventListener('click', () => { if (bringView !== 'home'){ bringView = 'home'; bringRender(); } else closeBring(); });
   bringEl.addEventListener('click', (e) => {
     const t = e.target.closest('[data-bm]');
@@ -14282,6 +14405,7 @@ function bringRender(){
     (muted ? '<div class="bm-foot"><button type="button" class="bm-link" data-bm="remind">Remind me about this now and then</button></div>' : '');
 }
 function openBring(view){
+  hubClearAbove(4);
   if (!bringEl) bringBuild();
   if (!hubSwapping && !hubCurrent()) hubOpener = document.activeElement;
   bringView = view || 'home';
@@ -15158,7 +15282,7 @@ function makeSwipeAway(el, isShown, dismiss){
 // (ad status) over everything else. Nothing here animates beyond opacity/transform.
 let toastLive = null;            // {key, prio, close()} of what is showing now
 const toastQ = [];               // waiting entries {key, prio, msg, action, ms, show}
-const TOAST_PRIO = { stall: 2, ad: 1 };
+const TOAST_PRIO = { stall: 2, playnext: 1.5, ad: 1 };   // playnext: a question the listener just asked for (#826)
 function toastEnd(){
   clearTimeout(toastTimer);
   const cur = toastLive; toastLive = null;
@@ -15348,8 +15472,8 @@ function settingsRevealEl(el){
 // #847: on desktop the top Home button turns into Player (with a player symbol) while Home is showing
 const HOME_ICO = '<path d="M12 3l9 8h-2.5v9h-5v-6h-3v6h-5v-9H3l9-8z"/>';
 const PLAYER_ICO = '<path d="M9 18V5l12-2v13M9 9l12-2M6 21a3 3 0 100-6 3 3 0 000 6zm12-3a3 3 0 100-6 3 3 0 000 6z" fill="none" stroke="currentColor" stroke-width="1.6"/>';
-/* #918: on desktop, Home keeps the library window where it is. The window shows Home's functions (radio, browse by, add songs); the bar under it flips back to the normal library. It flips back by itself while Add songs is open and while something is being dragged, so dropping a song on the library stays one move. */
-let libAppxOff = false, libAppxDrag = false, libAppxBuilt = false;
+/* #918: on desktop, Home keeps the library window where it is. The window shows Home's functions (radio, browse by, add songs); the bar under it flips back to the normal library. It flips back by itself while a page (Add songs, browse, Radio, Import, Music map) is open in the middle pane (#825) and while something is being dragged, so dropping a song on the library stays one move. */
+let libAppxOff = false, libAppxDrag = false, libAppxBuilt = false, libAppxPick = false;   // libAppxPick: Explore was picked while a page is open
 try { libAppxOff = localStorage.getItem('ebbless.libAppx') === '0'; } catch(e){}
 function libAppxBuild(){
   if (libAppxBuilt) return;
@@ -15378,11 +15502,12 @@ function libAppxBuild(){
 function libAppxSync(){
   const b = document.body;
   let pageOpen = false;
-  try { pageOpen = !!(asEl && !asEl.hidden); } catch(e){}
+  try { pageOpen = hubPageOpen(); } catch(e){}
+  if (!pageOpen) libAppxPick = false;
   // Home opens on Explore unless the listener picked Library; on the player the library stays until they pick Explore (explore-library-tab-on-player)
   let pickedExplore = false;
   try { pickedExplore = localStorage.getItem('ebbless.libAppx') === '1'; } catch(e){}
-  const on = (b.classList.contains('view-home-active') ? !libAppxOff : b.classList.contains('view-player-active') && !b.classList.contains('desktop-fs') && pickedExplore) && !libAppxDrag && !pageOpen;
+  const on = (b.classList.contains('view-home-active') ? !libAppxOff : b.classList.contains('view-player-active') && !b.classList.contains('desktop-fs') && pickedExplore) && !libAppxDrag && (!pageOpen || libAppxPick);
   if (on) libAppxBuild();
   b.classList.toggle('lib-appx-on', on);
   const bar = document.getElementById('libAppxBar');
@@ -15392,7 +15517,7 @@ function libAppxSync(){
   const bar = document.getElementById('libAppxBar');
   if (bar) bar.addEventListener('click', (e) => {
     const x = e.target.closest('button[data-lx]'); if (!x) return;
-    libAppxOff = x.dataset.lx === 'lib';
+    libAppxOff = x.dataset.lx === 'lib'; libAppxPick = !libAppxOff;
     try { localStorage.setItem('ebbless.libAppx', libAppxOff ? '0' : '1'); } catch(_){}
     libAppxSync();
   });
@@ -15610,7 +15735,7 @@ function updateMiniBarVisibility(){
 }
 
 // a Home page (Add songs, browse, Radio station, Import, Music map, Find music) opening or closing re-checks the footer player
-new MutationObserver((ms) => { if (ms.some(m => /^(addSongsPage|browsePage|bringMusic|musicMap|rsPage|findMusic)$/.test(m.target.id))) updateMiniBarVisibility(); })
+new MutationObserver((ms) => { if (ms.some(m => /^(addSongsPage|browsePage|bringMusic|musicMap|rsPage|findMusic)$/.test(m.target.id))){ updateMiniBarVisibility(); hubModalSync(); libAppxSync(); try { if (ytPanelOpen()) ytPanelSync(); } catch(e){} } })
   .observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
 document.querySelectorAll('#topnav .nav-btn[data-view], #bottom-nav button[data-view]').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -15733,7 +15858,7 @@ document.querySelectorAll('[data-action="toggle-queue"]').forEach(btn => btn.add
   });
 })();
 // #724: one tap on the logo goes Home (desktop, tablet and phone). Hold: mini player on desktop (hold-to-reload on phones). Drag right on a phone: the splash.
-function goHomeFromLogo(){ leaveFullscreen(true); setView('home'); }
+function goHomeFromLogo(){ closeHubPages(); leaveFullscreen(true); setView('home'); }
 $('wordmarkBtn').addEventListener('click', goHomeFromLogo);
 
 // Bring the splash back over the already-running app (wordmark hold above).
@@ -15857,6 +15982,7 @@ function updateSplitDesktop(){
   void document.body.offsetWidth;
   panels.forEach(p => { p.style.transition = ''; });
   if (!splitDesktopMQ.matches) closeDesktopFs();
+  hubModalSync();
   updateMiniBarVisibility();
 }
 splitDesktopMQ.addEventListener('change', updateSplitDesktop);
@@ -16296,8 +16422,9 @@ function neutralAccentFor(img){
 }
 function updatePlayerAccentColor(track){
   const reqId = ++playerAccentReqId;
+  liveTinted = false;
   const url = artworkUrls(track)[0];
-  if (!url){ setPlayerAccent(null); setSongAccent(null); return; }
+  if (!url){ artPalette = null; setPlayerAccent(null); setSongAccent(null); return; }
   const probe = new Image();
   probe.crossOrigin = 'anonymous';
   probe.onload = () => {
@@ -19439,7 +19566,7 @@ function mmBuild(){
     hubNav('map') +
     '<div class="mm-stage" id="mmStage"></div>' +
     '<div class="mm-foot"><div class="mm-trail" id="mmTrail"></div><div class="mm-credit">Data from <a href="https://www.last.fm" target="_blank" rel="noopener">Last.fm</a></div></div>';
-  document.body.appendChild(mmEl);
+  hubPageAdd(mmEl);
   $('mmBack').addEventListener('click', () => closeMusicMap());
   mmBindZoom();
   $('mmSearch').addEventListener('keydown', (e) => {
@@ -19605,6 +19732,7 @@ function mmZoomKey(e){
 function openMusicMap(rawName){
   if (!rawName){ const ct = currentTrack(); rawName = ct && ct.artist; }   // #763: no artist given = the playing one
   const name = splitArtistNames(rawName || '')[0];
+  hubClearAbove(4);
   if (!mmEl) mmBuild();
   if (!hubSwapping && !hubCurrent()) hubOpener = document.activeElement;
   closeTrackCtxMenu();
@@ -21809,6 +21937,7 @@ function refreshRelinkedTrackArt(plId, trackIdx, t){
 // Same art surfaces reflectCurrentTrackUI paints, without its play-count
 // bump / resume write - for when the playing track's art changes in place.
 function repaintNowPlayingArt(cur){
+  if (liveActive()) return;   // a station's art is showing; liveStop paints the song's again
   swapPlayerArt(cur);
   swapFlowArt(cur);
   swapAltArt(cur);
@@ -25513,6 +25642,7 @@ function focusHomeSearch(){
 }
 // #722 desktop: clicking the top search bar puts Home (search first) in the middle pane (the footer player comes back, like Settings); Esc goes back
 function openDesktopSearch(){
+  closeHubPages();   // a page open in the middle pane would cover Home
   if (state.currentView !== 'home'){
     if (state.deskFsOpen && typeof closeDesktopFs === 'function') closeDesktopFs();
     setView('home');
@@ -28549,6 +28679,20 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 625, date: '2026-12-24', items: [
+    'Phones feel much faster while a song plays: screens open and taps respond sooner. (#635)',
+  ] },
+  { version: 624, date: '2026-12-23', items: [
+    'Live radio shows the song or show that is on, when the station shares it. (#817)',
+    'On a wide desktop window, browse, radio and import open in the middle, so your library and queue stay in view. (#825)',
+  ] },
+  { version: 623, date: '2026-12-23', items: [
+    'Live radio stays on: it no longer jumps to the next song after about 15 seconds. (#849)',
+    'Previous and Next keep the old song playing until the new one is ready, so there is no silent gap. (#846)',
+    'The screen color follows the radio station logo, or the time of day when the logo can\'t be read. (#823)',
+    'Cmd or Ctrl-click now asks before playing something next: one tap on Play next says yes. (#826)',
+    'The Play button stays round when the library is expanded, and film promos are no longer matched to songs. (#836)',
+  ] },
   { version: 622, date: '2026-12-23', items: [
     'Fix this song: if the right version isn\'t in the list, tap Paste a link under it and use a YouTube or SoundCloud song link. It plays and sticks like any other pick. (#864)',
   ] },
@@ -30354,7 +30498,7 @@ replayTutorialBtn.addEventListener('click', () => {
   // never touches the real ONB_KEY completion flag
   runIntro(true);
 });
-$('helpBtn').addEventListener('click', () => replayTutorialBtn.click());
+$('helpBtn').addEventListener('click', () => { closeHubPages(); replayTutorialBtn.click(); });
 // donate heart (#640): tap opens a small card; Escape / outside tap / link closes it and focus returns to the heart
 (function(){
   const btn = $('supportBtn'), pop = $('supportPop');
@@ -30691,15 +30835,29 @@ document.addEventListener('click', (e) => {
   if (row){
     const idx = +row.dataset.idx, t = pl.tracks[idx];
     if (!t || !t.videoId){ showToast('That song isn\u2019t matched yet, so it can\u2019t play next'); return; }
-    queuePlayNext(idx, plId);
-    showToast('Plays next');
+    const vid = t.videoId;
+    askPlayNext('Play \u201C' + t.title + '\u201D next?', () => {
+      const now = playlistById(plId), at = now && now.tracks[idx] && now.tracks[idx].videoId === vid ? idx : now ? now.tracks.findIndex(x => x.videoId === vid) : -1;
+      if (at < 0){ showToast('That song isn\u2019t in the list any more'); return; }
+      queuePlayNext(at, plId);
+      showToast('Plays next', null, 'playnext');
+    });
     return;
   }
   if (isArtistEntry(pl)){ showToast('An artist is too much to queue at once. Open it and Cmd/Ctrl-click a song or album.'); return; }
   if (isPodcastEntry(pl)){ showToast('A whole podcast is too much to queue at once. Open it and Cmd/Ctrl-click an episode.'); return; }
-  const n = queuePlayNextCollection(plId);
-  showToast(n ? (n === 1 ? '1 song plays next' : n + ' songs play next') : 'Nothing to play next in there');
+  const count = validIndices(pl).length;
+  if (!count){ showToast('Nothing to play next in there'); return; }
+  askPlayNext('Play \u201C' + pl.name + '\u201D next? (' + (count === 1 ? '1 song' : count + ' songs') + ')', () => {
+    const n = queuePlayNextCollection(plId);
+    showToast(n ? (n === 1 ? '1 song plays next' : n + ' songs play next') : 'Nothing to play next in there', null, 'playnext');
+  });
 }, true);
+// #826: it asks first. One tap on "Play next" says yes; leaving the question alone (or its x) says no.
+function askPlayNext(msg, yes){
+  toastClose('playnext');   // a second Cmd/Ctrl-click asks about the new pick, with its full time to answer
+  showToast(msg, { label: 'Play next', run: yes }, 'playnext');
+}
 // #827: double-clicking a library thumb (playlist, album, artist, podcast) plays it at once. The first click of the pair
 // already opened its page, which slides over the thumb, so the second click lands on the page: it is caught here, the
 // page is closed again, and the thumb plays. Mouse only (touch keeps its single tap); modifier clicks are play next, above.
@@ -34264,8 +34422,10 @@ function renderQueuePanel(){
   queueBody.innerHTML = '';
   if (state.queuePos < 0 || !state.queue.length){ queueBody.innerHTML = '<div class="q-empty">Nothing queued yet.</div>'; queueBody.appendChild(queueArrowsRow); return; }
 
+  const plSeen = new Map();   // a queue mixed from several playlists reads (parses) each one once per render, not once per row (#635)
+  const plOf = (id) => { if (!plSeen.has(id)) plSeen.set(id, playlistById(id)); return plSeen.get(id); };
   const nowEntry = state.queue[state.queuePos];
-  const nowPl = playlistById(nowEntry.plId);
+  const nowPl = plOf(nowEntry.plId);
   const now = nowPl && nowPl.tracks[nowEntry.idx];
   if (!now){ queueBody.innerHTML = '<div class="q-empty">Nothing queued yet.</div>'; queueBody.appendChild(queueArrowsRow); return; }
   const nowLabel = document.createElement('div'); nowLabel.className = 'q-section-label'; nowLabel.textContent = 'Now' + (nowPl.name ? ' playing from ' + nowPl.name : '');
@@ -34296,7 +34456,7 @@ function renderQueuePanel(){
     const plbl = document.createElement('div'); plbl.className = 'q-section-label'; plbl.textContent = 'Played';
     queueBody.insertBefore(plbl, nowLabel);
     played.forEach((pe, k) => {
-      const ppl = playlistById(pe.plId), pt = ppl && ppl.tracks[pe.idx];
+      const ppl = plOf(pe.plId), pt = ppl && ppl.tracks[pe.idx];
       if (!pt) return;
       const ppos = start + k;
       const prow = document.createElement('div'); prow.className = 'q-played'; prow.dataset.pos = ppos;
@@ -34350,7 +34510,7 @@ function renderQueuePanel(){
 
   upcoming.forEach((entry, i) => {
     const pos = state.queuePos + 1 + i;
-    const pl = playlistById(entry.plId);
+    const pl = plOf(entry.plId);
     const t = pl && pl.tracks[entry.idx];
     if (!t) return;
     if (i === 0){
@@ -34914,6 +35074,7 @@ function resetDeck(deck){
   deck.adClock = null;
   deck.adDodge = null;
   deck.adSeen = '';
+  deck.revivedFor = null;
   deck.songTime = 0;
   deck.resumeSeeked = false;
   deck.pos = -1;
@@ -39424,9 +39585,8 @@ applyArtStyle();
    One rAF loop owns the disc's rotation angle instead of a CSS keyframe
    animation, so recordSetPlaying() (called from setPlayingUI) can ease the
    platter up to speed on play and coast it down to a full stop on pause,
-   rather than snapping animation-play-state. Runs whenever audio is
-   playing, independent of which art style is currently shown, mirroring
-   how the cassette reels below keep turning off-screen too.
+   rather than snapping animation-play-state. Runs only while the record is
+   on screen (recOnScreen), like the cassette reels below (#635).
    ========================================================================= */
 const recordDisc = recordLabelImg.parentElement;
 const REC_DEG_PER_S = 80; /* #738: calmer spin, 4.5s per rotation (was 120) */
@@ -39463,7 +39623,8 @@ function recordTick(ts){
     // let the required 0deg pass go by untapped and the run is over
     else if (recAngle - recGame.line > (recGame.rev + (recGame.grace ? 2 : 1)) * 360 + REC_GAME_HIT_DEG) recordGameEnd();
   }
-  if (recSpeedMul <= 0 && recTargetMul === 0){ recRafId = null; recLastTs = 0; return; }
+  // at rest, or steady but not on screen (#635: this loop alone kept the whole page drawing 60 frames a second in every other view)
+  if ((recSpeedMul <= 0 && recTargetMul === 0) || (!recOnScreen && recSpeedMul === recTargetMul && !recGame.on)){ recRafId = null; recLastTs = 0; return; }
   recRafId = requestAnimationFrame(recordTick);
 }
 function recordSetPlaying(isPlaying){
@@ -39473,6 +39634,11 @@ function recordSetPlaying(isPlaying){
   if (!recRafId){ recLastTs = 0; recRafId = requestAnimationFrame(recordTick); }
 }
 recordApplyRotation();
+let recOnScreen = true;
+if ('IntersectionObserver' in window) new IntersectionObserver(es => {
+  recOnScreen = es[es.length - 1].isIntersecting;
+  if (recOnScreen && recTargetMul > 0 && !recRafId){ recLastTs = 0; recRafId = requestAnimationFrame(recordTick); }
+}).observe(recordDisc.parentElement);
 
 /* RECORD TAP GAME (issue #116): lives only in the fullscreen flow view
    with the record showing. A double-tap on the spinning record arms a run
@@ -39825,8 +39991,15 @@ function cassetteTick(ts){
   csTapeOffset -= dtS * CS_TAPE_SPEED * (csSpeedL + csSpeedR) / 2;
   cassetteApplyRotation(0);
   if (csTargetMul === 0 && csSpeedL <= 0 && csSpeedR <= 0) csSettleT = 0;
+  // turning steadily but not on screen: stop, csOnScreen starts it again (#635)
+  if (!csOnScreen && csTargetMul > 0 && csSpeedL === csTargetMul && csSpeedR === csTargetMul){ csRafId = null; csLastTs = 0; return; }
   csRafId = requestAnimationFrame(cassetteTick);
 }
+let csOnScreen = true;
+if ('IntersectionObserver' in window) new IntersectionObserver(es => {
+  csOnScreen = es[es.length - 1].isIntersecting;
+  if (csOnScreen && csTargetMul > 0) cassetteStart();
+}).observe(cassetteEl);
 
 function cassetteStart(){
   if (csRafId) return;
@@ -41701,7 +41874,10 @@ let skipFadeOverrideMs = 0;   // #931: Mix into next song asks for a longer fade
 const SKIP_FADE_MS = 1000;
 // longest the old song covers for a new one that never starts sounding
 // #846: was UNMUTE_MAX_WAIT_MS + UNMUTE_DELAY_MS (25s), which left the old song playing for up to 25s after a "previous"
-const SKIP_WAIT_MAX_MS = 8000;
+// (that wait was a clean song left marked as an ad hold, see skipIncomingClear; 8s then cut to silence, so the full ad wait is covered again)
+const SKIP_WAIT_MAX_MS = UNMUTE_MAX_WAIT_MS + UNMUTE_DELAY_MS;
+// a player still not started this long after play was asked for: warm (it has played before) or loading from cold
+const SKIP_STUCK_WARM_MS = 2500, SKIP_STUCK_COLD_MS = 8000;
 // Is a skip still holding the old song while the new one loads?
 function skipWaiting(){ return !!(skipFade && swapInProgress && !skipFade.fadeStart && activeDeck() === skipFade.nd); }
 // The new song is really playing with sound: past its ad check, not held
@@ -41709,6 +41885,26 @@ function skipWaiting(){ return !!(skipFade && swapInProgress && !skipFade.fadeSt
 function skipIncomingSounds(nd){
   if (!nd.player || !nd.confirmed || nd.adMutedAt || nd.gateHeld) return false;
   return !nd.player.getPlayerState || nd.player.getPlayerState() === 1;
+}
+// #846: onDeckConfirmed marks a deck held (adMutedAt) when its clock hasn't moved yet right after the snap to 0:00, and
+// guardActiveDeckAd, which lifts that, stands down during a swap. So a clean song stayed "held" until the wait cap.
+// Lift it here on the same strict proof of real content that every unmute needs.
+function skipIncomingClear(nd){
+  if (!nd.confirmed || !(nd.adMutedAt > 0) || deckAdReason(nd, true)) return;
+  nd.adMutedAt = 0;
+  adLog(nd, 'unmute', 'skip');
+  nd.player.unMute();
+}
+// A YouTube player that ignored play and never started (state -1 or 5) isn't showing an ad: load its video again, once.
+function reviveStuckDeck(deck){
+  if (deck.kind !== 'yt' || !deck.ready || !deck.player || !deck.player.getPlayerState || deck.revivedFor === deck.videoId) return false;
+  const s = deck.player.getPlayerState();
+  if (s !== -1 && s !== 5) return false;
+  deck.revivedFor = deck.videoId;
+  adLog(deck, 'revive', 'state ' + s);
+  deck.gateHeld = 0;
+  loadIntoDeck(deck, deck.videoId, true);
+  return true;
 }
 function skipSwapArt(t, ms){
   swapPlayerArt(t, ms);
@@ -41782,7 +41978,6 @@ function startSkipCrossfade(pos, t){
   // label the outgoing deck with what it's actually playing (an active deck's
   // pos isn't kept current), so a "previous" mid-fade can pick it back up
   old.pos = state.queuePos;
-  const goingBack = pos < old.pos;   // #846: Previous
   activeIdx = 1 - activeIdx;
   state.queuePos = pos;
   lastTrackStartTs = Date.now();
@@ -41800,7 +41995,7 @@ function startSkipCrossfade(pos, t){
   setPlayingUI(true);
 
   const now = Date.now();
-  const f = skipFade = { old, nd, fadeMs, style: blendStyle(), oldTs, waitStart: now, rampStart: now, fromGain, outGain: fromGain, outFrom: 0, inGain: 0, fadeStart: 0, timer: null, back: goingBack, swap: djSwap };
+  const f = skipFade = { old, nd, fadeMs, style: blendStyle(), oldTs, waitStart: now, rampStart: now, fromGain, outGain: fromGain, outFrom: 0, inGain: 0, fadeStart: 0, timer: null, swap: djSwap };
   if (djSwap) djSwap.engaged = true;
   const vol = (d, g) => { if (d.player && d.player.setVolume) d.player.setVolume(Math.round(effectiveVolume(d) * g)); };
   f.timer = nd.fadeTimer = setInterval(() => {
@@ -41810,10 +42005,10 @@ function startSkipCrossfade(pos, t){
       // hold the old song (back up to full if a skip caught it mid-fade)
       // until the new one is really playing
       f.outGain = f.swap ? f.fromGain : Math.min(1, f.fromGain + (t1 - f.rampStart) / f.fadeMs);   // a swap holds the old song where the crossfader had it
-      // #846: Previous with a cold song: don't hold the old one at full volume for the whole load, ease it out from 0.8 s on
-      if (f.back) f.outGain = Math.min(f.outGain, Math.max(0, 1 - (t1 - f.waitStart - 800) / 2500));
       vol(old, f.outGain);
       vol(nd, 0);
+      skipIncomingClear(nd);
+      if (t1 - f.waitStart >= (nd.confirmed ? SKIP_STUCK_WARM_MS : SKIP_STUCK_COLD_MS)) reviveStuckDeck(nd);
       if (!skipIncomingSounds(nd) && t1 - f.waitStart < SKIP_WAIT_MAX_MS) return;
       f.fadeStart = t1;
       // #846: the incoming song ran muted while it waited out its ad check, so it can be far past 0:00 - start it from the top
@@ -46636,6 +46831,7 @@ function maybeDodgeAd(){
 const AD_SKIP_AFTER_MS = 2500;
 const adSkippedVids = new Set();
 function skipHeldAd(ad, reason){
+  if (reviveStuckDeck(ad)) return;   // #846: a player that never started is a stall, so the song keeps its place in the queue
   if (ad.kind === 'yt' && adAltReady(reason, ad.adMutedAt || ad.gateHeld)) adTryAlternate(state.queue[state.queuePos], ad);   // #624
   const nd = standbyDeck(), n = adDodgeTarget(ad, nd);
   if (ad.kind !== 'yt' || n < 0 || adSkippedVids.has(ad.videoId)) return;
@@ -47649,8 +47845,13 @@ function paintSeekUI(cur, dur){
   if (seekKnob.style.left !== pctStr){ seekKnob.style.left = pctStr; flowSeekKnob.style.left = pctStr; lastSeekPct = pct / 100; if (nowRowProg) nowRowProg.style.transform = 'scaleX(' + lastSeekPct + ')'; }
   if (!seekDrag) notePodProgress(cur, dur);
   const tc = formatTime(cur), td = formatTime(dur);
-  if (timeCur.textContent !== tc){ timeCur.textContent = tc; flowTimeCur.textContent = tc; }
-  if (timeDur.textContent !== td){ timeDur.textContent = td; flowTimeDur.textContent = td; }
+  if (timeCur.textContent !== tc){ setClockText(timeCur, tc); setClockText(flowTimeCur, tc); }
+  if (timeDur.textContent !== td){ setClockText(timeDur, td); setClockText(flowTimeDur, td); }
+}
+// #635: textContent swaps the text node, which makes the browser re-check every :has() rule; changing the existing node's text does not
+function setClockText(el, s){
+  const n = el.firstChild;
+  if (n && n.nodeType === 3 && !n.nextSibling) n.data = s; else el.textContent = s;
 }
 // Back to 0:00 for a track change (reflectCurrentTrackUI), showing the new
 // track's known length until its deck reports its own.
@@ -47668,6 +47869,11 @@ const STALL_SKIP_MS = 10000, STALL_SKIP_GRACE_MS = 5000;
 let stallKey = '', stallPos = -1, stallSince = 0, stallTimer = null, stallCancelled = '', stallDue = 0;
 const stallMsg = (n) => 'Song not playing. Skipping to the next in ' + n + 's';
 function stallClear(){ clearTimeout(stallTimer); stallTimer = null; }
+// drop a running countdown and its prompt, and count from zero next time
+function stallReset(){
+  stallKey = '';
+  if (stallTimer){ stallClear(); toastClose('stall'); }
+}
 function stallWatch(ad){
   const key = state.queuePos + ':' + (ad.videoId || '');
   const cur = ad.player.getCurrentTime ? (+ad.player.getCurrentTime() || 0) : 0;
@@ -47699,6 +47905,9 @@ function stallWatch(ad){
 function updateSeekUI(){
   releaseSoundGates();
   updateAdLoadingIcon();
+  // #849: live radio holds the playing state while the song deck sits paused under it, so none of the
+  // song watchers below (stall skip, ad dodge, track-end crossfade) may act on that still clock
+  if (liveActive()){ stallReset(); return; }
   maybeDodgeAd();
   iosLockedStallCheck();
   const ad = activeDeck();
@@ -47902,9 +48111,11 @@ function restoreSavedQueue(r){
   if (!q || !q.length || !(qp >= 0 && qp < q.length)) return false;
   const cur = q[qp];
   if (!cur || cur.plId !== r.playlistId || cur.idx !== r.trackIndex) return false;
+  const seen = new Map();   // each playlist is read (parsed from storage) once, not once per queued song (#635)
   const ok = q.every(e => {
     if (!e || typeof e.plId !== 'string' || typeof e.idx !== 'number') return false;
-    const pl = getCachedPlaylist(e.plId);
+    if (!seen.has(e.plId)) seen.set(e.plId, getCachedPlaylist(e.plId));
+    const pl = seen.get(e.plId);
     return !!(pl && pl.tracks[e.idx] && pl.tracks[e.idx].videoId);
   });
   if (!ok) return false;
