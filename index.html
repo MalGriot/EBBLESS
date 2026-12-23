@@ -28554,6 +28554,13 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 623, date: '2026-12-23', items: [
+    'Live radio stays on: it no longer jumps to the next song after about 15 seconds. (#849)',
+    'Previous and Next keep the old song playing until the new one is ready, so there is no silent gap. (#846)',
+    'The screen color follows the radio station logo, or the time of day when the logo can\'t be read. (#823)',
+    'Cmd or Ctrl-click now asks before playing something next: one tap on Play next says yes. (#826)',
+    'The Play button stays round when the library is expanded, and film promos are no longer matched to songs. (#836)',
+  ] },
   { version: 622, date: '2026-12-23', items: [
     'Fix this song: if the right version isn\'t in the list, tap Paste a link under it and use a YouTube or SoundCloud song link. It plays and sticks like any other pick. (#864)',
   ] },
