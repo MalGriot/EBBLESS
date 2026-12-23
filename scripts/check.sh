@@ -27,3 +27,4 @@ node scripts/test-decline-notsong.js >/dev/null
 node scripts/test-user-lyrics.js >/dev/null
 node scripts/test-radio-and-skip.js >/dev/null
 node scripts/test-radio-now.js >/dev/null
+node scripts/test-has-rules.js >/dev/null

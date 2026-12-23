@@ -780,10 +780,10 @@ body.onb-active .paste-guide{display:none}
   border:1px solid var(--border-2);border-radius:5px;font-size:11px;font-weight:600;line-height:1;letter-spacing:.04em}
 .import-row .paste-hint-try[hidden]{display:none}
 .import-row .paste-hint-try:hover{color:var(--text);border-color:var(--faint)}
-.import-field.hint-live input::placeholder{color:transparent}
+.import-field.hint-live input::placeholder{color:var(--ph-live,transparent)}
 .import-field.hint-live input:not(:placeholder-shown) ~ .paste-hint,
 .import-field:has(.mic-btn.is-listening) .paste-hint{display:none}
-.import-field:has(.mic-btn.is-listening) input::placeholder{color:var(--faint-2)}
+.import-field:has(.mic-btn.is-listening){--ph-live:var(--faint-2)}   /* a variable, not :has(...) input::placeholder: that restyled the whole page on every DOM change (#635) */
 @media (prefers-reduced-motion:reduce){.paste-hint{transition:none}}
 
 .section-label{font-size:11px;font-weight:600;letter-spacing:.6px;color:var(--faint-2);text-transform:uppercase;margin:28px 0 12px}
@@ -1826,8 +1826,9 @@ body:has(#musicMap:not([hidden])):has(#mini-bar:not([hidden])) .mm-foot{padding-
 .import-stage:empty{display:none}
 /* result pickers (search, vibe): fit the window, the list scrolls, Cancel stays in reach, the X sits inside the window */
 .import-stage{position:relative}
-.import-stage:has(.search-results){max-height:100%;overflow:hidden}
-.import-stage:has(.search-results)>:not(.search-results){flex:none}
+/* --stage-flex, not :has(...)>:not(...): a :has() rule with no class, id or tag at its end makes every DOM change restyle the whole page (#635) */
+.import-stage:has(.search-results){max-height:100%;overflow:hidden;--stage-flex:none}
+:where(.import-stage>:not(.search-results)){flex:var(--stage-flex,0 1 auto)}
 .import-stage:has(.search-results) .search-results{flex:1 1 auto;min-height:0;max-height:none}
 .import-stage:has(.search-results) .step{padding:0 30px}
 #import-overlay:has(.pick-x) .close{display:none}
@@ -2059,7 +2060,7 @@ body:has(#import-overlay.is-open) #fsBtn{display:none}
 #cinemaBtn{display:none}
 /* #776: with the video showing, the Video tab becomes the Cinema button (#cinemaBtn stays for the T key only) */
 .yt-cin-ico,.yt-cin-label{display:none}
-.player-stage:has(> #artworkWrap.yt-video) #ytPanelBtn.is-active :is(svg:not(.yt-cin-ico),.v-tab-label:not(.yt-cin-label)){display:none}
+.player-stage:has(> #artworkWrap.yt-video) #ytPanelBtn.is-active :is(.yt-tab-ico,.v-tab-label:not(.yt-cin-label)){display:none}
 .player-stage:has(> #artworkWrap.yt-video) #ytPanelBtn.is-active .yt-cin-ico{display:block}
 .player-stage:has(> #artworkWrap.yt-video) #ytPanelBtn.is-active .yt-cin-label{display:inline}
 #ytPanelBtn[data-ov="none"]:not(:disabled):not(.is-active),#ytPanelBtn[data-ov="pending"]:not(:disabled):not(.is-active){opacity:.45}
@@ -2213,6 +2214,9 @@ body:not(.desktop-fs):not([data-disc="cd"]) .player-stage:has(> .artwork-wrap[da
 /* 3-pane desktop: the big vinyl is not clipped by the middle pane; it sits over the library and queue panels' translucent backgrounds, while everything inside
    those panels (and the top bar) stays in front of it and clickable. The panels stop being their own stacking layer for this (isolation, size containment),
    their content is lifted above the disc, and the disc ignores the pointer except over its center label. */
+/* #635: the media query is the same one that sets split-desktop. It keeps these rules off phones, where a :has() rule that ends in "> *" or "> :not()"
+   made every DOM change on the page (even the clock text) restyle the whole document. */
+@media (min-width:1150px){
 body.split-desktop:not(.desktop-fs):not(.view-settings-active):not(.view-home-active):not([data-disc="cd"]):has(#artworkWrap[data-mode="art"][data-art-style="record"]) #view-player{overflow:visible}
 body.split-desktop:not(.desktop-fs):not(.view-settings-active):not(.view-home-active):not([data-disc="cd"]):has(#artworkWrap[data-mode="art"][data-art-style="record"]) #artworkWrap > #artRecord{z-index:1;pointer-events:none}
 body.split-desktop:not(.desktop-fs):not(.view-settings-active):not(.view-home-active):not([data-disc="cd"]):has(#artworkWrap[data-mode="art"][data-art-style="record"]) #artworkWrap > #artRecord .record-label{pointer-events:auto}
@@ -2225,6 +2229,7 @@ body.split-desktop:not(.desktop-fs):not(.view-settings-active):not(.view-home-ac
 body.split-desktop:not(.desktop-fs):not(.view-settings-active):not(.view-home-active):not([data-disc="cd"]):has(#artworkWrap[data-mode="art"][data-art-style="record"]) #topbar > :not(#installBanner):not(#importForm):not(#supportPop):not(#testerBanner){position:relative;z-index:2}
 body.split-desktop:not(.desktop-fs):not(.view-settings-active):not(.view-home-active):not([data-disc="cd"]):has(#artworkWrap[data-mode="art"][data-art-style="record"]) #topbar #importForm{z-index:2}
 body.split-desktop:not(.desktop-fs):not(.view-settings-active):not(.view-home-active):not([data-disc="cd"]):has(#artworkWrap[data-mode="art"][data-art-style="record"]) #installBanner > *{position:relative;z-index:2}
+}
 /* #719 CD, to Red Book proportions (120 mm disc = 100%): 15 mm hole = 12.5%, clear hub out to 33 mm = 27.5%, printed/data area
    up to 117 mm = 97.5%, clear 1.5 mm rim after that. Hole, hub and rim are clear glass; the art only covers the band between.
    Same element and spin/needle JS as the record; translucent fills only (no blur, GPU budget). */
@@ -5737,7 +5742,7 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
             <span class="v-tab-label">Lyrics</span>
           </button>
           <button class="v-tab" id="ytPanelBtn" title="Watch the video" aria-label="Watch the video for this song in the player" aria-pressed="false" disabled aria-disabled="true">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M3 7.5A2.5 2.5 0 015.5 5h13A2.5 2.5 0 0121 7.5v9a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 16.5zm7.2 1.3v6.4l5.3-3.2z"/></svg>
+            <svg class="yt-tab-ico" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M3 7.5A2.5 2.5 0 015.5 5h13A2.5 2.5 0 0121 7.5v9a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 16.5zm7.2 1.3v6.4l5.3-3.2z"/></svg>
             <svg class="yt-cin-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.5 8.5 0 019.4 3.5a8.5 8.5 0 1011.1 11.1z"/></svg>
             <span class="v-tab-label">Video</span><span class="v-tab-label yt-cin-label">Cinema</span>
           </button>
@@ -47622,8 +47627,13 @@ function paintSeekUI(cur, dur){
   if (seekKnob.style.left !== pctStr){ seekKnob.style.left = pctStr; flowSeekKnob.style.left = pctStr; lastSeekPct = pct / 100; if (nowRowProg) nowRowProg.style.transform = 'scaleX(' + lastSeekPct + ')'; }
   if (!seekDrag) notePodProgress(cur, dur);
   const tc = formatTime(cur), td = formatTime(dur);
-  if (timeCur.textContent !== tc){ timeCur.textContent = tc; flowTimeCur.textContent = tc; }
-  if (timeDur.textContent !== td){ timeDur.textContent = td; flowTimeDur.textContent = td; }
+  if (timeCur.textContent !== tc){ setClockText(timeCur, tc); setClockText(flowTimeCur, tc); }
+  if (timeDur.textContent !== td){ setClockText(timeDur, td); setClockText(flowTimeDur, td); }
+}
+// #635: textContent swaps the text node, which makes the browser re-check every :has() rule; changing the existing node's text does not
+function setClockText(el, s){
+  const n = el.firstChild;
+  if (n && n.nodeType === 3 && !n.nextSibling) n.data = s; else el.textContent = s;
 }
 // Back to 0:00 for a track change (reflectCurrentTrackUI), showing the new
 // track's known length until its deck reports its own.
