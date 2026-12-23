@@ -2749,6 +2749,11 @@ body.dj-on:not(.dj2-on) .dj2-add{display:flex}
 .dj-mix-row{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:4px}   /* shared actions in the middle, so the two decks carry the same buttons and mirror each other */
 .dj-deck-btns .dj2-btn{min-width:58px;text-align:center}
 .dj-meta{opacity:.9}
+.dj-tempo{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.dj-tempo[hidden],.dj-tempo-note[hidden]{display:none}
+.dj-tempo .dj2-btn{min-width:36px}
+.dj-bpm{min-width:84px;text-align:center;font-weight:700;font-size:13px}
+.dj-tempo-note{font-size:11px;opacity:.75}
 .dj-track{position:relative;height:14px;margin-top:14px;display:flex;align-items:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 .dj-track .rail{position:relative;flex:1;height:4px;border-radius:2px;background:rgba(127,127,127,.3);overflow:hidden}
 .dj-track .fill{position:absolute;inset:0;background:var(--player-accent,var(--accent));transform-origin:left;transform:scaleX(0)}
@@ -6081,6 +6086,8 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
               <div class="dj-deck-bar"><span class="t tnum" id="dj1Time"></span><span class="dj-meta" id="dj1Meta"></span></div>
               <div class="dj-track" id="dj1Track" role="slider" tabindex="0" aria-label="Deck 1 position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><canvas class="dj-wave" width="360" height="28" hidden></canvas><div class="rail"><div class="fill" id="dj1Fill"></div></div></div>
               <div class="dj-deck-btns"><button type="button" class="dj2-btn" id="dj1Play" aria-label="Pause deck 1">Pause</button><button type="button" class="dj2-btn" id="dj1Mark" title="Drop a marker here. Tap a marker to jump, drag it to move it (drag up for finer steps down to 1 ms), press and hold to remove" aria-label="Add a marker to deck 1 here">Mark</button><button type="button" class="dj2-btn dj-pro-only" id="dj1Loop" aria-pressed="false" title="Loop between deck 1 markers (L)" aria-label="Loop between deck 1 markers">Loop</button><button type="button" class="dj2-btn dj-pro-only" id="dj1Beat" aria-pressed="false" title="Loop the next 8, 16 or 32 beats from here (needs a known tempo)" aria-label="Beat loop, deck 1">Beat loop</button></div>
+              <div class="dj-tempo dj-pro-only" id="dj1Tempo"><button type="button" class="dj2-btn" data-dt="-" aria-label="Deck 1 slower by 0.1 BPM" title="Slower by 0.1 BPM. Hold to keep going">-</button><span class="dj-bpm tnum" id="dj1Bpm" role="status">-- BPM</span><button type="button" class="dj2-btn" data-dt="+" aria-label="Deck 1 faster by 0.1 BPM" title="Faster by 0.1 BPM. Hold to keep going">+</button><button type="button" class="dj2-btn" data-dt="tap" aria-label="Tap the beat on deck 1 to set its tempo" title="Tap along with the beat to set the tempo">Tap</button><button type="button" class="dj2-btn" data-dt="reset" aria-label="Deck 1 back to original speed" title="Back to original speed" hidden>Reset</button></div>
+              <div class="dj-tempo-note dj-pro-only" id="dj1TempoNote" hidden></div>
               <input type="range" id="dj1Vol" min="0" max="100" value="100" aria-label="Deck 1 volume" title="Deck 1 volume">
             </div>
             <div class="dj-deck" id="dj2Panel" hidden>
@@ -6088,6 +6095,8 @@ body[data-look=c] .track-meta .title,body[data-look=c] .track-meta .artist{text-
               <div class="dj-deck-bar"><span class="t tnum" id="dj2Time"></span><span class="dj-meta" id="dj2Meta"></span></div>
               <div class="dj-track" id="dj2Track" role="slider" tabindex="0" aria-label="Deck 2 position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><canvas class="dj-wave" width="360" height="28" hidden></canvas><div class="rail"><div class="fill" id="dj2Fill"></div></div></div>
               <div class="dj-deck-btns"><button type="button" class="dj2-btn" id="dj2Play">Play</button><button type="button" class="dj2-btn" id="dj2Mark" title="Drop a marker here. Tap a marker to jump, drag it to move it (drag up for finer steps down to 1 ms), press and hold to remove" aria-label="Add a marker to deck 2 here">Mark</button><button type="button" class="dj2-btn dj-pro-only" id="dj2Loop" aria-pressed="false" title="Loop between deck 2 markers (Shift+Q)" aria-label="Loop between deck 2 markers">Loop</button><button type="button" class="dj2-btn dj-pro-only" id="dj2Beat" aria-pressed="false" title="Loop the next 8, 16 or 32 beats from here (needs a known tempo)" aria-label="Beat loop, deck 2">Beat loop</button><button type="button" class="dj2-btn" id="dj2Next" hidden title="Load the next queued song on deck 2" aria-label="Load the next song on deck 2">Next song</button></div>
+              <div class="dj-tempo dj-pro-only" id="dj2Tempo"><button type="button" class="dj2-btn" data-dt="-" aria-label="Deck 2 slower by 0.1 BPM" title="Slower by 0.1 BPM. Hold to keep going">-</button><span class="dj-bpm tnum" id="dj2Bpm" role="status">-- BPM</span><button type="button" class="dj2-btn" data-dt="+" aria-label="Deck 2 faster by 0.1 BPM" title="Faster by 0.1 BPM. Hold to keep going">+</button><button type="button" class="dj2-btn" data-dt="tap" aria-label="Tap the beat on deck 2 to set its tempo" title="Tap along with the beat to set the tempo">Tap</button><button type="button" class="dj2-btn" data-dt="reset" aria-label="Deck 2 back to original speed" title="Back to original speed" hidden>Reset</button></div>
+              <div class="dj-tempo-note dj-pro-only" id="dj2TempoNote" hidden></div>
               <input type="range" id="dj2Vol" min="0" max="100" value="100" aria-label="Deck 2 volume" title="Deck 2 volume">
             </div>
           </div>
@@ -28437,6 +28446,7 @@ const WHATS_NEW = [
   { version: 620, date: '2026-12-23', items: [
     'Eco mode: CuRRentSSsss now shows its fully bloomed picture instead of a black tile, and ON AIR stays still (it no longer fades between its picture and the song art). Everything else Eco turns off stays off. (#937)',
     'DJ mode: hover a marker and it grows into a pill showing its time (like 0:38) with the marker number under it (like -2-). While you drag a marker the whole progress bar zooms in around it (30 s, 10 s, 1 s, then 0.1 s wide as you drag further up, down to single milliseconds), and the time grows bigger the further up you drag. You can also drop a song from the queue or library on the DJ button: it turns DJ on and loads the song on Deck 2.',
+    'DJ mode (Pro): each deck now shows its BPM with - and + to nudge the speed in 0.1 BPM steps (hold to keep going) and a Tap button to set the tempo by tapping the beat. Reset puts the song back at its own speed. Speed changes work on YouTube and uploaded songs; SoundCloud cannot change speed, so there Tap only sets the tempo for beat loops. Loops and markers are not affected.',
   ] },
   { version: 619, date: '2026-12-22', items: [
     'Fix songs that won\'t play now actually fixes them, and fast. It checks which songs have a dead or missing link, finds a new version for just those (several at a time) and leaves the working songs alone. Before, it re-searched the whole playlist one song at a time and kept handing back the same broken link.',
@@ -38438,7 +38448,7 @@ const ADV_SPEEDS = [1, 1.25, 1.5, 0.75];
 function nowIsPodcast(){ const e = state.queue[state.queuePos]; return !!(e && isPodcastPlaylistId(e.plId)); }
 function advSpeed(){ const v = +advPrefs().speed; return ADV_SPEEDS.includes(v) ? v : 1; }
 function advApplySpeed(ad){
-  if (!ad || !ad.player || !ad.player.setPlaybackRate || !ad.player.getPlaybackRate || ad.kind === 'cast' || ad.adMutedAt > 0) return;
+  if (!ad || !ad.player || !ad.player.setPlaybackRate || !ad.player.getPlaybackRate || ad.kind === 'cast' || ad.adMutedAt > 0 || djTempoHold(ad)) return;
   const want = advSpeed();
   try { if (+ad.player.getPlaybackRate() !== want) ad.player.setPlaybackRate(want); } catch(e){}
 }
@@ -42414,7 +42424,7 @@ function djToggle(on){
     const l = 'DJ markers: ' + (djOn ? 'on' : 'off'); pb.title = l; pb.setAttribute('aria-label', l);
   }
   document.body.classList.toggle('dj-on', djOn);
-  if (!djOn){ djReplayStop(true); djRecStop(); djLoopStop(); if (dj2.videoId){ dj2Save(); dj2Eject(true); } }   // #931: DJ off takes deck 2 off too, so its keys are free again
+  if (!djOn){ if (djTempo[1].rate !== 1 && djRateCan(1)) djRateSet(1, 1); djTempo[1].rate = 1; djReplayStop(true); djRecStop(); djLoopStop(); if (dj2.videoId){ dj2Save(); dj2Eject(true); } }   // #931: DJ off takes deck 2 off too, so its keys are free again
   showToast(djOn ? 'DJ markers on: 1 to 9 set or jump, Shift+1 to 9 clear, 0 restarts' : 'DJ markers off');
   if (djOn) djHint('djHint1', 'Tip: tap + Deck 2 to play the next song alongside this one, then slide the crossfader');
   djRender(true);
@@ -42657,7 +42667,7 @@ function dj2Render(force){
   $('dj2Next').hidden = !dj2.ended;
   const pb = $('dj2Play'); pb.setAttribute('aria-label', dj2.playing ? 'Pause deck 2' : 'Play deck 2'); pb.title = pb.getAttribute('aria-label'); pb.classList.toggle('is-active', dj2.playing);
   pb.textContent = dj2.playing ? 'Pause' : (dj2.ended ? 'Replay' : 'Play');
-  djAria(2, p2, dur); djMetaFor(dj2.track, $('dj2Meta'));
+  djAria(2, p2, dur); djMetaFor(dj2.track, $('dj2Meta')); djTempoSync(2);
   djSelSync();
   dj1Render(force);
   djSpinSync();
@@ -42711,7 +42721,7 @@ function dj1Render(force){
   $('dj1Title').textContent = t ? [t.title, t.artist].filter(Boolean).join(' - ') : 'Deck 1';
   $('dj1Fill').style.transform = 'scaleX(' + (dur ? Math.min(1, pos / dur) : 0).toFixed(4) + ')';
   $('dj1Time').textContent = djFmt(pos) + (dur ? ' / ' + djFmt(dur) : '');
-  djAria(1, pos, dur); djMetaFor(t, $('dj1Meta'));
+  djAria(1, pos, dur); djMetaFor(t, $('dj1Meta')); djTempoSync(1);
   const v = $('dj1Vol'); if (v && document.activeElement !== v && +v.value !== voiceVolPct) v.value = voiceVolPct;   // follows the app volume (miniplayer, voice)
 }
 // Records: each deck is a record that spins while its song plays (33 1/3 rpm, a CSS rotate on the compositor that rests
@@ -42905,7 +42915,7 @@ if (dj2Saved()) document.body.classList.add('dj2-saved');
 window.addEventListener('pagehide', dj2Save);
 $('dj2Back').addEventListener('click', () => { const v = dj2Saved(); if (!v){ dj2Forget(); return; } dj2Load(v.track, v.plId, v.idx, { at: Math.max(0, +v.pos || 0) }); });
 function dj2Eject(quiet){
-  dj2.gen++; dj2LoopStop();
+  dj2.gen++; dj2LoopStop(); djTempo[2].rate = 1; djTempo[2].k = '';
   clearTimeout(dj2.seekT); dj2.seekT = 0; dj2.seekWant = null; dj2._wd = null;
   clearInterval(dj2.tick); dj2.tick = 0;
   try { if (dj2.kind === 'yt' && dj2.player){ dj2.player.stopVideo(); dj2.player.destroy(); } } catch(e){}
@@ -43032,8 +43042,8 @@ function djBeatCycle(n){
   djBeatStart(n, order[0]);
 }
 function djBeatStart(n, beats){
-  const bpm = +$('dj' + n + 'Meta')._bpm || 0;
-  if (!bpm){ showToast('No tempo known for this song, so no beat loop'); return; }
+  const bpm = djTempoBase(n);
+  if (!bpm){ showToast('No tempo known for this song, so no beat loop or tap the beat first'); return; }
   const now = n === 2 ? dj2Now() : (djDeck() ? djDeck().player.getCurrentTime() || 0 : 0), dur = n === 2 ? dj2.dur : (djDeck() ? djDeck().player.getDuration() || 0 : 0);
   if (!dur || (n === 2 && !dj2.ready) || (n === 1 && liveActive())) return;
   const a = Math.round(now * 10) / 10, b = a + beats * 60 / bpm;
@@ -43049,6 +43059,66 @@ function djBeatSync(){
   const l1 = $('dj1Loop'); if (l1){ l1.classList.toggle('is-active', !!(djLoop && !djLoop.beat)); l1.setAttribute('aria-pressed', String(!!(djLoop && !djLoop.beat))); }
   const l2 = $('dj2Loop'); if (l2){ l2.classList.toggle('is-active', !!(dj2Loop && !dj2Loop.beat)); l2.setAttribute('aria-pressed', String(!!(dj2Loop && !dj2Loop.beat))); }
 }
+// #943 #944: tempo per deck. The embeds give no audio, so a tempo cannot be heard: it comes from the song's known BPM or from tapping the beat,
+// and the speed (playback rate) of the deck's player is nudged in 0.1 BPM steps. YouTube and uploaded audio can change speed; SoundCloud cannot,
+// so there the tapped tempo only feeds beat loops. Loops and markers stay in song time, so they are unaffected by the rate.
+var djTempo = { 1: { k: '', base: 0, rate: 1, taps: [] }, 2: { k: '', base: 0, rate: 1, taps: [] } };
+function djRateCan(n){
+  if (n === 2) return !!(dj2.kind === 'yt' && dj2.yt && dj2.ready && dj2.yt.setPlaybackRate);
+  const ad = djDeck(); if (!ad || liveActive() || ad.kind === 'cast' || ad.kind === 'sc') return false;
+  return !!((ad.kind === 'au' && ad.audioEl) || (ad.player.setPlaybackRate && ad.player.getPlaybackRate));
+}
+function djRateSet(n, r){   // returns the rate the player really took (YouTube rounds to what it offers), or 0 when it cannot
+  r = Math.min(2, Math.max(0.25, r));
+  try {
+    if (n === 2){ dj2.yt.setPlaybackRate(r); return +dj2.yt.getPlaybackRate() || r; }
+    const ad = djDeck();
+    if (ad.kind === 'au' && ad.audioEl){ ad.audioEl.playbackRate = r; return ad.audioEl.playbackRate || r; }
+    ad.player.setPlaybackRate(r); return +ad.player.getPlaybackRate() || r;
+  } catch(e){ return 0; }
+}
+function djTempoBase(n){ const t = djTempo[n]; return t.base > 0 ? t.base : (+$('dj' + n + 'Meta')._bpm || 0); }
+function djTempoHold(ad){ return !!(djOn && djTempo[1].rate !== 1 && ad === djDeck()); }   // the podcast speed button must not undo a DJ speed
+function djTempoSync(n){
+  if (!document.body.classList.contains('dj-pro')) return;
+  const t = djTempo[n], key = n === 2 ? dj2.videoId : djKey();
+  if (t.k !== key){ const had = t.rate !== 1 && t.k; t.k = key; t.base = 0; t.rate = 1; t.taps = []; if (had && djRateCan(n)) djRateSet(n, 1); }
+  const base = djTempoBase(n), can = djRateCan(n), el = $('dj' + n + 'Bpm'), note = $('dj' + n + 'TempoNote');
+  const txt = base ? (Math.round(base * t.rate * 10) / 10).toFixed(1) + ' BPM' : '-- BPM';
+  if (el.textContent !== txt) el.textContent = txt;
+  const rb = $('dj' + n + 'Tempo').querySelector('[data-dt=reset]'); if (rb.hidden !== (t.rate === 1)) rb.hidden = t.rate === 1;
+  const msg = !key ? '' : !can ? (key && (n === 2 ? dj2.kind === 'sc' : (djDeck() && djDeck().kind === 'sc')) ? 'SoundCloud cannot change speed. Tap still sets the tempo for beat loops' : '') : (!base ? 'Tap the beat to set a tempo, then use + and -' : '');
+  if (note._m !== msg){ note._m = msg; note.textContent = msg; note.hidden = !msg; }
+}
+function djTempoGo(n, act){
+  const t = djTempo[n]; djTempoSync(n);
+  if (act === 'tap'){
+    const now = performance.now(); if (t.taps.length && now - t.taps[t.taps.length - 1] > 2000) t.taps = [];
+    t.taps.push(now); t.taps = t.taps.slice(-8);
+    if (t.taps.length < 3){ $('dj' + n + 'Bpm').textContent = 'Tap on'; return; }
+    const bpm = 60000 / ((t.taps[t.taps.length - 1] - t.taps[0]) / (t.taps.length - 1));
+    if (bpm < 40 || bpm > 300){ t.taps = []; return; }
+    t.base = bpm / (t.rate || 1);   // what is heard is the sped-up song, so the song's own tempo is the tapped one over the rate
+    $('dj' + n + 'Meta')._bpm = t.base; djTempoSync(n); return;   // beat loops read this
+  }
+  if (act === 'reset'){ if (djRateCan(n)) djRateSet(n, 1); t.rate = 1; djTempoSync(n); return; }
+  if (!djRateCan(n)){ djTempoSync(n); showToast(n === 2 && dj2.kind === 'sc' || (n === 1 && djDeck() && djDeck().kind === 'sc') ? 'SoundCloud cannot change speed, so this deck stays at its own tempo' : 'This player cannot change speed'); return; }
+  const base = djTempoBase(n); if (!base){ showToast('Tap the beat first so there is a tempo to nudge'); return; }
+  const want = Math.round((base * t.rate + (act === '+' ? 0.1 : -0.1)) * 10) / 10, got = djRateSet(n, want / base);
+  if (!got){ showToast('This player cannot change speed'); return; }
+  t.rate = Math.abs(got - 1) < 0.0005 ? 1 : got; djTempoSync(n);
+}
+['1', '2'].forEach(n => {
+  const row = $('dj' + n + 'Tempo'); let rep = 0, held = false;
+  const stop = () => { clearTimeout(rep); clearInterval(rep); rep = 0; };
+  row.addEventListener('pointerdown', e => {
+    const b = e.target.closest('[data-dt]'); if (!b || e.button) return;
+    const a = b.dataset.dt; held = true; djTempoGo(+n, a);
+    if (a === '+' || a === '-'){ stop(); rep = setTimeout(() => { rep = setInterval(() => djTempoGo(+n, a), 110); }, 450); }
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => row.addEventListener(ev, stop));
+  row.addEventListener('click', e => { const b = e.target.closest('[data-dt]'); if (!b) return; if (e.detail === 0) djTempoGo(+n, b.dataset.dt); });   // keyboard presses (pointer ones ran on pointerdown)
+});
 $('dj1Beat').addEventListener('click', () => djBeatCycle(1));
 $('dj2Beat').addEventListener('click', () => djBeatCycle(2));
 $('dj2Loop').addEventListener('click', dj2LoopToggle);
