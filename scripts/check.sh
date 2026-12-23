@@ -29,3 +29,4 @@ node scripts/test-uploads.js --no-browser >/dev/null
 node scripts/test-radio-and-skip.js >/dev/null
 node scripts/test-radio-now.js >/dev/null
 node scripts/test-has-rules.js >/dev/null
+node scripts/test-upgrade-prompt.js --no-browser >/dev/null
