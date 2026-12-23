@@ -21355,6 +21355,60 @@ function openRefreshLinkPicker(plId, trackIdx){
   });
 }
 
+// #864: last-resort "Paste a link" inside the picker above. Strict allowlist:
+// only a single YouTube video or a single SoundCloud track on youtube.com,
+// music.youtube.com, youtu.be or soundcloud.com (www./m. prefixes allowed),
+// https only, length-capped. Playlists, channels and every other host return null.
+// RELINK_PASTE_START
+const RELINK_PASTE_MAX = 300;
+function parseRelinkPaste(input){
+  if (typeof input !== 'string') return null;
+  input = input.trim();
+  if (!input || input.length > RELINK_PASTE_MAX || /\s/.test(input)) return null;
+  let url;
+  try { url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(input) ? input : 'https://' + input); }
+  catch(e){ return null; }
+  if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
+  const host = url.hostname.toLowerCase();
+  const parts = url.pathname.split('/').filter(Boolean);
+  const idOk = (v) => typeof v === 'string' && /^[A-Za-z0-9_-]{11}$/.test(v);
+  if (host === 'youtu.be'){
+    return idOk(parts[0]) ? { kind: 'youtube', id: parts[0] } : null;
+  }
+  if (['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com'].indexOf(host) >= 0){
+    if (parts[0] === 'watch'){
+      const v = url.searchParams.get('v');
+      return idOk(v) ? { kind: 'youtube', id: v } : null;
+    }
+    if ((parts[0] === 'shorts' || parts[0] === 'embed' || parts[0] === 'live') && idOk(parts[1])) return { kind: 'youtube', id: parts[1] };
+    return null;
+  }
+  if (['soundcloud.com', 'www.soundcloud.com', 'm.soundcloud.com'].indexOf(host) >= 0){
+    if (parts.length !== 2 || /^(sets|likes|reposts|tracks|albums|popular-tracks)$/.test(parts[1])) return null;
+    if (/^(you|stream|search|upload|discover|charts|stations|people|tags|pages|settings|notifications|messages|pro|premium)$/.test(parts[0])) return null;
+    if (!/^[A-Za-z0-9_.-]+$/.test(parts[0]) || !/^[A-Za-z0-9_.%-]+$/.test(parts[1])) return null;
+    return { kind: 'soundcloud', url: 'https://soundcloud.com/' + parts[0] + '/' + parts[1] };
+  }
+  return null;
+}
+// RELINK_PASTE_END
+// Resolves a parsed paste into a picker candidate, or null when it can't play.
+async function resolveRelinkPaste(p, t){
+  if (p.kind === 'soundcloud'){
+    const data = await fetchSoundCloudLink(p.url);
+    if (!data || data.kind !== 'track' || !data.scId) return null;
+    return { videoId: soundCloudVideoId(data.scId), title: data.title || '', channel: data.artist || '',
+      duration: Math.round((data.duration || 0) / 1000), image: data.image || '', source: 'soundcloud' };
+  }
+  let title = '', channel = '';
+  try{
+    const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + p.id));
+    if (r.status === 401 || r.status === 403 || r.status === 404) return null;   // removed, private or not embeddable
+    if (r.ok){ const d = await r.json().catch(() => ({})); title = String(d.title || ''); channel = String(d.author_name || ''); }
+  } catch(e){}   // offline/blocked: still accept the id, the player will say if it fails
+  return { videoId: p.id, title: title || t.title, channel, duration: 0, source: 'youtube' };
+}
+
 // SoundCloud uploads for the picker above, in the same candidate shape as
 // /search's YouTube ones - videoId is the synthetic 'sc:<id>' that native
 // SoundCloud playback plays from (soundCloudVideoId), so picking one relinks
@@ -21418,11 +21472,14 @@ function stageRelinkCandidates(candidates, plId, trackIdx, t, forVideo){
     '<div class="step">' + (forVideo ? 'Pick a video for &ldquo;' : 'Pick a new link for &ldquo;') + escapeHtml(label) + '&rdquo;</div>' +
     '<div class="search-results link-grid" id="relinkCandidates">' + rows + '</div>' +
     albumChkHtml +
+    '<button type="button" class="btn-ghost" id="relinkPasteBtn" style="width:100%;margin-bottom:8px;font-size:13px;opacity:.8">Not here? Paste a link</button>' +
+    '<div id="relinkPasteRow" hidden style="display:none;gap:8px;margin-bottom:8px">' +
+      '<input id="relinkPasteInput" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="' + RELINK_PASTE_MAX + '" placeholder="YouTube or SoundCloud link" aria-label="YouTube or SoundCloud link" style="flex:1;min-width:0">' +
+      '<button type="button" class="btn-ghost" id="relinkPasteGo">Use</button>' +
+    '</div>' +
     '<button class="btn-ghost" id="relinkBackBtn" style="width:100%">Cancel</button>';
   relinkDragCtx = { list, t };
-  importStage.querySelectorAll('#relinkCandidates .search-pick').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const c = list[parseInt(btn.dataset.i, 10)];
+  const choose = (c) => {
       const chk = $('relinkAlbumChk');
       if (c && forVideo){
         // #870: choosing a video is not a "wrong match" correction, so it skips the link-fix feedback
@@ -21433,8 +21490,37 @@ function stageRelinkCandidates(candidates, plId, trackIdx, t, forVideo){
         if (c.videoId !== currentVideoId) logLinkFix(plId, t, list, c, currentVideoId);
         applyRelinkChoice(plId, trackIdx, c, !!(chk && chk.checked));
       }
-    });
+  };
+  importStage.querySelectorAll('#relinkCandidates .search-pick').forEach(btn => {
+    btn.addEventListener('click', () => choose(list[parseInt(btn.dataset.i, 10)]));
   });
+  // #864: paste path, secondary and hidden until asked for. Tries the clipboard
+  // first (one tap when a link is copied); otherwise shows a compact input.
+  const pasteBtn = $('relinkPasteBtn'), pasteRow = $('relinkPasteRow'), pasteInput = $('relinkPasteInput');
+  let pasteBusy = false;
+  const usePasted = async (raw) => {
+    if (pasteBusy) return;
+    const p = parseRelinkPaste(raw);
+    if (!p){ showToast('Paste a YouTube or SoundCloud song link.'); return; }
+    pasteBusy = true;
+    try{
+      const c = await resolveRelinkPaste(p, t);
+      if (!$('relinkCandidates')) return;   // overlay closed or reused meanwhile
+      if (!c){ showToast('That link can\'t be played here.'); return; }
+      choose(c);
+    } catch(e){ showToast('Couldn\'t load that link.'); }
+    finally { pasteBusy = false; }
+  };
+  const showPasteRow = () => { pasteBtn.style.display = 'none'; pasteRow.hidden = false; pasteRow.style.display = 'flex'; pasteInput.focus(); };
+  pasteBtn.addEventListener('click', async () => {
+    let clip = '';
+    try{ clip = (await navigator.clipboard.readText()) || ''; } catch(e){}
+    if (clip && parseRelinkPaste(clip)){ usePasted(clip); return; }
+    showPasteRow();
+    if (clip) showToast('Paste a YouTube or SoundCloud song link.');
+  });
+  $('relinkPasteGo').addEventListener('click', () => usePasted(pasteInput.value));
+  pasteInput.addEventListener('keydown', (e) => { if (e.key === 'Enter'){ e.preventDefault(); usePasted(pasteInput.value); } });
   $('relinkBackBtn').addEventListener('click', closeImportOverlay);
 }
 
@@ -28459,6 +28545,9 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // at render time (highest version as the heading, duplicate lines dropped),
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
+  { version: 622, date: '2026-12-23', items: [
+    'Fix this song: if the right version isn\'t in the list, tap Paste a link under it and use a YouTube or SoundCloud song link. It plays and sticks like any other pick. (#864)',
+  ] },
   { version: 621, date: '2026-12-23', items: [
     'DJ mode on a phone: every key now has a touch button. Each deck shows a row of big marker chips under its bar (tap one to jump there, press and hold to remove it, Undo brings it back), a Start button restarts the deck, and all deck buttons, tempo buttons and sliders are at least 44 px tall. Computers with a keyboard look the same as before. (#945)',
   ] },
