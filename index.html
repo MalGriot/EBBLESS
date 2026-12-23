@@ -13947,6 +13947,7 @@ function liveStart(st){
 function liveStartNow(st, fromStation){
   if (!fromStation){ liveStaticBurst(); try { pausePlayback(); } catch(e){} }
   liveSt = st; liveTry = 0; liveArtId = '';
+  try { stallReset(); } catch(e){}   // #849: a skip countdown already running for the song must not end the station
   rsDetail(st).then(() => { if (liveSt === st) liveArt(); });
   rmGet('/json/url/' + encodeURIComponent(st.id)).catch(() => {});   // the directory asks apps to count a listen
   showToast('Live radio can include ads and talk.', null, 'live-note');
@@ -47474,6 +47475,11 @@ const STALL_SKIP_MS = 10000, STALL_SKIP_GRACE_MS = 5000;
 let stallKey = '', stallPos = -1, stallSince = 0, stallTimer = null, stallCancelled = '', stallDue = 0;
 const stallMsg = (n) => 'Song not playing. Skipping to the next in ' + n + 's';
 function stallClear(){ clearTimeout(stallTimer); stallTimer = null; }
+// drop a running countdown and its prompt, and count from zero next time
+function stallReset(){
+  stallKey = '';
+  if (stallTimer){ stallClear(); toastClose('stall'); }
+}
 function stallWatch(ad){
   const key = state.queuePos + ':' + (ad.videoId || '');
   const cur = ad.player.getCurrentTime ? (+ad.player.getCurrentTime() || 0) : 0;
@@ -47505,6 +47511,9 @@ function stallWatch(ad){
 function updateSeekUI(){
   releaseSoundGates();
   updateAdLoadingIcon();
+  // #849: live radio holds the playing state while the song deck sits paused under it, so none of the
+  // song watchers below (stall skip, ad dodge, track-end crossfade) may act on that still clock
+  if (liveActive()){ stallReset(); return; }
   maybeDodgeAd();
   iosLockedStallCheck();
   const ad = activeDeck();
