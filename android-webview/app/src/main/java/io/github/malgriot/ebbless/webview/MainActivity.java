@@ -15,6 +15,7 @@ import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.view.View;
 import android.webkit.CookieManager;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -263,6 +264,25 @@ public class MainActivity extends Activity {
     @Override protected void onStop() {
         voiceTeardown(true);
         super.onStop();
+    }
+
+    private static final int FILE_CHOOSER = 621;
+    private ValueCallback<Uri[]> fileChosen;   // must always be answered, or the page's file input stays dead
+
+    @Override protected void onActivityResult(int code, int result, Intent data) {
+        if (code != FILE_CHOOSER) { super.onActivityResult(code, result, data); return; }
+        ValueCallback<Uri[]> done = fileChosen;
+        fileChosen = null;
+        if (done == null) return;
+        java.util.ArrayList<Uri> picked = new java.util.ArrayList<>();
+        if (result == RESULT_OK && data != null) {
+            android.content.ClipData many = data.getClipData();   // more than one file comes here, not in getData()
+            if (many != null) for (int i = 0; i < many.getItemCount(); i++) picked.add(many.getItemAt(i).getUri());
+            else picked.add(data.getData());
+        }
+        // content: only, so nothing can hand the page a file path from inside the app's own storage
+        picked.removeIf(u -> u == null || !"content".equals(u.getScheme()));
+        done.onReceiveValue(picked.isEmpty() ? null : picked.toArray(new Uri[0]));
     }
 
     @Override protected void onDestroy() {
@@ -734,6 +754,15 @@ public class MainActivity extends Activity {
         syncAdScript();
         AdBlock.refreshRemote(this, () -> runOnUiThread(() -> syncAdScript()));
         web.setWebChromeClient(new WebChromeClient() {
+            // the page's file inputs (Add your songs, Change art, picture vibes): Android's own picker, no storage permission needed
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> done, FileChooserParams p) {
+                if (fileChosen != null) fileChosen.onReceiveValue(null);
+                fileChosen = done;
+                Intent i = p.createIntent();
+                i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+                try { startActivityForResult(i, FILE_CHOOSER); return true; }
+                catch (android.content.ActivityNotFoundException e) { fileChosen = null; return false; }
+            }
             // window.open (Google's sign-in popup, outbound links): catch the URL, never show a second window
             @Override public boolean onCreateWindow(WebView v, boolean dialog, boolean gesture, Message msg) {
                 WebView tmp = new WebView(MainActivity.this);
