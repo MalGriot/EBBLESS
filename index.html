@@ -15162,7 +15162,7 @@ function makeSwipeAway(el, isShown, dismiss){
 // (ad status) over everything else. Nothing here animates beyond opacity/transform.
 let toastLive = null;            // {key, prio, close()} of what is showing now
 const toastQ = [];               // waiting entries {key, prio, msg, action, ms, show}
-const TOAST_PRIO = { stall: 2, ad: 1 };
+const TOAST_PRIO = { stall: 2, playnext: 1.5, ad: 1 };   // playnext: a question the listener just asked for (#826)
 function toastEnd(){
   clearTimeout(toastTimer);
   const cur = toastLive; toastLive = null;
@@ -30694,15 +30694,29 @@ document.addEventListener('click', (e) => {
   if (row){
     const idx = +row.dataset.idx, t = pl.tracks[idx];
     if (!t || !t.videoId){ showToast('That song isn\u2019t matched yet, so it can\u2019t play next'); return; }
-    queuePlayNext(idx, plId);
-    showToast('Plays next');
+    const vid = t.videoId;
+    askPlayNext('Play \u201C' + t.title + '\u201D next?', () => {
+      const now = playlistById(plId), at = now && now.tracks[idx] && now.tracks[idx].videoId === vid ? idx : now ? now.tracks.findIndex(x => x.videoId === vid) : -1;
+      if (at < 0){ showToast('That song isn\u2019t in the list any more'); return; }
+      queuePlayNext(at, plId);
+      showToast('Plays next', null, 'playnext');
+    });
     return;
   }
   if (isArtistEntry(pl)){ showToast('An artist is too much to queue at once. Open it and Cmd/Ctrl-click a song or album.'); return; }
   if (isPodcastEntry(pl)){ showToast('A whole podcast is too much to queue at once. Open it and Cmd/Ctrl-click an episode.'); return; }
-  const n = queuePlayNextCollection(plId);
-  showToast(n ? (n === 1 ? '1 song plays next' : n + ' songs play next') : 'Nothing to play next in there');
+  const count = validIndices(pl).length;
+  if (!count){ showToast('Nothing to play next in there'); return; }
+  askPlayNext('Play \u201C' + pl.name + '\u201D next? (' + (count === 1 ? '1 song' : count + ' songs') + ')', () => {
+    const n = queuePlayNextCollection(plId);
+    showToast(n ? (n === 1 ? '1 song plays next' : n + ' songs play next') : 'Nothing to play next in there', null, 'playnext');
+  });
 }, true);
+// #826: it asks first. One tap on "Play next" says yes; leaving the question alone (or its x) says no.
+function askPlayNext(msg, yes){
+  toastClose('playnext');   // a second Cmd/Ctrl-click asks about the new pick, with its full time to answer
+  showToast(msg, { label: 'Play next', run: yes }, 'playnext');
+}
 // #827: double-clicking a library thumb (playlist, album, artist, podcast) plays it at once. The first click of the pair
 // already opened its page, which slides over the thumb, so the second click lands on the page: it is caught here, the
 // page is closed again, and the thumb plays. Mouse only (touch keeps its single tap); modifier clicks are play next, above.
