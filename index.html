@@ -2694,12 +2694,13 @@ body.dj-pro .dj-track.has-wave{height:28px}
 .dj-mark{touch-action:none;user-select:none;-webkit-user-select:none}
 .dj-mark.is-drag{z-index:6;transform:translateX(-50%) scale(1.2)}
 .dj-mark:focus-visible{outline:2px solid #fff;outline-offset:1px}
-.dj-ms.is-hover{bottom:calc(100% + 24px)}
-.dj-ms .dj-zm{display:none;position:relative;width:160px;height:10px;margin-top:3px;overflow:hidden;border-top:1px solid rgba(255,255,255,.4)}
-.dj-ms .dj-zm::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--accent)}
-.dj-ms .dj-zt{position:absolute;left:-16px;top:0;width:352px;height:6px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 1px,transparent 1px 16px)}
-.dj-ms:not(.is-hover) .dj-zm{display:block}
-.dj-ms{position:absolute;bottom:calc(100% + 26px);transform:translateX(-50%);padding:2px 7px;border-radius:5px;background:rgba(0,0,0,.82);color:#fff;font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:7;font-variant-numeric:tabular-nums}
+.dj-ms{position:absolute;bottom:calc(100% + 3px);transform:translateX(-50%);transform-origin:50% 100%;padding:3px 8px 4px;border-radius:6px;background:var(--dj-c,rgba(0,0,0,.82));color:var(--on-accent,#fff);font-size:11px;font-weight:700;line-height:1.15;text-align:center;white-space:nowrap;pointer-events:none;z-index:7;font-variant-numeric:tabular-nums}
+.dj-ms .dj-ms-t,.dj-ms .dj-ms-n{display:block}
+.dj-ms .dj-ms-n{font-size:9px;opacity:.85}
+.dj-ms.is-hover{transform:translateX(-50%) scale(1.25)}
+.dj-zbar{position:absolute;inset:-6px 0;overflow:hidden;border-radius:4px;background:rgba(0,0,0,.78);z-index:5;pointer-events:none}
+.dj-zbar::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--accent)}
+.dj-zbar .dj-zt{position:absolute;left:0;top:0;bottom:0;width:calc(var(--zp,40px) * 12);background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 1px,transparent 1px var(--zp,40px))}
 .dj-deck.is-selected{outline:2px solid var(--player-accent,var(--accent));outline-offset:4px;border-radius:6px}   /* a selected deck is outlined AND its title starts with a check, so it does not rely on colour */
 .dj-deck.is-selected .dj-deck-title::before{content:'\2713  '}
 .dj-deck-title,.dj-deck-bar{cursor:pointer}
@@ -28434,7 +28435,8 @@ feedbackModal.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.pr
 // so keep adding one entry per deploy as before.
 const WHATS_NEW = [
   { version: 620, date: '2026-12-23', items: [
-    'Eco mode: CuRRentSSsss now shows its fully bloomed picture instead of a black tile, and ON AIR stays still (it no longer fades between its picture and the song art). Everything else Eco turns off stays off. (#937)'
+    'Eco mode: CuRRentSSsss now shows its fully bloomed picture instead of a black tile, and ON AIR stays still (it no longer fades between its picture and the song art). Everything else Eco turns off stays off. (#937)',
+    'DJ mode: hover a marker and it grows into a pill showing its time (like 0:38) with the marker number under it (like -2-). While you drag a marker the whole progress bar zooms in around it (30 s, 10 s, 1 s, then 0.1 s wide as you drag further up, down to single milliseconds), and the time grows bigger the further up you drag. You can also drop a song from the queue or library on the DJ button: it turns DJ on and loads the song on Deck 2.',
   ] },
   { version: 619, date: '2026-12-22', items: [
     'Fix songs that won\'t play now actually fixes them, and fast. It checks which songs have a dead or missing link, finds a new version for just those (several at a time) and leaves the working songs alone. Before, it re-searched the whole playlist one song at a time and kept handing back the same broken link.',
@@ -42558,26 +42560,35 @@ function djMarkAdd(n){
   djMarkPut(n, i, t, false, key); djBuzz(12);
   showToast(djMarkLabel(n, i) + ' set at ' + djFmtMs(t), { label: 'Undo', run: () => djMarkPut(n, i, null, false, key) });
 }
-// #936: the time label over a marker. While dragging it grows and shows a ruler zoomed around the marker (30 s, 10 s, 1 s, 0.1 s wide as you drag further up)
-function djMsShow(track, cur, left, ratio){
+// #936: the time label over a marker. While dragging, the progress bar itself zooms in around the marker (30 s, 10 s, 1 s, 0.1 s wide as you drag further up)
+// and the timestamp scales up with the drag distance. The marker sits at the bar's center while it is zoomed; the ticks slide past it (transform only).
+function djMsShow(track, cur, left, ratio, dy, m){
   let r = track.querySelector('.dj-ms');
-  if (!r){ r = document.createElement('span'); r.className = 'dj-ms'; r.innerHTML = '<span class="dj-ms-t"></span><span class="dj-zm"><span class="dj-zt"></span></span>'; track.appendChild(r); }
-  r.style.left = left;
-  const lvl = ratio === 1 ? 0 : ratio === 0.1 ? 1 : ratio === 0.01 ? 2 : 3, span = [30, 10, 1, 0.1][lvl], step = span / 10;
-  r.firstChild.textContent = djFmtMs(cur) + ['', '  fine', '  finer', '  1 ms steps'][lvl];
-  r.style.fontSize = (11 + lvl * 2) + 'px';
-  const zm = r.lastChild;
-  zm.firstChild.style.transform = 'translateX(' + (-(cur % step) / step * 16).toFixed(2) + 'px)';
+  if (!r){ r = document.createElement('span'); r.className = 'dj-ms'; r.innerHTML = '<span class="dj-ms-t"></span><span class="dj-ms-n"></span>'; track.appendChild(r); }
+  const lvl = ratio === 1 ? 0 : ratio === 0.1 ? 1 : ratio === 0.01 ? 2 : 3, win = [30, 10, 1, 0.1][lvl], zoomed = true;
+  const W = Math.max(1, track.getBoundingClientRect().width), step = win / 10, per = W / 10;
+  let z = track.querySelector('.dj-zbar');
+  if (zoomed){
+    if (!z){ z = document.createElement('span'); z.className = 'dj-zbar'; z.innerHTML = '<span class="dj-zt"></span>'; track.appendChild(z); }
+    z.style.setProperty('--zp', per.toFixed(2) + 'px');
+    z.firstChild.style.transform = 'translateX(' + (-per - (cur % step) / step * per).toFixed(2) + 'px)';
+  } else if (z) z.remove();
+  const pos = zoomed ? '50%' : left;
+  r.style.left = pos; if (m) m.style.left = pos;
+  r.firstChild.textContent = djFmtMs(cur);
+  r.lastChild.textContent = m ? '-' + m.textContent + '-' : '';
+  r.style.setProperty('--dj-c', m ? m.style.getPropertyValue('--dj-c') : '');
+  r.style.transform = 'translateX(-50%) scale(' + (1 + Math.min(1, (dy || 0) / 160) * 1.1 + lvl * 0.1).toFixed(3) + ')';
 }
-// #938: hover shows the marker's time at once (a title attribute waits about a second)
+// #938: hover grows the marker into a pill with its time (a title attribute waits about a second) and the marker number below, centered
 function djMsHover(m, track, getT){
-  m.addEventListener('pointerenter', () => { if (m.classList.contains('is-drag')) return; const r0 = track.querySelector('.dj-ms'); if (r0) r0.remove(); const r = document.createElement('span'); r.className = 'dj-ms is-hover'; r.textContent = djFmtMs(getT()); r.style.left = m.style.left; track.appendChild(r); });
+  m.addEventListener('pointerenter', () => { if (m.classList.contains('is-drag')) return; const r0 = track.querySelector('.dj-ms'); if (r0) r0.remove(); const r = document.createElement('span'); r.className = 'dj-ms is-hover'; r.innerHTML = '<span class="dj-ms-t"></span><span class="dj-ms-n"></span>'; r.firstChild.textContent = djFmtMs(getT()); r.lastChild.textContent = '-' + m.textContent + '-'; r.style.setProperty('--dj-c', m.style.getPropertyValue('--dj-c')); r.style.left = m.style.left; track.appendChild(r); });
   m.addEventListener('pointerleave', () => { if (m.classList.contains('is-drag')) return; const r = track.querySelector('.dj-ms.is-hover'); if (r) r.remove(); });
 }
 function djMarkBind(m, n, i, t, dur, track, onJump, key){
   djMsHover(m, track, () => t);
   let st = null;
-  const home = () => { m.style.left = Math.min(100, t / dur * 100).toFixed(3) + '%'; m.classList.remove('is-drag'); const r = track.querySelector('.dj-ms'); if (r) r.remove(); };
+  const home = () => { m.style.left = Math.min(100, t / dur * 100).toFixed(3) + '%'; m.classList.remove('is-drag'); track.querySelectorAll('.dj-ms,.dj-zbar').forEach(x => x.remove()); };
   const end = () => { if (st) clearTimeout(st.hold); st = null; };
   m.addEventListener('pointerdown', (e) => {
     e.stopPropagation(); if (e.button > 0) return;
@@ -42594,12 +42605,12 @@ function djMarkBind(m, n, i, t, dur, track, onJump, key){
     const ratio = dy >= 130 ? 0.001 : dy >= 80 ? 0.01 : dy >= 30 ? 0.1 : 1, w = Math.max(1, track.getBoundingClientRect().width);
     st.cur = Math.max(0, Math.min(dur, st.cur + (e.clientX - st.lx) / w * dur * ratio)); st.lx = e.clientX;
     const left = Math.min(100, st.cur / dur * 100).toFixed(3) + '%'; m.style.left = left;
-    djMsShow(track, st.cur, left, ratio);
+    djMsShow(track, st.cur, left, ratio, dy, m);
   });
   m.addEventListener('pointerup', (e) => {
     if (!st || e.pointerId !== st.id) return;
     const s = st; end();
-    const ro = track.querySelector('.dj-ms'); if (ro) ro.remove();
+    track.querySelectorAll('.dj-ms,.dj-zbar').forEach(x => x.remove());
     if (s.held) return;
     if (s.moved){ djMarkPut(n, i, s.cur, false, key); djBuzz(8); }
     else onJump(t);
@@ -43165,13 +43176,24 @@ function djDropOn(n){
   });
 }
 document.body.appendChild($('djDrop'));
+var djPendSrc = null;   // #942: a song being dragged while DJ mode is off; dropping it on the DJ button turns DJ on and loads it on deck 2
 document.addEventListener('dragstart', (e) => {
-  djDropEnd();
-  if (!djOn) return;
+  djDropEnd(); djPendSrc = null;
   const src = djDragFrom(e.target); if (!src) return;
+  if (!djOn){ djPendSrc = src; return; }
   setTimeout(() => { if (e.defaultPrevented) return; djDragSrc = src; djDropShow(); }, 0);   // after the app's own handlers have run, and not inside the drag start itself
 }, true);
-document.addEventListener('dragend', djDropEnd, true);
+document.addEventListener('dragend', () => { djDropEnd(); setTimeout(() => { djPendSrc = null; }, 0); }, true);
+['playerDjBtn', 'djBtn'].forEach(id => {
+  const b = $(id); if (!b) return;
+  b.addEventListener('dragover', (e) => { if (!(djPendSrc || djDragSrc)) return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy'; });
+  b.addEventListener('drop', (e) => {
+    const src = djPendSrc || djDragSrc; if (!src) return;
+    e.preventDefault(); e.stopPropagation(); djPendSrc = null;
+    if (!djOn) djToggle(true);
+    djDragSrc = src; djDropOn(2);
+  });
+});
 document.querySelectorAll('.dj-drop-zone').forEach(z => {
   z.addEventListener('dragover', (e) => { if (!djDragSrc) return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy'; z.classList.add('is-over'); views.player.classList.remove('is-drop-target'); });
   z.addEventListener('dragleave', () => z.classList.remove('is-over'));
