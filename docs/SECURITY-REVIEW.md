@@ -137,3 +137,10 @@ automates the greppable parts.
   route. Left: a public name that resolves to a private address is not looked up first
   (Cloudflare's network does not route Workers to private ranges), same as the podcast routes;
   the per-IP throttle is the approximate per-colo counter.
+- 2026-12-24: songs added from the device (#621, the UPLOADS block in `index.html`) reviewed. File names and
+  tags are untrusted: control and text-direction characters stripped, cut at 200 characters, shown with
+  `textContent` or `escapeHtml` (tested with markup in a file name). Tag readers check every length against the
+  bytes in hand and read at most 8 MB; covers are re-drawn to a 128 px JPEG. Caps: 1 GB a song, 3,000 songs,
+  about 1 MB of cover thumbs. Out of space is reported and leaves no stray files. No route, no server storage, no
+  new cost. The Android app's file picker hands the page `content:` addresses only. Left: a played song's title
+  and artist go out in the same lookups as any other song.

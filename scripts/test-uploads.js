@@ -83,6 +83,9 @@ const pic = Buffer.from([0xFF, 0xD8, 0xFF, 1, 2, 3]);
     const songs = [['A - One.wav', wav(3, 300)], ['B - Gone.wav', wav(3, 400)], ['C - Three.wav', wav(20, 500)], [evil.replace(/"/g, "'") + '.wav', wav(2, 600)]];
     await p.goto('/index.html');
     await p.waitFor("document.readyState === 'complete' && document.querySelector('.lib-card')");
+    assert.ok(await p.waitFor("document.getElementById('splash').classList.contains('is-choice')", 30000), 'splash never offered Go');
+    await p.eval("document.getElementById('splashSkipTutorial').click(); true");
+    assert.ok(await p.waitFor("document.getElementById('splash').classList.contains('is-hidden')", 20000), 'splash never cleared');
     await check('picker: playable songs land in Uploads in order, damaged ones are skipped, adding twice changes nothing', async () => {
       await add(p, songs.concat([['broken.mp3', Buffer.alloc(5000, 7)], ['notes.txt', Buffer.from('hi')]]));
       assert.ok(await p.waitFor(pl('uploads') + '.length === 4'), 'not added');
@@ -100,6 +103,13 @@ const pic = Buffer.from([0xFF, 0xD8, 0xFF, 1, 2, 3]);
       await p.sleep(500);
       if (shotDir) await p.shot(path.join(shotDir, 'uploads-desktop.jpg'));
       assert.strictEqual(await p.eval('window.__xss || 0'), 0);
+    });
+    await check('"+ Add songs" inside Uploads opens the file picker, and an own song offers no link fixing', async () => {
+      assert.ok(await p.eval("(() => { let hit = 0; const i = document.getElementById('uploadFileInput'), h = (e) => { hit++; e.preventDefault(); }; i.addEventListener('click', h); document.getElementById('libplAddBtn').click(); i.removeEventListener('click', h); return hit === 1; })()"));
+      await p.eval("[...document.querySelectorAll('#libpl-panel .track-row button')].pop().closest('.track-row').querySelector('button:last-of-type').click()");
+      const menu = await p.waitFor("(document.querySelector('#trackCtxMenu.is-open') || {}).innerText", 4000);
+      assert.ok(menu && /Remove from playlist/.test(menu) && !/Fix this song/.test(menu), 'menu: ' + menu);
+      await p.eval("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); document.body.click()");
     });
     await check('playback goes past a song whose file is missing instead of stopping on it', async () => {
       await p.eval(`new Promise(r => { const id = ${pl('uploads')}[1].videoId, q = indexedDB.open('ebbless-uploads', 1); q.onsuccess = () => { const t = q.result.transaction('files', 'readwrite'); t.objectStore('files').delete(id); t.oncomplete = () => { q.result.close(); r(); }; }; })`);

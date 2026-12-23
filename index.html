@@ -23497,7 +23497,10 @@ function openAddSongsView(plId){
   $('asDone').addEventListener('click', closeImportOverlay);
   input.focus();
 }
-libplAddBtn.addEventListener('click', () => { if (openLibraryPanelId) openAddSongsView(openLibraryPanelId); });
+libplAddBtn.addEventListener('click', () => {
+  if (openLibraryPanelId === UPLOADS_ID) $('uploadFileInput').click();   // #621: Uploads takes files, not links
+  else if (openLibraryPanelId) openAddSongsView(openLibraryPanelId);
+});
 $('libplVibeBtn').addEventListener('click', () => {
   const pl = openLibraryPanelId ? getCachedPlaylist(openLibraryPanelId) : null;
   if (!isTypedVibe(pl)) return;
