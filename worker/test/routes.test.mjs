@@ -15,7 +15,7 @@ const CONTRACT = ['/admin/', '/album', '/amlist', '/amtrack', '/art', '/artist',
   '/nowplaying', '/owner/tier', '/playlist', '/playlistsearch', '/podads', '/podaudio', '/podcaption/collect',
   '/podcaption/start', '/podcast', '/podcastmatch', '/podepisode', '/podtext', '/patreon/', '/pool/affinity',
   '/s',
-  '/pool/signal', '/profile/delete', '/profile/fetch', '/profile/sync', '/redeem', '/report', '/sctracksearch',
+  '/pool/signal', '/profile/delete', '/profile/fetch', '/profile/sync', '/radionow', '/redeem', '/report', '/sctracksearch',
   '/search', '/similar', '/soundcloud', '/spotifyart', '/tags', '/tester-report', '/thisis', '/track',
   '/vibe-interpret', '/vibe-picture', '/voice/plan', '/waves', '/ytmix', '/ytplaylist', '/ytvideo'];
 

@@ -125,3 +125,15 @@ automates the greppable parts.
   unchanged. Client gates (`can()`, fLUX daily taste in raw localStorage) are UX only; the
   worker's voice cap is the enforced limit. No new route, no new write. Cost: voice LLM
   calls can rise to 100 per user per day while off, still under the global neuron ceiling.
+- 2026-12-23: `GET /radionow` (song or show on a radio station, #817, `worker/src/radio-now.js`)
+  reviewed. Anonymous, read-only, no KV, no AI, no secret. The caller sends only a station id
+  (strict UUID); the stream address comes from the Radio Browser directory, which anyone can
+  edit, so it is treated as untrusted: https only, no IP literals, localhost or internal names,
+  re-checked on every redirect (4 hops at most), 160 KB and 7 s caps, and the stream is always
+  hung up. The title is decoded, stripped of control characters, capped at 160 characters and
+  shown with `textContent`. 60 asks per 10 minutes per IP, titles cached 30 s and addresses a
+  day, generic errors. Cost: one request per 45 s per listener with the app on screen, so the
+  free tier's 100,000 requests a day is about 1,250 listening hours, shared with every other
+  route. Left: a public name that resolves to a private address is not looked up first
+  (Cloudflare's network does not route Workers to private ranges), same as the podcast routes;
+  the per-IP throttle is the approximate per-colo counter.

@@ -35,6 +35,7 @@ import { PodCaptioner, PodCaptionBudget, POD_CAPTION_CHUNK_BYTES } from './pod-c
 import { handleVibePicture } from './vibe-picture.js';
 import { handlePodAds } from './pod-ads.js';
 import { isPublicUrl, fetchPublic } from './public-url.js';
+import { handleRadioNow } from './radio-now.js';
 export { PodCaptioner, PodCaptionBudget };
 import { VoiceQuota } from './voice-quota.js';
 import { handleVoicePlan } from './voice.js';
@@ -5251,6 +5252,7 @@ export default {
       if (url.pathname === '/podaudio') return await handlePodAudio(url);
       if (url.pathname === '/podepisode') return await handlePodEpisode(url, ctx);
       if (url.pathname === '/podcaption/start' || url.pathname === '/podcaption/collect') return await handlePodCaption(request, url, env);
+      if (url.pathname === '/radionow') return await handleRadioNow(request, url, ctx, { json, envCache, overIpLimit });
       if (url.pathname === '/lyrics') return await handleLyrics(url, ctx);
       if (url.pathname === '/artistinfo') return await handleArtistInfo(url, ctx);
       if (url.pathname === '/amlist') return await handleAppleMusicList(url, ctx);
