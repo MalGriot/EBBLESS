@@ -13671,7 +13671,7 @@ function rmSheetSync(){
   const mine = !!liveSt && liveSt.id === rmSel.id, mode = mine ? liveMode : 'idle', on = mode === 'playing' || mode === 'loading';
   b.innerHTML = on ? rsStopIcon() : rsPlayIcon();
   b.setAttribute('aria-label', (on ? 'Stop ' : 'Tune in to ') + rmSel.name + (on ? ' live' : ' live'));
-  n.textContent = mode === 'playing' ? 'Live now.' : mode === 'loading' ? 'Connecting to the station\u2026' : mode === 'error' ? 'Could not reach this station. Tap to tune in again, or open songs from here.' : 'Tap to tune in live.';
+  n.textContent = mode === 'playing' ? (liveNow ? 'Live now: ' + liveNow : 'Live now.') : mode === 'loading' ? 'Connecting to the station\u2026' : mode === 'error' ? 'Could not reach this station. Tap to tune in again, or open songs from here.' : 'Tap to tune in live.';
 }
 function rmTeardownMap(){
   clearTimeout(rmMoveT); clearTimeout(rmPushT);
@@ -13863,22 +13863,56 @@ document.addEventListener('click', (e) => {
   e.preventDefault(); e.stopImmediatePropagation();
   rsOpen(liveSt, t || pa);
 }, true);
+/* LIVE-NOW:BEGIN (#817) the song or show a station says it is playing, tested by scripts/test-radio-now.js.
+   It is the title the station puts in its own stream; a browser can't read that, so the worker's /radionow does (no song recognition).
+   Asked for only while the station sounds and the app is on screen: every 45 s, less often while the station leaves it blank, never again
+   for a station that sends no titles. Until there is one, everything keeps saying Live radio / Live now. */
+var liveNow = '', liveNowId = '', liveNowT = 0, liveNowSeq = 0, liveNowOff = '';   // liveNowOff: the station known to send no titles
+const LIVE_NOW_MS = 45000, LIVE_NOW_QUIET_MS = 120000;
+function liveNowSet(t){
+  if (t === liveNow) return;
+  liveNow = t;
+  liveMeta(); try { rmSheetSync(); } catch(e){}
+}
+// starts, keeps or stops the asking, whatever just changed (called on every live state change)
+function liveNowSync(){
+  const id = liveSt ? liveSt.id : '';
+  const asking = !!id && liveNowId === id;
+  const on = !!id && !document.hidden && liveNowOff !== id && (liveMode === 'playing' || (asking && liveMode === 'loading'));   // a short rebuffer is not a reason to ask again
+  if (on && asking) return;
+  clearTimeout(liveNowT); liveNowSeq++; liveNowId = '';
+  liveNow = '';   // an old title is worse than none
+  if (on){ liveNowId = id; liveNowAsk(id, liveNowSeq); }
+}
+async function liveNowAsk(id, seq){
+  let d = null;
+  try { const r = await fetch(BACKEND + '/radionow?id=' + encodeURIComponent(id), { credentials: 'omit' }); if (r.ok) d = await r.json(); } catch(e){}
+  if (seq !== liveNowSeq) return;
+  const t = d && typeof d.now === 'string' ? d.now.slice(0, 160) : '';
+  if (d && d.meta === false){ liveNowOff = id; liveNowId = ''; liveNowSet(''); return; }
+  liveNowT = setTimeout(() => liveNowAsk(id, seq), t ? LIVE_NOW_MS : LIVE_NOW_QUIET_MS);
+  liveNowSet(t);
+}
+/* LIVE-NOW:END */
+// off screen nobody asks, so the lock screen goes back to Live radio instead of holding an old title
+document.addEventListener('visibilitychange', () => { if (liveSt){ liveNowSync(); liveMeta(); try { rmSheetSync(); } catch(e){} } });
 function liveMeta(){
   const st = liveSt; if (!st) return;
   liveArt();
   const place = [st.state, st.country].filter(Boolean).join(', ');
-  const artist = 'Live radio' + (place ? ' · ' + place : '');
+  const artist = liveNow ? liveNow + ' · Live radio' : 'Live radio' + (place ? ' · ' + place : '');
   $('trackMeta').classList.remove('is-empty');
   setMarqueeText(trackTitle, st.name); setMarqueeText(trackArtist, artist);
   setMarqueeText(flowTitle, st.name); setMarqueeText(flowArtist, artist);
   setMarqueeText(miniTitle, st.name); setMarqueeText(miniArtist, artist);
   if ('mediaSession' in navigator){
-    try { navigator.mediaSession.metadata = new MediaMetadata({ title: st.name, artist: 'Live radio', album: place || 'EBBLESS', artwork: liveArtHttps ? [{ src: liveArtHttps, sizes: '300x300' }] : [] }); } catch(e){}
+    try { navigator.mediaSession.metadata = new MediaMetadata({ title: st.name, artist: (!document.hidden && liveNow) || 'Live radio', album: place || 'EBBLESS', artwork: liveArtHttps ? [{ src: liveArtHttps, sizes: '300x300' }] : [] }); } catch(e){}
     try { if (navigator.mediaSession.setPositionState) navigator.mediaSession.setPositionState(); } catch(e){}
   }
 }
 function liveSync(){
   document.body.classList.toggle('is-live-radio', !!liveSt);
+  liveNowSync();
   try { updateMiniBarVisibility(); } catch(e){}
   if (liveSt){ liveMeta(); liveUiSync = true; try { setPlayingUI(liveIsPlaying()); } finally { liveUiSync = false; } }
   if ('mediaSession' in navigator){ try { navigator.mediaSession.playbackState = liveSt ? (liveIsPlaying() ? 'playing' : 'paused') : 'none'; } catch(e){} }
@@ -13945,7 +13979,7 @@ function liveStart(st){
   if (!st || !rmHttps(st.url)){ showToast('This station has no safe stream to play.'); return; }
   if (liveSt && liveSt.id === st.id && liveMode === 'paused'){ liveToggle(); return; }
   const prev = liveSt && liveSt.id !== st.id && liveAudio && !liveAudio.paused ? liveAudio : null;
-  if (prev){ liveStaticBurst(); liveRamp(prev, prev.volume, 0, 300, () => liveStartNow(st, true)); liveSt = st; liveArtId = ''; liveMeta(); return; }
+  if (prev){ liveStaticBurst(); liveRamp(prev, prev.volume, 0, 300, () => liveStartNow(st, true)); liveSt = st; liveArtId = ''; liveNowSync(); liveMeta(); return; }
   liveStartNow(st, false);
 }
 function liveStartNow(st, fromStation){
@@ -13966,6 +14000,7 @@ function liveStop(quiet){
   if (!liveSt) return;
   liveRelease();
   liveSt = null; liveMode = 'idle'; liveTry = 0; liveArtId = ''; liveArtHttps = '';
+  liveNowSync();
   document.body.classList.remove('is-live-radio');
   try { updateMiniBarVisibility(); } catch(e){}
   const t = currentTrack();
