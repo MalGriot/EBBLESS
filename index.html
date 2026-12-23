@@ -2774,7 +2774,7 @@ body.dj-on:not(.dj2-on) .dj2-add{display:flex}
 #dj2Host{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 .dj-tick{position:absolute;top:-3px;width:2px;height:4px;margin:0 0 0 -1px;background:var(--faint);opacity:.45;border-radius:1px;pointer-events:none}
 .dj-loop-region{position:absolute;top:50%;height:5px;margin-top:-2px;background:var(--player-accent);opacity:.35;border-radius:2px;pointer-events:none}
-.controls-row .ctl-btn.main{width:60px;height:60px}
+.controls-row .ctl-btn.main{width:60px;height:60px;flex-shrink:0}
 .controls-row .ctl-btn.main svg{width:24px;height:24px}
 .ctl-btn{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text);
   transition:background var(--dur-ui) var(--ease-out),color var(--dur-ui) var(--ease-out),transform var(--dur-ui) var(--ease-out)}
@@ -4105,6 +4105,8 @@ body.split-desktop .install-banner{padding-left:24px;padding-right:12px}
   body.split-desktop.lib-wide:not(.desktop-fs) .lib-filter-btn{flex:0 1 auto;padding:0 16px}
   body.split-desktop.lib-wide:not(.desktop-fs) .lib-grid.is-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px}
   body.split-desktop.lib-wide:not(.desktop-fs) .track-meta .title{font-size:20px}
+  body.split-desktop.lib-wide:not(.desktop-fs) .transport-full .controls-row{gap:0;padding:5px 4px}   /* the 292px column: Play stays round, the rest share what is left */
+  body.split-desktop.lib-wide:not(.desktop-fs) .transport-full .controls-row .ctl-btn.main{width:52px;height:52px}
   /* #872: with the library expanded the player pane (Home included) is as narrow as the queue: one-line type chips, smaller tiles, three across */
   body.split-desktop.lib-wide:not(.desktop-fs) #view-home .view-scroll{--vs-pad:16px;padding-left:16px;padding-right:16px}
   body.split-desktop.lib-wide:not(.desktop-fs) #view-home .st-types{flex-wrap:nowrap;gap:6px}
