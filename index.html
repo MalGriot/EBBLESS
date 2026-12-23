@@ -1351,7 +1351,7 @@ html.reduce-motion .lib-grid:not(.is-list) .lib-card .info .name{display:block;w
 .fm-skel .fm-artist-name{height:10px;width:70%;margin:10px auto 0;border-radius:5px;background:var(--panel-2)}
 .fm-retry{display:block;margin:14px auto 0;padding:10px 22px;border-radius:999px;border:1px solid var(--border-2);background:var(--panel-2);color:var(--text);font:inherit;font-weight:600;font-size:14px}
 @media (min-width:860px){.fm-scroll{max-width:760px;width:100%;margin:0 auto}.fm-artist-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-/* Browse pages (genre, region, vibe): their own full-screen page under Find music's results. Same gradient cards as the Search page (#722).
+/* Browse pages (genre, region, vibe): their own page (full screen on phones, the middle pane on desktop) under Find music's results. Same gradient cards as the Search page (#722).
    Static fills only: nothing here animates, and the page is display:none when closed (GPU budget). */
 #browsePage{position:fixed;inset:0;z-index:54;background:var(--bg);display:flex;flex-direction:column}
 #browsePage[hidden]{display:none}
@@ -4232,9 +4232,45 @@ body.split-desktop .install-banner{padding-left:24px;padding-right:12px}
      bottom padding (38px art + 8px*2 padding + 1px border) only while it's
      actually shown, so the 1fr pane row shrinks to sit above it instead of
      being overlapped - and normal (non-Settings) desktop view is untouched. */
-  body.split-desktop:not(.view-settings-active):not(.view-home-active):not(:has(#import-overlay.is-open)):not(:has(#browsePage:not([hidden]))):not(:has(#addSongsPage:not([hidden]))):not(:has(#rsPage:not([hidden]))):not(:has(#findMusic:not([hidden]))) #mini-bar{display:none!important}
+  body.split-desktop:not(.view-settings-active):not(.view-home-active):not(:has(#import-overlay.is-open)):not(:has(#app>.hub-page:not([hidden]))) #mini-bar{display:none!important}
   body.split-desktop:is(.view-settings-active,.view-home-active,:has(#import-overlay.is-open)):has(#mini-bar:not([hidden])) #app{padding-bottom:55px}
-  body.split-desktop:is(:has(#import-overlay.is-open),:has(#browsePage:not([hidden])),:has(#addSongsPage:not([hidden])),:has(#rsPage:not([hidden])),:has(#findMusic:not([hidden]))) #mini-bar:not([hidden]){display:flex}   /* #665: the search window keeps the footer player, like Settings */
+  body.split-desktop:is(:has(#import-overlay.is-open),:has(#app>.hub-page:not([hidden]))) #mini-bar:not([hidden]){display:flex}   /* #665: the search window keeps the footer player, like Settings */
+  /* #825: Add songs, the browse pages, Radio, a station, Import, Music map and the artists window open in the middle pane, like Settings and
+     the search window: the top bar, library and queue stay in place and in use. Fullscreen (and Settings opened from it) has no panes, so
+     there they keep covering the screen, as they do below 1150px. A page opened from another one sits above it (z-index 1 to 4, under the
+     search window's 5). What they cover is hidden and paused, not just painted over (GPU budget). */
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) #app>.hub-page{
+    position:relative;inset:auto!important;grid-column:2;grid-row:2;min-width:0;min-height:0;z-index:4;overflow:hidden;border-radius:var(--r-lg);container:hub/inline-size}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) #app>#addSongsPage{z-index:1}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) #app>#browsePage{z-index:2}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) #app>#rsPage{z-index:3}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) .hub-page :is(.vc-heart,.vc-back,.vc-sheet){position:absolute}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) .hub-page .hub-nav{flex-wrap:wrap;gap:6px}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) .hub-page .hub-chip{padding:6px 11px;min-height:34px;font-size:13px}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) #findMusic .fm-artist-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+  /* the music map's zoom buttons sit under the chips' second row otherwise; its foot needs no room for the footer player, the pane already stops above it */
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) #musicMap .mm-zoomctl{top:auto;bottom:52px}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) #musicMap .mm-foot{padding-bottom:12px!important}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo) .hub-page .gm-wrap{height:clamp(340px,calc(100dvh - var(--topbar-h) - 380px),860px)}   /* fits the pane, so a picked genre's panel is on screen */
+  /* a pane too narrow for a side panel uses the phone arrangement of the vibe chart (heart and sheet) and the genre map (panel at the bottom) */
+  @container hub (max-width:679.98px){
+    body.split-desktop .hub-page .vc-layout{display:block}
+    body.split-desktop .hub-page .vc-panel{display:none}
+    body.split-desktop .hub-page .vc-heart:not([hidden]){display:flex!important}
+    body.split-desktop .hub-page .vc-back{display:block!important}
+    body.split-desktop .hub-page .vc-sheet{display:flex!important}
+    body.split-desktop .hub-page .gm-panel{left:8px;top:auto;right:8px;bottom:8px;width:auto;max-height:58%}
+    body.split-desktop .hub-page .gm-panel:not(.is-open){transform:translateY(24px)}
+    body.split-desktop .hub-page .gm-pbody{max-height:min(30vh,200px)}
+    body.split-desktop .hub-page .gm-panel.is-min .gm-pbody{display:none}
+    body.split-desktop .hub-page .gm-ptog{display:flex}
+    body.split-desktop .hub-page .gm-zoomctl{left:auto;right:10px;top:34px;bottom:auto}
+    body.split-desktop .hub-page .gm-wrap.is-web .gm-zoomctl{top:10px}
+  }
+  body.split-desktop:not(.desktop-fs):not(.settings-solo):has(#app>.hub-page:not([hidden])) :is(#view-player,#view-home,#view-settings){visibility:hidden}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo):has(#app>.hub-page:not([hidden])) :is(#view-player,#view-home,#view-settings) *{animation-play-state:paused!important}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo):has(#app>.hub-page:not([hidden])) #topbar{z-index:42!important}
+  body.split-desktop:not(.desktop-fs):not(.settings-solo):has(#app>.hub-page:not([hidden])):has(#mini-bar:not([hidden])) #app{padding-bottom:55px}
   /* :not(.desktop-fs) on .view-scroll only: without it, this override
      survives into the desktop-fs full-width #view-player and cancels the
      margin:0 auto centering .view-scroll gets from its base rule (line
@@ -11357,7 +11393,7 @@ function fmBuild(){
   fmEl.innerHTML =
     '<div class="fm-head"><button type="button" class="fm-back" id="fmBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><div class="fm-title" id="fmTitle">Find music</div></div>' +
     '<div class="fm-scroll" id="fmScroll"></div>';
-  document.body.appendChild(fmEl);
+  hubPageAdd(fmEl);
   $('fmBack').addEventListener('click', () => { if (fmPicker && !fmPicker.busy){ fmPicker = null; if (fmFromBring){ closeFindMusic(); openBring(); } else fmRender(); } else if (fmArtists || !fmPicker) closeFindMusic(); });
   fmEl.addEventListener('click', (e) => {
     const t = e.target.closest('[data-fm]');
@@ -11594,7 +11630,7 @@ function closeFindMusic(){
   if (bpEl && !bpEl.hidden && bpLastEl && bpLastEl.isConnected) try { bpLastEl.focus({ preventScroll: true }); } catch(e){}
 }
 /* =========================================================================
-   BROWSE PAGES: Browse by genre / region / vibe, each its own full-screen page
+   BROWSE PAGES: Browse by genre / region / vibe, each its own page (middle pane on desktop, full screen below 1150px)
    One page element (#browsePage) is built once and reused, so scroll and the
    typed filter are still there when the results window above it closes.
    A card does what it did in the old Find music tabs: genre cards open their
@@ -11637,7 +11673,7 @@ function bpBuild(){
   bpEl.innerHTML =
     '<div class="bp-head"><button type="button" class="fm-back" id="bpBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><h1 class="bp-title" id="bpTitle" tabindex="-1"></h1></div>' + hubNav('') +
     '<div class="bp-scroll" id="bpScroll"><div class="bp-inner"><p class="bp-lead" id="bpLead"></p><div id="bpTop"></div><div id="bpList"></div></div></div>';
-  document.body.appendChild(bpEl);
+  hubPageAdd(bpEl);
   $('bpBack').addEventListener('click', closeBrowsePage);
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || bpEl.hidden || (fmEl && !fmEl.hidden) || rsOpenNow() || musicMapOpen() || importOverlay.classList.contains('is-open')) return;
@@ -11791,6 +11827,7 @@ function bpRender(){
 }
 function openBrowsePage(kind, genre){
   if (!BP_KINDS[kind]) kind = 'genre';
+  hubClearAbove(2);
   if (!bpEl) bpBuild();
   if (!bpEl.hidden && bpKind) bpScroll[bpKind] = $('bpScroll').scrollTop;
   else bpOpener = document.activeElement;
@@ -12391,7 +12428,7 @@ function gmInit(){
     view: { s: 1, tx: 0, ty: 0 }, sMin: 0.1, shown: new Set(), raf: 0, glide: 0, sel: -1, touched: false, ro: null, kbd: false, floor: -1, mk: 0, decs: [], mode: 'years', smax: GM_SMAX };
   gmBuildSvg(g);
   // web view starts as the ring of family names; remember it, then start in the timeline layout the data came with
-  const tall = (window.innerWidth || 1024) < 640;   // a portrait ring on phones, a wide one elsewhere
+  const tall = hubWidth() < 640;   // a portrait ring on phones, a wide one elsewhere
   gmRing(nodes, tall ? 480 : 1000, tall ? 900 : 560); nodes.forEach(n => { n.wx = n.x; n.wy = n.y; n.wplaced = !!n.root; n.x = n.tx; n.y = n.ty; n.placed = true; });
   gmLayoutSvg(g);
   g.stage.addEventListener('click', (e) => { const b = e.target.closest('[data-gm]'); if (b) gmSelect(+b.dataset.gm, { kbd: e.detail === 0 }); });
@@ -13546,7 +13583,7 @@ function rsBuild(){
   rsEl.setAttribute('role', 'dialog'); rsEl.setAttribute('aria-modal', 'true'); rsEl.setAttribute('aria-label', 'Radio station');
   rsEl.innerHTML = '<button type="button" class="rs-back" id="rsBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button>' +
     '<div class="rs-scroll" id="rsScroll"><div class="rs-inner" id="rsBody"></div></div>';
-  document.body.appendChild(rsEl);
+  hubPageAdd(rsEl);
   $('rsBack').addEventListener('click', () => rsClose());
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && rsOpenNow() && !(fmEl && !fmEl.hidden)){ e.preventDefault(); e.stopImmediatePropagation(); rsClose(); } }, true);
 }
@@ -13650,6 +13687,7 @@ function rsRender(st){
 }
 function rsOpen(st, from, keepFrom){
   if (!st) return;
+  hubClearAbove(3);
   if (!rsEl) rsBuild();
   if (!keepFrom || !rsOpenNow()) rsFrom = from || document.activeElement;
   rmSel = st;
@@ -14097,6 +14135,36 @@ const HUB_IC = Object.assign({
   radio: '<rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M7 8l10-5"/><circle cx="16" cy="14" r="2.6"/><path d="M6.5 12.5h4M6.5 15.5h4"/>'
 }, AS_IC);
 let hubOpener = null, hubSwapping = false;
+/* #825: on desktop a page sits in the middle pane (see .hub-page in the CSS), everywhere else it covers the screen */
+function hubPageAdd(el){ el.classList.add('hub-page'); $('app').appendChild(el); hubModalSync(); }
+function hubPanes(){ const c = document.body.classList; return c.contains('split-desktop') && !c.contains('desktop-fs') && !c.contains('settings-solo'); }
+// how wide a page is (or would be: a page is still hidden while it is built)
+function hubWidth(){ return hubPanes() ? $('queue-panel').getBoundingClientRect().left - $('view-library').getBoundingClientRect().right : (window.innerWidth || 1024); }
+// beside a live library and queue a page is not modal, so screen readers can still reach them
+function hubModalSync(){ const m = String(!hubPanes()); document.querySelectorAll('#app>.hub-page[aria-modal]').forEach(p => { if (p.getAttribute('aria-modal') !== m) p.setAttribute('aria-modal', m); }); }
+let hubFromSide = false;   // the last press was in the top bar, library, queue or footer player, not in a page
+['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, (e) => {
+  const t = e.target; if (!t || !t.closest) return;
+  if (t.closest('.hub-page')) hubFromSide = false;
+  else if (t.closest('#topbar,#view-library,#libpl-panel,#queue-panel,#hist-panel,#mini-bar')) hubFromSide = true;   // a menu opened from either one changes nothing
+}, true));
+// Esc closes a menu left open in the library or queue first, not the page beside it
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !hubPanes() || !hubPageOpen() || !document.querySelector('.lib-ctx-menu.is-open:not(.mm-menu)')) return;
+  if (closeTopOverlay()){ e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
+// a page opened from beside the middle pane closes what would sit on top of it. level: 1 Add songs, 2 browse, 3 a station, 4 the rest
+function hubClearAbove(level){
+  if (hubSwapping || !hubFromSide || !hubPanes()) return;
+  hubSwapping = true;
+  try {
+    if (fmEl && !fmEl.hidden) closeFindMusic();
+    if (bringEl && !bringEl.hidden) closeBring();
+    if (musicMapOpen()) closeMusicMap();
+    if (level < 3 && rsOpenNow()) rsClose();
+    if (level < 2 && bpEl && !bpEl.hidden) closeBrowsePage(true);
+  } finally { hubSwapping = false; }
+}
 function hubNav(cur){
   return '<nav class="hub-nav" aria-label="Pages">' + HUB_ITEMS.map(([k, t]) =>
     '<button type="button" class="hub-chip" data-hub="' + k + '"' + (k === cur ? ' aria-current="page"' : '') + '>' +
@@ -14178,7 +14246,7 @@ function asBuild(){
   asEl.innerHTML =
     '<div class="bp-head"><button type="button" class="fm-back" id="asBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><h1 class="bp-title" id="asTitle" tabindex="-1">Add songs</h1></div>' + hubNav('add') +
     '<div class="bp-scroll" id="asScroll"><div class="bp-inner"><p class="bp-lead">Every way to get songs into EBBLESS, in one place.</p><div id="asList"></div></div></div>';
-  document.body.appendChild(asEl);
+  hubPageAdd(asEl);
   $('asBack').addEventListener('click', closeAddSongsPage);
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || asEl.hidden || (fmEl && !fmEl.hidden) || (bpEl && !bpEl.hidden) || (bringEl && !bringEl.hidden) || importOverlay.classList.contains('is-open')) return;
@@ -14196,6 +14264,7 @@ function asBuild(){
   group('Quick start', 'Tap a genre to see artists you can add.', null, asPills());
 }
 function openAddSongsPage(){
+  hubClearAbove(1);
   if (!asEl) asBuild();
   if (asEl.hidden) asOpener = document.activeElement;
   asEl.hidden = false;
@@ -14242,7 +14311,7 @@ function bringBuild(){
   bringEl.setAttribute('role', 'dialog');
   bringEl.setAttribute('aria-label', 'Import your music');
   bringEl.innerHTML = '<div class="fm-head"><button type="button" class="fm-back" id="bmBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button><div class="fm-title" id="bmTitle">Import your music</div></div>' + hubNav('import') + '<div class="bm-scroll" id="bmScroll"></div>';
-  document.body.appendChild(bringEl);
+  hubPageAdd(bringEl);
   $('bmBack').addEventListener('click', () => { if (bringView !== 'home'){ bringView = 'home'; bringRender(); } else closeBring(); });
   bringEl.addEventListener('click', (e) => {
     const t = e.target.closest('[data-bm]');
@@ -14323,6 +14392,7 @@ function bringRender(){
     (muted ? '<div class="bm-foot"><button type="button" class="bm-link" data-bm="remind">Remind me about this now and then</button></div>' : '');
 }
 function openBring(view){
+  hubClearAbove(4);
   if (!bringEl) bringBuild();
   if (!hubSwapping && !hubCurrent()) hubOpener = document.activeElement;
   bringView = view || 'home';
@@ -15389,8 +15459,8 @@ function settingsRevealEl(el){
 // #847: on desktop the top Home button turns into Player (with a player symbol) while Home is showing
 const HOME_ICO = '<path d="M12 3l9 8h-2.5v9h-5v-6h-3v6h-5v-9H3l9-8z"/>';
 const PLAYER_ICO = '<path d="M9 18V5l12-2v13M9 9l12-2M6 21a3 3 0 100-6 3 3 0 000 6zm12-3a3 3 0 100-6 3 3 0 000 6z" fill="none" stroke="currentColor" stroke-width="1.6"/>';
-/* #918: on desktop, Home keeps the library window where it is. The window shows Home's functions (radio, browse by, add songs); the bar under it flips back to the normal library. It flips back by itself while Add songs is open and while something is being dragged, so dropping a song on the library stays one move. */
-let libAppxOff = false, libAppxDrag = false, libAppxBuilt = false;
+/* #918: on desktop, Home keeps the library window where it is. The window shows Home's functions (radio, browse by, add songs); the bar under it flips back to the normal library. It flips back by itself while a page (Add songs, browse, Radio, Import, Music map) is open in the middle pane (#825) and while something is being dragged, so dropping a song on the library stays one move. */
+let libAppxOff = false, libAppxDrag = false, libAppxBuilt = false, libAppxPick = false;   // libAppxPick: Explore was picked while a page is open
 try { libAppxOff = localStorage.getItem('ebbless.libAppx') === '0'; } catch(e){}
 function libAppxBuild(){
   if (libAppxBuilt) return;
@@ -15419,11 +15489,12 @@ function libAppxBuild(){
 function libAppxSync(){
   const b = document.body;
   let pageOpen = false;
-  try { pageOpen = !!(asEl && !asEl.hidden); } catch(e){}
+  try { pageOpen = hubPageOpen(); } catch(e){}
+  if (!pageOpen) libAppxPick = false;
   // Home opens on Explore unless the listener picked Library; on the player the library stays until they pick Explore (explore-library-tab-on-player)
   let pickedExplore = false;
   try { pickedExplore = localStorage.getItem('ebbless.libAppx') === '1'; } catch(e){}
-  const on = (b.classList.contains('view-home-active') ? !libAppxOff : b.classList.contains('view-player-active') && !b.classList.contains('desktop-fs') && pickedExplore) && !libAppxDrag && !pageOpen;
+  const on = (b.classList.contains('view-home-active') ? !libAppxOff : b.classList.contains('view-player-active') && !b.classList.contains('desktop-fs') && pickedExplore) && !libAppxDrag && (!pageOpen || libAppxPick);
   if (on) libAppxBuild();
   b.classList.toggle('lib-appx-on', on);
   const bar = document.getElementById('libAppxBar');
@@ -15433,7 +15504,7 @@ function libAppxSync(){
   const bar = document.getElementById('libAppxBar');
   if (bar) bar.addEventListener('click', (e) => {
     const x = e.target.closest('button[data-lx]'); if (!x) return;
-    libAppxOff = x.dataset.lx === 'lib';
+    libAppxOff = x.dataset.lx === 'lib'; libAppxPick = !libAppxOff;
     try { localStorage.setItem('ebbless.libAppx', libAppxOff ? '0' : '1'); } catch(_){}
     libAppxSync();
   });
@@ -15651,7 +15722,7 @@ function updateMiniBarVisibility(){
 }
 
 // a Home page (Add songs, browse, Radio station, Import, Music map, Find music) opening or closing re-checks the footer player
-new MutationObserver((ms) => { if (ms.some(m => /^(addSongsPage|browsePage|bringMusic|musicMap|rsPage|findMusic)$/.test(m.target.id))) updateMiniBarVisibility(); })
+new MutationObserver((ms) => { if (ms.some(m => /^(addSongsPage|browsePage|bringMusic|musicMap|rsPage|findMusic)$/.test(m.target.id))){ updateMiniBarVisibility(); hubModalSync(); libAppxSync(); try { if (ytPanelOpen()) ytPanelSync(); } catch(e){} } })
   .observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
 document.querySelectorAll('#topnav .nav-btn[data-view], #bottom-nav button[data-view]').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -15774,7 +15845,7 @@ document.querySelectorAll('[data-action="toggle-queue"]').forEach(btn => btn.add
   });
 })();
 // #724: one tap on the logo goes Home (desktop, tablet and phone). Hold: mini player on desktop (hold-to-reload on phones). Drag right on a phone: the splash.
-function goHomeFromLogo(){ leaveFullscreen(true); setView('home'); }
+function goHomeFromLogo(){ closeHubPages(); leaveFullscreen(true); setView('home'); }
 $('wordmarkBtn').addEventListener('click', goHomeFromLogo);
 
 // Bring the splash back over the already-running app (wordmark hold above).
@@ -15898,6 +15969,7 @@ function updateSplitDesktop(){
   void document.body.offsetWidth;
   panels.forEach(p => { p.style.transition = ''; });
   if (!splitDesktopMQ.matches) closeDesktopFs();
+  hubModalSync();
   updateMiniBarVisibility();
 }
 splitDesktopMQ.addEventListener('change', updateSplitDesktop);
@@ -19481,7 +19553,7 @@ function mmBuild(){
     hubNav('map') +
     '<div class="mm-stage" id="mmStage"></div>' +
     '<div class="mm-foot"><div class="mm-trail" id="mmTrail"></div><div class="mm-credit">Data from <a href="https://www.last.fm" target="_blank" rel="noopener">Last.fm</a></div></div>';
-  document.body.appendChild(mmEl);
+  hubPageAdd(mmEl);
   $('mmBack').addEventListener('click', () => closeMusicMap());
   mmBindZoom();
   $('mmSearch').addEventListener('keydown', (e) => {
@@ -19647,6 +19719,7 @@ function mmZoomKey(e){
 function openMusicMap(rawName){
   if (!rawName){ const ct = currentTrack(); rawName = ct && ct.artist; }   // #763: no artist given = the playing one
   const name = splitArtistNames(rawName || '')[0];
+  hubClearAbove(4);
   if (!mmEl) mmBuild();
   if (!hubSwapping && !hubCurrent()) hubOpener = document.activeElement;
   closeTrackCtxMenu();
@@ -25553,6 +25626,7 @@ function focusHomeSearch(){
 }
 // #722 desktop: clicking the top search bar puts Home (search first) in the middle pane (the footer player comes back, like Settings); Esc goes back
 function openDesktopSearch(){
+  closeHubPages();   // a page open in the middle pane would cover Home
   if (state.currentView !== 'home'){
     if (state.deskFsOpen && typeof closeDesktopFs === 'function') closeDesktopFs();
     setView('home');
@@ -30401,7 +30475,7 @@ replayTutorialBtn.addEventListener('click', () => {
   // never touches the real ONB_KEY completion flag
   runIntro(true);
 });
-$('helpBtn').addEventListener('click', () => replayTutorialBtn.click());
+$('helpBtn').addEventListener('click', () => { closeHubPages(); replayTutorialBtn.click(); });
 // donate heart (#640): tap opens a small card; Escape / outside tap / link closes it and focus returns to the heart
 (function(){
   const btn = $('supportBtn'), pop = $('supportPop');
